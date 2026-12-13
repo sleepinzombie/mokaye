@@ -89,4 +89,4 @@ whenever the lockfile changes.
 
 ## Not set up yet
 
-The web app manifest and service worker, and sign-in with GitHub, are not in place. This page should grow with them.
+The service worker for offline use and sign-in with GitHub are not in place. This page should grow with them.
