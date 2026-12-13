@@ -16,7 +16,8 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:leaks": "node scripts/check-leaks.mjs"
+    "check:leaks": "node scripts/check-leaks.mjs",
+    "bump": "node scripts/bump.mjs"
   },
   "dependencies": {
     "@milkdown/crepe": "^7.25.0",
