@@ -5,24 +5,10 @@
 
 "use client";
 
-import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 
+import { LazyMarkdownEditor } from "@/features/editor/lazy-markdown-editor";
 import { STARTER_MARKDOWN } from "@/features/editor/starter";
-
-/**
- * Shown while the editor's code is being fetched.
- * @returns A short message.
- */
-const EditorLoading = () => (
-  <div className="text-muted-foreground p-4 text-sm">Loading editor…</div>
-);
-
-/** The editor is large, and touches the DOM when it loads, so it is fetched only in the browser. */
-const MarkdownEditor = dynamic(
-  () => import("@/features/editor/markdown-editor").then((module) => module.MarkdownEditor),
-  { ssr: false, loading: EditorLoading },
-);
 
 /** The local storage key the scratch page is saved under. */
 const STORAGE_KEY = "mokaye:scratch-page";
@@ -94,7 +80,7 @@ export const ScratchPage = () => {
         </button>
       </header>
       {mode === "rich" ? (
-        <MarkdownEditor initialMarkdown={text} onChange={handleChange} />
+        <LazyMarkdownEditor initialMarkdown={text} onChange={handleChange} />
       ) : (
         <textarea
           aria-label="Markdown source"

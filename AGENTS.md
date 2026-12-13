@@ -78,7 +78,16 @@ src/
 - `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature.
   `components` import `hooks` and `lib`, and `components/ui` imports nothing else from `components`. `lib` imports
   only `lib` and no React. Hooks import `lib` and other hooks.
-- When a second feature, or the shell, needs something, it moves down into `components` or `lib`.
+- When a second feature, or the shell, needs something, it moves down into `components`, `hooks` or `lib`.
+- Keep pieces small. ESLint fails a file over 150 lines of code (blank lines and comments do not count), a
+  function over 60, and a file that declares more than one React component. Test files are exempt from the two
+  length limits. When a piece gets close, split it instead of working around the limit.
+- A component renders. Logic with state or effects goes into a hook, and logic without React goes into `lib`.
+  Name a hook `use-<what-it-does>.ts` and keep it beside the one component that uses it, in the feature's folder,
+  until a second component needs it, and then move it to `src/hooks`.
+- Inside a feature, a component, a hook and a helper each get their own file, named for what they are
+  (`toolbar.tsx`, `use-crepe-editor.ts`, `serializer.ts`). Several small components of one screen live in their own
+  files next to it, never together in one.
 - No `index.ts` that only re-exports: import the module itself, so it is clear what a client component pulls in.
 - A test sits beside its module and is named after it (`merge.ts`, `merge.test.ts`). One file tests one module.
 - Add a feature's folder name to `FEATURES` in `eslint.config.mjs` when you create it, so the layer rules cover it.
@@ -168,7 +177,8 @@ examples; these are the rules.
   `chore/release-v<version>`, run `bun run bump` (it suggests the level from the Conventional Commits since the last
   release; `bun run bump minor` or `bun run bump 1.0.0` override it) and open a pull request into `main` titled
   `chore: release v<version>`. It finishes no issue, so it has no `Closes` line, and `linked-issue` is skipped for
-  branches that start with `chore/release-v`. The first release, `v0.1.0`, needs no bump.
+  branches that start with `chore/release-v`. `v0.1.0` was published by creating the `release` branch, since that is
+  a push to it, so the first release made by a release pull request is the next version, with a bump.
 - Then open the release pull request from `main` into `release`. Its title is `chore: release v<version>` and its
   description lists the pull requests going out, without closing keywords.
 - Release pull requests merge with a merge commit, never by squashing, so `release` keeps the commits of `main` and

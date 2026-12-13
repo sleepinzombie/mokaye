@@ -46,9 +46,8 @@ bun run bump 1.2.0     # an exact version
 ```
 
 It refuses a version that is not higher than the latest release tag, and it bumps from the latest tag, or from
-`package.json` when nothing has been released yet. The first release is `v0.1.0`, the version `package.json` already
-holds, so it needs no bump. The suggestion only reads commit messages and cannot know what is breaking for users, so
-look at what it suggests and override it when it is wrong.
+`package.json` when nothing has been released yet. The suggestion only reads commit messages and cannot know what
+is breaking for users, so look at what it suggests and override it when it is wrong.
 
 ## Releasing, step by step
 
@@ -97,13 +96,17 @@ look at what it suggests and override it when it is wrong.
 
 Opening and merging the bump pull request and the release pull request each need the owner's go-ahead.
 
-## Example: the first release
+## The first release
 
-The package starts at `0.1.0` with no tags, and that is the version of the first release, so no bump pull request is
-needed. Open the release pull request from `main` into `release` titled `chore: release v0.1.0`, with a
-description listing everything that has ever been merged to `main`. After the merge, the workflow creates `v0.1.0`.
-Because no earlier release exists, its generated notes list every pull request since the start. The next release
-goes through the bump steps above.
+The release workflow runs on every push to `release`, and creating the branch is a push. So `v0.1.0` was
+published the moment `release` was created, from the commit the branch started at, which at that time held the
+release machinery and the scaffold but not the later work. Nothing was wrong with it, and no release is ever
+deleted or redone for it. The first release made through a release pull request is the next version: with a `feat`
+in it, `bun run bump` suggests `0.2.0`.
+
+Two things follow for any fork or any new `release` branch. Create the branch before adding the workflow, or
+expect a release at the commit where the branch starts. And never create, recreate or reset `release` by hand,
+because each of those is a push that publishes a release.
 
 ## What CI checks
 
