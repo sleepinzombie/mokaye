@@ -1,0 +1,61 @@
+# Repository baseline
+
+This page records how the repository is set up on GitHub, so the live settings can be checked against it and a fork
+knows what to configure. It lists setting names and secret names only, never values. When a setting changes, change
+this page in the same pull request or right after.
+
+## Branch protection on `main`
+
+- A pull request is required to change `main`. No approving reviews are required, because the repository has one
+  maintainer, but every conversation on the pull request must be resolved.
+- The `checks`, `leak-check` and `linked-issue` jobs must pass, and the branch must be up to date with `main`
+  before it merges.
+- Force pushes and branch deletion are blocked, and the rules apply to administrators too.
+
+## Merging
+
+- Only squash merges are allowed. Merge commits and rebase merges are off.
+- A pull request's branch is deleted after it merges.
+- Pull requests are not stacked. Each one targets `main` and finishes one issue with `Closes #<number>`.
+
+## Required CI jobs
+
+All three live in `.github/workflows/ci.yml`.
+
+| Job            | What it does                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `checks`       | Installs with a frozen lockfile, then runs `format:check`, `lint`, `typecheck`, `test` and `build`.       |
+| `leak-check`   | Fails when a commit message, the pull request text or the files mention the private repositories.         |
+| `linked-issue` | Fails when a pull request description has no `Closes #<number>`. Dependabot pull requests skip this job. |
+
+The workflow token is read-only by default, and Actions cannot approve pull requests. Third-party actions are
+pinned to a commit SHA, with the version in a trailing comment.
+
+## Secrets
+
+The leak check needs two secrets, set in both the Actions store and the Dependabot store so that Dependabot's
+pull requests can run it:
+
+- `PLANS_REPO_OWNER`
+- `PLANS_REPO_NAME`
+
+A fork that has no private repository to protect can leave them unset and delete the `leak-check` job. The same
+two names are read by `bun run check:leaks` when it runs locally.
+
+## Security features
+
+- Secret scanning with push protection.
+- Dependabot security updates, plus version updates every week for Bun packages and GitHub Actions
+  (`.github/dependabot.yml`). Minor and patch bumps arrive as one grouped pull request.
+- CodeQL default setup, scanning GitHub Actions workflows and JavaScript and TypeScript on pull requests and
+  pushes.
+
+## Package registry
+
+`bunfig.toml` pins the public npm registry, and `bun.lock` must never contain another registry's URL. Check this
+whenever the lockfile changes.
+
+## Not set up yet
+
+The hosting project, the web app manifest and service worker, and sign-in with GitHub are not in place. This page
+should grow with them.
