@@ -1,11 +1,13 @@
 /**
- * @file The home route. A placeholder until the first real screen exists.
+ * @file The home route. For now it shows the scratch page, until Today and the page tree exist.
  */
+
+import { ScratchPage } from "@/features/editor/scratch-page";
 
 /**
  * Renders the home screen.
- * @returns A heading.
+ * @returns The scratch page.
  */
-const Page = () => <h1 className="p-4 text-xl font-semibold">Mokaye</h1>;
+const Page = () => <ScratchPage />;
 
 export default Page;

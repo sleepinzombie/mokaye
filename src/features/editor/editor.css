@@ -1,0 +1,76 @@
+/* Maps Crepe's colour variables to the app's tokens, so light, dark and the accent all follow the app. */
+.milkdown {
+  --crepe-color-background: var(--background);
+  --crepe-color-on-background: var(--foreground);
+  --crepe-color-surface: var(--surface);
+  --crepe-color-surface-low: var(--muted);
+  --crepe-color-on-surface: var(--foreground);
+  --crepe-color-on-surface-variant: var(--muted-foreground);
+  --crepe-color-outline: color-mix(in oklch, var(--muted-foreground) 60%, transparent);
+  --crepe-color-primary: var(--primary);
+  --crepe-color-secondary: var(--muted);
+  --crepe-color-on-secondary: var(--foreground);
+  --crepe-color-inverse: var(--foreground);
+  --crepe-color-on-inverse: var(--background);
+  --crepe-color-inline-code: var(--primary);
+  --crepe-color-error: var(--destructive);
+  --crepe-color-hover: var(--accent);
+  --crepe-color-selected: var(--primary-subtle);
+  --crepe-color-inline-area: var(--muted);
+
+  --crepe-base-font-size: 16px;
+  --crepe-font-title: var(--font-sans), system-ui, sans-serif;
+  --crepe-font-default: var(--font-sans), system-ui, sans-serif;
+  --crepe-font-code: var(--font-mono), ui-monospace, Menlo, monospace;
+
+  min-height: 100%;
+  background: transparent;
+}
+
+/* A readable column that fills the screen on a phone. */
+.milkdown .ProseMirror {
+  box-sizing: border-box;
+  max-width: 720px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 16px 16px 40vh;
+  font-size: 16px;
+  line-height: 1.7;
+  outline: none;
+}
+
+@media (min-width: 1024px) {
+  .milkdown .ProseMirror {
+    padding: 48px 24px 40vh;
+  }
+}
+
+.milkdown .ProseMirror h1,
+.milkdown .ProseMirror h2,
+.milkdown .ProseMirror h3 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.milkdown .ProseMirror h1 {
+  font-size: 1.625rem;
+  font-weight: 620;
+}
+
+.milkdown .ProseMirror h2 {
+  font-size: 1.3125rem;
+  font-weight: 600;
+}
+
+.milkdown .ProseMirror h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* Crepe's hover handles are replaced by the app's toolbar, which works with a finger. */
+.milkdown .milkdown-block-handle,
+.milkdown .cell-handle,
+.milkdown .line-handle,
+.milkdown .milkdown-table-block .handle {
+  display: none !important;
+}
