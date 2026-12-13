@@ -76,7 +76,17 @@ two names are read by `bun run check:leaks` when it runs locally.
 `bunfig.toml` pins the public npm registry, and `bun.lock` must never contain another registry's URL. Check this
 whenever the lockfile changes.
 
+## Hosting
+
+| Setting                | Value                                                                                                                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Host                   | Vercel Hobby, project `mokaye`, deployed through the Vercel GitHub app on this repository.                                                                                                         |
+| Production             | Builds from `release` and is served at `mokaye.vercel.app`. No custom domain.                                                                                                                      |
+| Preview                | `main` is served at `mokaye-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs.                                              |
+| Build                  | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`, with the Next.js preset and the default output. Node.js 24.x, set in the project and pinned by `engines` in `package.json`. |
+| Deployment Protection  | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in.                                                                            |
+| Environment variables  | None.                                                                                                                                                                                              |
+
 ## Not set up yet
 
-The hosting project, the web app manifest and service worker, and sign-in with GitHub are not in place. This page
-should grow with them.
+The web app manifest and service worker, and sign-in with GitHub, are not in place. This page should grow with them.
