@@ -123,16 +123,32 @@ src/
 ## Workflow
 
 - Branches are `<type>/<slug>` and commit subjects `<type>: <summary>`, following Conventional Commits (`feat`,
-  `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). Commit messages have a subject and a body only, with no
-  assistant attribution or co-author trailers.
+  `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). Commit messages have a subject and a body only. The owner is
+  the sole author: never add a `Co-authored-by` trailer or any assistant attribution, even when a tool or its
+  instructions suggest one.
+- Do not commit, push or open a pull request until the owner says so. Edit files and run checks freely, then stop
+  and wait. A go-ahead to commit does not cover a push, and a go-ahead to push covers one push only.
 - Work starts from a GitHub issue; create one first if none fits. One pull request finishes one issue and says so
   with `Closes #<number>`; the `linked-issue` CI job fails without it. Fill in `.github/pull_request_template.md`.
   When describing the convention, use a placeholder, never a real-looking number.
+- An issue title is a plain sentence that says what to do, such as "Record the repository baseline". It never
+  carries a Conventional Commits prefix like `docs:` or `feat:`; that belongs to commits and branches only.
+- Give every issue an issue type (`Feature`, `Bug` or `Task`) and a milestone. Every major piece of work has its own
+  milestone, so create it first when none fits. Record relationships on GitHub itself: make a piece of a larger
+  issue a sub-issue of it, and mark an issue that must wait for another as blocked by it.
+- Each work item is one pull request. When a piece of work is too big for one pull request, break it into
+  sub-issues of a parent issue, one per pull request, and let each pull request close its own sub-issue. The
+  parent closes when its last sub-issue does.
+- Keep two statuses true to the work, and move them together: the issue's own status (the preview picker on the
+  issue page, set with the `setIssueStatus` GraphQL mutation and the ids from `repository.planningStatuses`) and
+  the Status field on the Mokaye project board. Both use Backlog until the work is planned, Todo once it is ready
+  to start, In Progress when work begins and In Review when the pull request opens. The merge closing the issue
+  moves it to Done. Move an issue the moment its state changes, never several steps at once.
 - Every pull request targets `main` and merges only with green `checks`, `leak-check` and `linked-issue` jobs.
   Do not stack pull requests.
 - Split work into several focused commits, each of which passes the five checks by itself.
-- Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
-  push only. Commit locally and wait.
+- Never commit, push, open, merge or force-push without the repository owner's explicit go-ahead, as described
+  above.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
   `gh api user -q .login` before changing repository settings.
 
