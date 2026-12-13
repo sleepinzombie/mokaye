@@ -4,19 +4,35 @@ This page records how the repository is set up on GitHub, so the live settings c
 knows what to configure. It lists setting names and secret names only, never values. When a setting changes, change
 this page in the same pull request or right after.
 
-## Branch protection on `main`
+## Branches and rulesets
+
+`main` is what is being worked on and `release` is what is live. [releasing.md](releasing.md) describes how code
+moves from one to the other.
+
+### `main`
 
 - A pull request is required to change `main`. No approving reviews are required, because the repository has one
   maintainer, but every conversation on the pull request must be resolved.
 - The `checks`, `leak-check` and `linked-issue` jobs must pass, and the branch must be up to date with `main`
   before it merges.
 - Force pushes and branch deletion are blocked, and the rules apply to administrators too.
+- The ruleset `main: squash only` allows only squash merges into it.
+
+### `release`
+
+- The ruleset `release` requires a pull request with no approving reviews, allows only merge commits, and requires
+  every conversation to be resolved.
+- The `checks`, `leak-check`, `linked-issue` and `release-version` jobs must pass. The branch is not required to be
+  up to date with `release`, because each release adds a merge commit that `main` does not have.
+- Force pushes and deletion are blocked, and nothing bypasses the ruleset, administrators included.
 
 ## Merging
 
-- Only squash merges are allowed. Merge commits and rebase merges are off.
+- The repository allows squash merges and merge commits, and rebase merges are off. The rulesets above decide which
+  one applies: squash into `main`, a merge commit into `release`.
 - A pull request's branch is deleted after it merges.
-- Pull requests are not stacked. Each one targets `main` and finishes one issue with `Closes #<number>`.
+- Pull requests are not stacked. Each one targets `main` and finishes one issue with `Closes #<number>`. Release
+  pull requests, from `main` into `release`, finish no issue.
 
 ## Required CI jobs
 
@@ -62,5 +78,5 @@ whenever the lockfile changes.
 
 ## Not set up yet
 
-The `release` branch and its ruleset, the hosting project, the web app manifest and service worker, and sign-in with
-GitHub are not in place. This page should grow with them.
+The hosting project, the web app manifest and service worker, and sign-in with GitHub are not in place. This page
+should grow with them.
