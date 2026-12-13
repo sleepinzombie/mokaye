@@ -20,13 +20,18 @@ this page in the same pull request or right after.
 
 ## Required CI jobs
 
-All three live in `.github/workflows/ci.yml`.
+All of them live in `.github/workflows/ci.yml`, which runs on every pull request and on pushes to `main` and `release`.
 
-| Job            | What it does                                                                                              |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `checks`       | Installs with a frozen lockfile, then runs `format:check`, `lint`, `typecheck`, `test` and `build`.       |
-| `leak-check`   | Fails when a commit message, the pull request text or the files mention the private repositories.         |
-| `linked-issue` | Fails when a pull request description has no `Closes #<number>`. Dependabot pull requests skip this job. |
+| Job               | What it does                                                                                                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `checks`          | Installs with a frozen lockfile, then runs `format:check`, `lint`, `typecheck`, `test` and `build`.                                                                                           |
+| `leak-check`      | Fails when a commit message, the pull request text or the files mention the private repositories.                                                                                             |
+| `linked-issue`    | Fails when a pull request description has no `Closes #<number>`. Skipped for Dependabot, for release pull requests into `release` and for bump pull requests from `chore/release-v*` branches. |
+| `release-version` | On pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release.      |
+
+`.github/workflows/release.yml` runs when `release` moves. Its one job has `contents: write` and nothing else, uses
+no third-party actions, tags the commit `v<version>` and publishes a GitHub Release with generated notes. It stops
+without doing anything if a release already covers the commit. [releasing.md](releasing.md) describes the steps.
 
 The workflow token is read-only by default, and Actions cannot approve pull requests. Third-party actions are
 pinned to a commit SHA, with the version in a trailing comment.
@@ -57,5 +62,5 @@ whenever the lockfile changes.
 
 ## Not set up yet
 
-The hosting project, the web app manifest and service worker, and sign-in with GitHub are not in place. This page
-should grow with them.
+The `release` branch and its ruleset, the hosting project, the web app manifest and service worker, and sign-in with
+GitHub are not in place. This page should grow with them.
