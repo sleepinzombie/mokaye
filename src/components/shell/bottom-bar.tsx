@@ -5,40 +5,11 @@
 
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus } from "lucide-react";
 
-import { NAV_ITEMS, type NavItem } from "@/components/shell/nav-items";
-
-/**
- * Renders one destination of the bar.
- * @param props - The component props.
- * @param props.item - The destination to draw.
- * @param props.active - Whether it is the current screen.
- * @returns A link, or a disabled stand-in for a destination without a route yet.
- */
-const BarItem = ({ item, active }: { item: NavItem; active: boolean }) => {
-  const { label, href, icon: Icon } = item;
-  const classes = `flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] ${
-    active ? "text-primary font-medium" : "text-muted-foreground"
-  } ${href === null ? "opacity-50" : ""}`;
-  const content = (
-    <>
-      <Icon size={22} strokeWidth={1.75} aria-hidden />
-      {label}
-    </>
-  );
-  return href === null ? (
-    <span className={classes} aria-disabled="true">
-      {content}
-    </span>
-  ) : (
-    <Link href={href} className={classes} aria-current={active ? "page" : undefined}>
-      {content}
-    </Link>
-  );
-};
+import { BarItem } from "@/components/shell/bar-item";
+import { NAV_ITEMS } from "@/components/shell/nav-items";
 
 /**
  * Renders the bottom bar for phones.
