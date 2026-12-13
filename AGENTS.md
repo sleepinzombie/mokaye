@@ -1,0 +1,147 @@
+# Mokaye: guide for agents
+
+Mokaye is a personal, local-first workspace: notes, a daily journal, linked pages, tasks and databases. A
+page is a Markdown file with YAML front matter in a private GitHub repository that the owner holds. Each
+device keeps a full copy in the browser, edits are instant and work offline, and a sync engine in the browser
+commits changes to GitHub and merges the other devices' changes. It has no AI and no real-time collaboration, and
+it is built to run for free. This file holds the rules every session follows.
+
+## This repository is public
+
+- Never name, link or describe the private repositories this app is used with, in code, tests, fixtures,
+  comments, commit messages, issues or pull request text: not the owner's content repository, and not any
+  repository of plans or notes. CI's `leak-check` job fails on a mention of the one set in its secrets, and it can
+  only check an owner and name, so also keep file names, folder layouts and content out.
+- Tests and fixtures use made-up content that copies the real files' quirks, never real pages.
+- Never commit secrets, tokens, private keys or `.env` values. `.env.example` lists variable names with no values.
+- Keep any one machine's setup out of the repository: no local paths, proxy products or registry mirrors.
+- Do not describe unreleased work or private planning documents. Describe the code as it is.
+
+## How it is built
+
+- Page content goes from the browser straight to the GitHub API with the signed-in user's own token. Server routes
+  never receive page content, and nothing here stores it on a server.
+- The browser is the source of truth for what is on screen: screens read and write the local copy, and sync runs in
+  the background. A screen never waits for the network.
+- Pages are plain Markdown that must stay readable on GitHub and in other editors. The editor must not rewrite a
+  file just because it was opened, and a change must touch only the blocks that were edited.
+- Merging is lossless and symmetric: no text from either device is ever dropped, and two devices merging the same
+  pair of versions produce byte-identical files.
+
+## Stack and commands
+
+Next.js 16 (App Router) with strict TypeScript, Tailwind CSS 4, ESLint, Prettier and Vitest. Bun installs packages
+and runs scripts; Next.js runs on Node 24 (`.nvmrc`). `bunfig.toml` pins the public npm registry, and `bun.lock`
+must never contain another registry's URL. The editor is Milkdown (Crepe), loaded only in the browser.
+
+```sh
+bun install
+bun run dev          # http://localhost:3000
+bun run format       # Prettier, rewrites files
+bun run format:check # Prettier, fails on unformatted files
+bun run lint         # ESLint, including the documentation and function-style rules
+bun run typecheck    # next typegen, then tsc
+bun run test         # Vitest, Node environment
+bun run build
+bun run check:leaks  # needs PLANS_REPO_OWNER and PLANS_REPO_NAME; CI runs it with secrets
+```
+
+Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
+saying a change is done. Prettier decides how code is laid out (`.prettierrc.json`), and ESLint leaves formatting
+to it. Markdown is not formatted, so its hand-wrapped prose and wide tables stay as written.
+
+Do not run `eslint --fix` blindly: it inserts empty JSDoc blocks. Write the documentation instead.
+
+Read the relevant guide in `node_modules/next/dist/docs/` before using a Next.js API, because this version
+differs from older ones (see the block at the end of this file).
+
+## Project layout
+
+Code lives under `src/`, in layers that only reach down. Import across folders with the `@/` alias, never
+`../`; ESLint enforces both.
+
+```text
+src/
+├─ app/                 routes only: a page puts components together
+├─ features/            one folder per area of the app, with its UI and its own logic
+│  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
+├─ components/          UI shared by several features
+│  ├─ shell/            the frame around every screen: sidebar, bottom bar, app shell
+│  └─ ui/               small building blocks
+├─ hooks/               hooks shared by components and features
+├─ lib/                 logic with no UI
+│  ├─ merge/            three-way merge of front matter and Markdown, with its property tests
+│  └─ theme/            the script that applies the saved theme before first paint
+└─ test/                helpers and made-up fixtures that tests share
+```
+
+- `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature.
+  `components` import `hooks` and `lib`, and `components/ui` imports nothing else from `components`. `lib` imports
+  only `lib` and no React. Hooks import `lib` and other hooks.
+- When a second feature, or the shell, needs something, it moves down into `components` or `lib`.
+- No `index.ts` that only re-exports: import the module itself, so it is clear what a client component pulls in.
+- A test sits beside its module and is named after it (`merge.ts`, `merge.test.ts`). One file tests one module.
+- Add a feature's folder name to `FEATURES` in `eslint.config.mjs` when you create it, so the layer rules cover it.
+
+## Code conventions
+
+- Every file opens with a JSDoc block tagged `@file` saying what the file is for. Every function, exported or not,
+  has a JSDoc block with a description, `@param` and `@returns`; a function that returns nothing has no `@returns`.
+  Exported helpers get an `@example` when their use is not obvious. TypeScript files leave types to TypeScript;
+  JavaScript files declare them in JSDoc.
+- Functions are arrow functions bound with `const`. No `function` declarations or expressions. Pages and layouts
+  are `const Page = () => ...` followed by `export default Page`.
+- Do not put function-valued properties inside object literals, because each one needs its own JSDoc block. Describe
+  behaviour as data and let one documented function interpret it (see `features/editor/commands.ts`).
+- Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
+  top-level `await` where it fits.
+- Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
+  documents that live outside this repository.
+- Colours come from the semantic tokens in `src/app/globals.css` (`bg-background`, `text-muted-foreground`,
+  `bg-primary`). A component never names a raw colour, so the accent and themes can change in one place.
+
+## Editor rules
+
+- Milkdown's source preservation stays on (`features/editor/serializer.ts`): an unedited page comes back byte for
+  byte and an edit rewrites only the blocks that changed. Changing the serializer settings needs a round-trip check
+  against realistic pages.
+- Crepe's floating toolbar and its block and table handles stay off. They are anchored to the page and end up in
+  the wrong place when a phone keyboard scrolls the visible area. The app's own toolbar sits in the editor's column,
+  above the keyboard.
+- A Milkdown command's `key` is only assigned once the editor has started. Read it when a button is pressed, never
+  when a module loads.
+- The shell is as tall as the visible area and never scrolls itself; each screen scrolls inside it
+  (`hooks/use-visual-viewport.ts`). Keep new screens inside that frame.
+
+## Merge rules
+
+- `lib/merge` never drops text, and merging the same two versions on either device gives the same bytes. Keep the
+  property tests passing, and add a property or a scenario for any new rule.
+- A conflict region keeps both versions between `mokaye:conflict` comment markers. Resolving one is a choice of
+  first, second or both.
+
+## Workflow
+
+- Branches are `<type>/<slug>` and commit subjects `<type>: <summary>`, following Conventional Commits (`feat`,
+  `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). Commit messages have a subject and a body only, with no
+  assistant attribution or co-author trailers.
+- Work starts from a GitHub issue; create one first if none fits. One pull request finishes one issue and says so
+  with `Closes #<number>`; the `linked-issue` CI job fails without it. Fill in `.github/pull_request_template.md`.
+  When describing the convention, use a placeholder, never a real-looking number.
+- Every pull request targets `main` and merges only with green `checks`, `leak-check` and `linked-issue` jobs.
+  Do not stack pull requests.
+- Split work into several focused commits, each of which passes the five checks by itself.
+- Never push, open, merge or force-push without the repository owner's explicit go-ahead. A go-ahead covers one
+  push only. Commit locally and wait.
+- Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
+  `gh api user -q .login` before changing repository settings.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

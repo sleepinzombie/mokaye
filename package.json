@@ -1,0 +1,47 @@
+{
+  "name": "mokaye",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:leaks": "node scripts/check-leaks.mjs"
+  },
+  "dependencies": {
+    "@milkdown/crepe": "^7.25.0",
+    "@milkdown/kit": "^7.25.0",
+    "geist": "^1.10.0",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.0",
+    "node-diff3": "^4.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-jsdoc": "^65.7.0",
+    "fast-check": "^4.11.0",
+    "prettier": "^3.10.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
