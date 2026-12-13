@@ -177,7 +177,8 @@ examples; these are the rules.
   `chore/release-v<version>`, run `bun run bump` (it suggests the level from the Conventional Commits since the last
   release; `bun run bump minor` or `bun run bump 1.0.0` override it) and open a pull request into `main` titled
   `chore: release v<version>`. It finishes no issue, so it has no `Closes` line, and `linked-issue` is skipped for
-  branches that start with `chore/release-v`. The first release, `v0.1.0`, needs no bump.
+  branches that start with `chore/release-v`. `v0.1.0` was published by creating the `release` branch, since that is
+  a push to it, so the first release made by a release pull request is the next version, with a bump.
 - Then open the release pull request from `main` into `release`. Its title is `chore: release v<version>` and its
   description lists the pull requests going out, without closing keywords.
 - Release pull requests merge with a merge commit, never by squashing, so `release` keeps the commits of `main` and
