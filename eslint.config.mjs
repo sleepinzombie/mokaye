@@ -77,6 +77,15 @@ const restrictImports = (groups, message, paths = []) => ({
   ],
 });
 
+// How big a piece of code may get. Small files and functions are easier to read, test and reuse,
+// and a component that has outgrown these limits is usually doing logic that belongs in a hook or
+// in `lib`. Lengths count code only, not blank lines or comments.
+const structure = {
+  "max-lines": ["error", { max: 150, skipBlankLines: true, skipComments: true }],
+  "max-lines-per-function": ["error", { max: 60, skipBlankLines: true, skipComments: true }],
+  "react/no-multi-comp": ["error", { ignoreStateless: false }],
+};
+
 const layers = [
   {
     files: ["src/lib/**"],
@@ -164,6 +173,22 @@ const eslintConfig = defineConfig([
     },
   },
   ...layers,
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: structure,
+  },
+  // A test suite is one long function by nature: a `describe` block holds many cases, and a
+  // longer file means more cases.
+  {
+    files: ["src/**/*.test.{ts,tsx}"],
+    rules: { "max-lines": "off", "max-lines-per-function": "off" },
+  },
+  // These files were written before the limit and are still over it. They are listed here only
+  // until they are split into smaller modules, and no file should be added to this list.
+  {
+    files: ["src/lib/merge/merge.ts", "src/features/editor/commands.ts"],
+    rules: { "max-lines": "off" },
+  },
   // Last, so it overrides any formatting rule enabled above.
   prettier,
 ]);
