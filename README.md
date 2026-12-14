@@ -44,6 +44,17 @@ Other commands: `bun run format`, `bun run lint`, `bun run typecheck`, `bun run 
 To try it on a phone, serve a production build over HTTPS (for example through a temporary tunnel), because some
 phone features need a secure origin.
 
+## Forking and support
+
+A fork is a separate copy of the app. It has its own hosting and its own data repository, and nothing is shared with
+this repository, so no one running a fork depends on this one being online, and this repository never sees a fork's
+notes. Setting a fork up is not automated yet.
+
+Mokaye is a personal project, provided as is, and it comes with no support and no promise of a reply. Its scope is
+deliberately narrow: it has no AI, no teams and no real-time collaboration, and a request to add them will be
+declined. Bug reports are welcome. To report a security problem, follow [SECURITY.md](SECURITY.md) and not a public
+issue.
+
 ## Contributing
 
 [AGENTS.md](AGENTS.md) describes the layout, the code conventions and the workflow, and applies to people as well
