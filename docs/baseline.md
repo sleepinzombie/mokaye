@@ -60,12 +60,14 @@ pull requests can run it:
 - `PLANS_REPO_OWNER`
 - `PLANS_REPO_NAME`
 
-A fork that has no private repository to protect can leave them unset and delete the `leak-check` job. The same
-two names are read by `bun run check:leaks` when it runs locally.
+A fork that has no private repository to protect can leave them unset: the job sees that it runs in a fork and passes
+with a note that there is nothing to check. A fork that sets only one of the two still fails, and the repository this
+one was forked from never skips. The same two names are read by `bun run check:leaks` when it runs locally.
 
 ## Security features
 
 - Secret scanning with push protection.
+- Private vulnerability reporting, which `SECURITY.md` points people to.
 - Dependabot security updates, plus version updates every week for Bun packages and GitHub Actions
   (`.github/dependabot.yml`). Minor and patch bumps arrive as one grouped pull request.
 - CodeQL default setup, scanning GitHub Actions workflows and JavaScript and TypeScript on pull requests and

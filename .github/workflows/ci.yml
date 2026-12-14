@@ -63,6 +63,8 @@ jobs:
         env:
           PLANS_REPO_OWNER: ${{ secrets.PLANS_REPO_OWNER }}
           PLANS_REPO_NAME: ${{ secrets.PLANS_REPO_NAME }}
+          # True only in a fork, which has no private repository and so no secrets to read.
+          LEAK_CHECK_SKIP_WITHOUT_SECRETS: ${{ github.event.repository.fork }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
           EVENT_NAME: ${{ github.event_name }}
