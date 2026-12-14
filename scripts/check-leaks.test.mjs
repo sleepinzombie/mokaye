@@ -55,7 +55,17 @@ describe("run", () => {
     );
   });
 
-  // `run` also scans the tracked files, including this one, so the pair used below is only ever
+  it("passes in a fork that has neither value, but not without opting in", () => {
+    expect(run({ LEAK_CHECK_SKIP_WITHOUT_SECRETS: "true" })).toBe(EXIT_CLEAN);
+    expect(run({ LEAK_CHECK_SKIP_WITHOUT_SECRETS: "false" })).toBe(EXIT_MISCONFIGURED);
+    expect(run({})).toBe(EXIT_MISCONFIGURED);
+  });
+
+  it("still fails closed in a fork that sets only one of the two values", () => {
+    expect(
+      run({ LEAK_CHECK_SKIP_WITHOUT_SECRETS: "true", PLANS_REPO_OWNER: "example-owner" }),
+    ).toBe(EXIT_MISCONFIGURED);
+  });
   // assembled at runtime and never appears joined in the source.
   const owner = "unrelated-owner";
   const name = "unrelated-name";
