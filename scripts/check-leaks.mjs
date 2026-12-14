@@ -36,6 +36,8 @@ import { fileURLToPath } from "node:url";
  * @typedef {object} LeakCheckEnv
  * @property {string} [PLANS_REPO_OWNER] - Owner of the private repository.
  * @property {string} [PLANS_REPO_NAME] - Name of the private repository.
+ * @property {string} [LEAK_CHECK_SKIP_WITHOUT_SECRETS] - `"true"` in a fork, which lets the check pass
+ * when neither the owner nor the name is set.
  * @property {string} [LEAK_CHECK_RANGE] - Git revision range whose commit messages are scanned.
  * @property {string} [PR_TITLE] - Pull request title to scan.
  * @property {string} [PR_BODY] - Pull request body to scan.
@@ -166,6 +168,13 @@ const scanPullRequestText = (pattern, env) =>
 export const run = (env = process.env) => {
   const owner = env.PLANS_REPO_OWNER?.trim();
   const name = env.PLANS_REPO_NAME?.trim();
+  // A fork has no private repository to protect, so it may run without either value. Only when
+  // both are missing: one without the other is still a misconfiguration, and the repository
+  // this one was forked from never opts in, so it keeps failing closed.
+  if (!owner && !name && env.LEAK_CHECK_SKIP_WITHOUT_SECRETS === "true") {
+    console.log("check-leaks: no private repository is configured, so there is nothing to check.");
+    return EXIT_CLEAN;
+  }
   if (!owner || !name) {
     console.error(
       "check-leaks: PLANS_REPO_OWNER and PLANS_REPO_NAME must both be set. Refusing to pass without them.",

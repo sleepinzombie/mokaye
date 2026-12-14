@@ -60,8 +60,9 @@ pull requests can run it:
 - `PLANS_REPO_OWNER`
 - `PLANS_REPO_NAME`
 
-A fork that has no private repository to protect can leave them unset and delete the `leak-check` job. The same
-two names are read by `bun run check:leaks` when it runs locally.
+A fork that has no private repository to protect can leave them unset: the job sees that it runs in a fork and passes
+with a note that there is nothing to check. A fork that sets only one of the two still fails, and the repository this
+one was forked from never skips. The same two names are read by `bun run check:leaks` when it runs locally.
 
 ## Security features
 
