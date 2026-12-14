@@ -10,13 +10,10 @@
 import type { Crepe } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
 
-import {
-  inTable,
-  isActive,
-  isToggle,
-  runAction,
-  TOOLBAR_ACTIONS,
-} from "@/features/editor/commands";
+import { TOOLBAR_ACTIONS } from "@/features/editor/commands/actions";
+import { isActive, isToggle } from "@/features/editor/commands/active";
+import { inTable } from "@/features/editor/commands/cursor";
+import { runAction } from "@/features/editor/commands/run";
 
 /**
  * Renders the toolbar.

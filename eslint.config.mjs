@@ -183,12 +183,6 @@ const eslintConfig = defineConfig([
     files: ["src/**/*.test.{ts,tsx}"],
     rules: { "max-lines": "off", "max-lines-per-function": "off" },
   },
-  // This file was written before the limit and is still over it. It is listed here only until it
-  // is split into smaller modules, and no file should be added to this list.
-  {
-    files: ["src/features/editor/commands.ts"],
-    rules: { "max-lines": "off" },
-  },
   // Last, so it overrides any formatting rule enabled above.
   prettier,
 ]);

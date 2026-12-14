@@ -13,7 +13,7 @@ import { Crepe, CrepeFeature } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import { useEffect, useRef, useState } from "react";
 
-import { viewOf } from "@/features/editor/commands";
+import { viewOf } from "@/features/editor/commands/cursor";
 import { configureSerializer } from "@/features/editor/serializer";
 
 /**
