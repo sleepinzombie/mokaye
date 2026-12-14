@@ -64,6 +64,21 @@ A fork that has no private repository to protect can leave them unset: the job s
 with a note that there is nothing to check. A fork that sets only one of the two still fails, and the repository this
 one was forked from never skips. The same two names are read by `bun run check:leaks` when it runs locally.
 
+## Sign-in settings
+
+Sign-in reads five environment variables. `.env.example` lists the names with no values, and locally they live in
+`.env.local`, which git ignores. All five are required and none has a default. When one is missing or malformed,
+sign-in refuses to proceed and the server log names the variable, never its value. A missing `OWNER_GITHUB_LOGIN`
+never means that any account may sign in.
+
+| Variable                   | What it holds                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_APP_CLIENT_ID`     | Client ID of the GitHub App used for user sign-in.                                                                                    |
+| `GITHUB_APP_CLIENT_SECRET` | Client secret of that app.                                                                                                            |
+| `SESSION_SECRET`           | Key for the encrypted session cookie, at least 32 random characters. Production, Preview and each local copy use different values. |
+| `OWNER_GITHUB_LOGIN`       | The one GitHub username allowed to sign in.                                                                                           |
+| `APP_ORIGIN`               | Origin the app is served from, HTTPS or `http://localhost`, with no path. It builds the callback URL, `<origin>/auth/callback`.      |
+
 ## Security features
 
 - Secret scanning with push protection.
