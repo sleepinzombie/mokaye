@@ -66,6 +66,7 @@ two names are read by `bun run check:leaks` when it runs locally.
 ## Security features
 
 - Secret scanning with push protection.
+- Private vulnerability reporting, which `SECURITY.md` points people to.
 - Dependabot security updates, plus version updates every week for Bun packages and GitHub Actions
   (`.github/dependabot.yml`). Minor and patch bumps arrive as one grouped pull request.
 - CodeQL default setup, scanning GitHub Actions workflows and JavaScript and TypeScript on pull requests and
