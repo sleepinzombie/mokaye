@@ -6,18 +6,10 @@
 
 import { callbackUrl, type AuthConfig } from "./config";
 
-const OAUTH_BASE = "https://github.com/login/oauth";
+export const OAUTH_BASE = "https://github.com/login/oauth";
 const API_BASE = "https://api.github.com";
 const API_VERSION = "2026-03-10";
-const REQUEST_TIMEOUT_MS = 10_000;
-
-/** The tokens GitHub hands out for one authorisation. */
-export type TokenSet = {
-  accessToken: string;
-  accessTokenExpiresAt?: number;
-  refreshToken?: string;
-  refreshTokenExpiresAt?: number;
-};
+export const REQUEST_TIMEOUT_MS = 10_000;
 
 /** A GitHub account, as far as sign-in needs it. */
 export type GitHubUser = {
@@ -30,18 +22,9 @@ export type GitHubUser = {
  * @param step - What was being done.
  * @param detail - A status code or a short, fixed phrase.
  */
-const logFailure = (step: string, detail?: string | number): void => {
+export const logFailure = (step: string, detail?: string | number): void => {
   console.error(`Sign-in: ${step} failed${detail === undefined ? "" : ` (${detail})`}.`);
 };
-
-/**
- * Turns a lifetime in seconds from GitHub into a timestamp.
- * @param seconds - The `expires_in` style value.
- * @param now - The current time in milliseconds.
- * @returns The expiry time, or `undefined` when GitHub gave none.
- */
-const expiresAt = (seconds: unknown, now: number): number | undefined =>
-  typeof seconds === "number" && seconds > 0 ? now + seconds * 1000 : undefined;
 
 /**
  * Headers for a call to the GitHub API.
@@ -77,60 +60,6 @@ export const authorizeUrl = (
     allow_signup: "false",
   }).toString();
   return url.toString();
-};
-
-/**
- * Exchanges the authorisation code for tokens.
- * @param config - The validated settings.
- * @param code - The code GitHub sent to the callback.
- * @param codeVerifier - The PKCE verifier from the sign-in cookie.
- * @param now - The current time in milliseconds.
- * @returns The tokens, or `null` when GitHub refuses or cannot be reached.
- */
-export const exchangeCode = async (
-  config: AuthConfig,
-  code: string,
-  codeVerifier: string,
-  now: number = Date.now(),
-): Promise<TokenSet | null> => {
-  try {
-    const response = await fetch(`${OAUTH_BASE}/access_token`, {
-      method: "POST",
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        "User-Agent": "Mokaye",
-      },
-      body: JSON.stringify({
-        client_id: config.clientId,
-        client_secret: config.clientSecret,
-        code,
-        redirect_uri: callbackUrl(config),
-        code_verifier: codeVerifier,
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    });
-    if (!response.ok) {
-      logFailure("token exchange", response.status);
-      return null;
-    }
-    // GitHub reports a refused code with a 200 status and an `error` field instead of a token.
-    const body = (await response.json()) as Record<string, unknown>;
-    if (typeof body.access_token !== "string" || body.access_token === "") {
-      logFailure("token exchange", "no token returned");
-      return null;
-    }
-    return {
-      accessToken: body.access_token,
-      accessTokenExpiresAt: expiresAt(body.expires_in, now),
-      refreshToken: typeof body.refresh_token === "string" ? body.refresh_token : undefined,
-      refreshTokenExpiresAt: expiresAt(body.refresh_token_expires_in, now),
-    };
-  } catch {
-    logFailure("token exchange");
-    return null;
-  }
 };
 
 /**
