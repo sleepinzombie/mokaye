@@ -8,9 +8,10 @@
 import { getIronSession, webCookies } from "iron-session";
 
 import { getAuthConfig } from "@/lib/auth/config";
-import { exchangeCode, fetchUser, revokeToken } from "@/lib/auth/github";
+import { fetchUser, revokeToken } from "@/lib/auth/github";
 import { redirectResponse, textResponse } from "@/lib/auth/http";
 import { isOwner } from "@/lib/auth/owner";
+import { exchangeCode } from "@/lib/auth/tokens";
 import { statesMatch } from "@/lib/auth/pkce";
 import { safeReturnTo } from "@/lib/auth/return-to";
 import {
