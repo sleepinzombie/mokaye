@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 
+import { AuthGate } from "@/components/shell/auth-gate";
 import { AppShell } from "@/components/shell/app-shell";
 import { THEME_SCRIPT } from "@/lib/theme/theme-script";
 
@@ -52,7 +53,9 @@ const RootLayout = async ({ children }: Readonly<{ children: React.ReactNode }>)
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
-        <AppShell>{children}</AppShell>
+        <AuthGate>
+          <AppShell>{children}</AppShell>
+        </AuthGate>
       </body>
     </html>
   );

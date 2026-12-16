@@ -25,7 +25,7 @@ const FALLBACK_ACCESS_TOKEN_MS = 5 * 60 * 1000;
 /**
  * Handles `POST /auth/refresh`.
  * @param request - The incoming request, carrying the session cookie.
- * @returns `{ accessToken, expiresAt }` as JSON; 401 when there is no usable session, which also
+ * @returns `{ accessToken, expiresAt, login }` as JSON; 401 when there is no usable session, which also
  * clears the cookie; 503 when GitHub could not be reached, which keeps the session so the caller can retry.
  */
 export const POST = async (request: Request): Promise<Response> => {
@@ -71,6 +71,7 @@ export const POST = async (request: Request): Promise<Response> => {
   return Response.json(
     {
       accessToken: tokens.accessToken,
+      login: session.login,
       expiresAt: tokens.accessTokenExpiresAt ?? now + FALLBACK_ACCESS_TOKEN_MS,
     },
     { headers },

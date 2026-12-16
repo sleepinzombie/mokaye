@@ -1,5 +1,5 @@
 /**
- * @file The phone's bottom bar: four destinations and a capture button in the middle. It is hidden
+ * @file The phone's bottom bar: the destinations and a capture button in the middle. It is hidden
  * on wide screens, and while an on-screen keyboard is open so it never sits above the keyboard.
  */
 
