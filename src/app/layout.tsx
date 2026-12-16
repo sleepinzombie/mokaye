@@ -4,6 +4,7 @@
  */
 
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 
@@ -33,24 +34,28 @@ export const viewport: Viewport = {
 };
 
 /**
- * Wraps every screen in the document and the app shell.
+ * Wraps every screen in the document and the app shell. Reading the request's nonce makes every
+ * page render per request, which is what lets the Content Security Policy carry a fresh nonce.
  * @param props - The component props.
  * @param props.children - The screen being shown.
  * @returns The root element tree.
  */
-const RootLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => (
-  <html
-    lang="en"
-    suppressHydrationWarning
-    className={`${GeistSans.variable} ${GeistMono.variable}`}
-  >
-    <head>
-      <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-    </head>
-    <body>
-      <AppShell>{children}</AppShell>
-    </body>
-  </html>
-);
+const RootLayout = async ({ children }: Readonly<{ children: React.ReactNode }>) => {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  return (
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
+      <head>
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body>
+        <AppShell>{children}</AppShell>
+      </body>
+    </html>
+  );
+};
 
 export default RootLayout;
