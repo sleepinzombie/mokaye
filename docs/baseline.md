@@ -79,6 +79,23 @@ never means that any account may sign in.
 | `OWNER_GITHUB_LOGIN`       | The one GitHub username allowed to sign in.                                                                                           |
 | `APP_ORIGIN`               | Origin the app is served from, HTTPS or `http://localhost`, with no path. It builds the callback URL, `<origin>/auth/callback`.      |
 
+## Content security policy
+
+`src/proxy.ts` sends a Content Security Policy with every response except Next.js's built static files, built by
+`src/lib/security/csp.ts`. It protects the access token that sign-in keeps in memory:
+
+- Scripts run only with a nonce that is new for each response, and `strict-dynamic` lets those scripts load their own.
+  `eval` is allowed in development only.
+- The page may connect only to the app itself and `https://api.github.com`, where the content repository is read and
+  written. No third-party script, style, font or image loads.
+- Style elements need the nonce. Style attributes are allowed, because one cannot run script and the shell sizes itself
+  with one.
+- Plugins, framing, `<base>` rewrites and forms posting elsewhere are blocked.
+
+The nonce is read in the root layout, which makes every page render for each request instead of being served as a
+file. Anything that adds a new outside origin, such as a font host or an unfurl, must add it to the policy and to its
+test in the same pull request.
+
 ## Security features
 
 - Secret scanning with push protection.
