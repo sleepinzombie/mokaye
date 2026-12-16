@@ -46,7 +46,7 @@ const setup = (fetcher: typeof fetch, channel: Channel | null = null) => {
  * @returns The response.
  */
 const tokenResponse = (accessToken: string, expiresAt: number): Response =>
-  Response.json({ accessToken, expiresAt });
+  Response.json({ accessToken, expiresAt, login: "some-owner" });
 
 describe("createTokenStore", () => {
   it("fetches a token, then reuses it until it nears expiry", async () => {
@@ -99,7 +99,9 @@ describe("createTokenStore", () => {
     const fetcher = vi.fn();
     const channel: Channel = { postMessage: vi.fn(), onmessage: null };
     const store = createTokenStore(setup(fetcher as unknown as typeof fetch, channel).env);
-    channel.onmessage?.({ data: { accessToken: "shared", expiresAt: 1_000_000 + 3600_000 } });
+    channel.onmessage?.({
+      data: { accessToken: "shared", expiresAt: 1_000_000 + 3600_000, login: "some-owner" },
+    });
     expect(await store.getToken()).toMatchObject({ accessToken: "shared" });
     expect(fetcher).not.toHaveBeenCalled();
   });
@@ -111,6 +113,7 @@ describe("createTokenStore", () => {
     expect(channel.postMessage).toHaveBeenCalledWith({
       accessToken: "a",
       expiresAt: 1_000_000 + 3600_000,
+      login: "some-owner",
     });
   });
 });

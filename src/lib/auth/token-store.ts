@@ -8,7 +8,7 @@
 
 /** What asking for an access token came to. */
 export type TokenResult =
-  | { status: "signed-in"; accessToken: string; expiresAt: number }
+  | { status: "signed-in"; accessToken: string; expiresAt: number; login: string }
   | { status: "signed-out" }
   | { status: "error" };
 
@@ -24,7 +24,7 @@ export type TokenEnvironment = {
 };
 
 /** A token kept in memory with the time it stops being good. */
-type Cached = { accessToken: string; expiresAt: number };
+type Cached = { accessToken: string; expiresAt: number; login: string };
 
 // A token this close to expiry is replaced before it is handed out.
 export const EXPIRY_MARGIN_MS = 60 * 1000;
@@ -34,13 +34,14 @@ export const REFRESH_URL = "/auth/refresh";
 /**
  * Checks that a value from the network or another tab is a usable token.
  * @param value - The parsed value.
- * @returns Whether it has a token and an expiry time.
+ * @returns Whether it has a token, an expiry time and the account it belongs to.
  */
 const isCached = (value: unknown): value is Cached =>
   typeof value === "object" &&
   value !== null &&
   typeof (value as Cached).accessToken === "string" &&
-  Number.isFinite((value as Cached).expiresAt);
+  Number.isFinite((value as Cached).expiresAt) &&
+  typeof (value as Cached).login === "string";
 
 /**
  * Creates a store that hands out access tokens, refreshing them when needed.
@@ -85,7 +86,7 @@ export const createTokenStore = (env: TokenEnvironment) => {
       if (!isCached(body)) {
         return { status: "error" };
       }
-      cached = { accessToken: body.accessToken, expiresAt: body.expiresAt };
+      cached = { accessToken: body.accessToken, expiresAt: body.expiresAt, login: body.login };
       env.channel?.postMessage(cached);
       return { status: "signed-in", ...cached };
     } catch {

@@ -2,7 +2,7 @@
  * @file The destinations of the app, shared by the laptop sidebar and the phone's bottom bar.
  */
 
-import { Inbox, Library, Search, SunMedium, type LucideIcon } from "lucide-react";
+import { Inbox, Library, Search, Settings, SunMedium, type LucideIcon } from "lucide-react";
 
 /** One place the user can go from the shell. */
 export type NavItem = {
@@ -21,4 +21,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { id: "search", label: "Search", href: null, icon: Search },
   { id: "inbox", label: "Inbox", href: null, icon: Inbox },
   { id: "library", label: "Library", href: null, icon: Library },
+  { id: "settings", label: "Settings", href: "/settings", icon: Settings },
 ];

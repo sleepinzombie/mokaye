@@ -79,6 +79,16 @@ never means that any account may sign in.
 | `OWNER_GITHUB_LOGIN`       | The one GitHub username allowed to sign in.                                                                                           |
 | `APP_ORIGIN`               | Origin the app is served from, HTTPS or `http://localhost`, with no path. It builds the callback URL, `<origin>/auth/callback`.      |
 
+## Signing in and out
+
+- A signed-out visitor sees only the sign-in screen, on any route. The shell asks `/auth/refresh` for an access token
+  when it loads; a 401 means signed out. A failure to reach the server is not treated as signed out, so the app still
+  opens offline.
+- `POST /auth/logout` refreshes once to get a token, revokes it at GitHub and clears the session cookie. Settings,
+  Account has **Sign out** and **Sign out and wipe this device**. The wipe first empties local and session storage,
+  every IndexedDB database, Cache Storage and service workers on that device, then signs out. If the server cannot be
+  reached afterwards, the device is wiped but the session cookie stays until a later sign-out succeeds.
+
 ## Content security policy
 
 `src/proxy.ts` sends a Content Security Policy with every response except Next.js's built static files, built by
