@@ -89,6 +89,18 @@ never means that any account may sign in.
   every IndexedDB database, Cache Storage and service workers on that device, then signs out. If the server cannot be
   reached afterwards, the device is wiped but the session cookie stays until a later sign-out succeeds.
 
+## Rate limiting and the smoke test
+
+- One Vercel Firewall rule, `Rate-limit auth routes`, covers sign-in: the request path starts with `/auth/`, in a fixed
+  window of 60 seconds, 20 requests per IP address, then a 429. Hobby allows one custom rule, so it covers only
+  `/auth/`. Setting it is a manual step in the Vercel dashboard, so check it there when the project changes.
+- `scripts/smoke.mjs` requests the home page, Settings and every auth route without a session and checks status,
+  redirect target, the security headers and the Content Security Policy, including that each page uses the policy's
+  nonce and no nonce repeats. It makes six requests under `/auth/`, well below the limit. CI runs it against the built
+  app, and after a release it can be run against production with `bun run smoke https://<production host>`. The
+  server under test must have been started with `APP_ORIGIN` equal to that address, because the refresh check posts
+  with it as `Origin`.
+
 ## Content security policy
 
 `src/proxy.ts` sends a Content Security Policy with every response except Next.js's built static files, built by
