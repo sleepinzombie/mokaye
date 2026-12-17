@@ -9,14 +9,10 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
-import {
-  hasConflicts,
-  mergeEntry,
-  parseFile,
-  resolveConflicts,
-  serializeFile,
-  type Meta,
-} from "@/lib/merge/merge";
+import { hasConflicts, resolveConflicts } from "@/lib/merge/conflicts";
+import { parseFile, serializeFile } from "@/lib/merge/file";
+import { mergeEntry } from "@/lib/merge/merge";
+import type { Meta } from "@/lib/merge/types";
 
 const phone: Meta = { device: "iPhone", at: "2026-12-12T10:02:45+04:00" };
 const laptop: Meta = { device: "MacBook", at: "2026-12-12T10:03:10+04:00" };

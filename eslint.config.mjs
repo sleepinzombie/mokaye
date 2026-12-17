@@ -55,7 +55,7 @@ const functionStyle = {
 // `app` may import anything, a feature imports `components`, `hooks` and `lib` but never another
 // feature, `components` import `hooks` and `lib`, and `lib` imports only `lib`. Imports across
 // folders use the `@/` alias, so these patterns can see where one leads.
-const FEATURES = ["editor"];
+const FEATURES = ["editor", "settings"];
 
 // Every layer lists this too, because a later config replaces the rule's options instead of adding to them.
 const upwardImports = {
@@ -182,12 +182,6 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.test.{ts,tsx}"],
     rules: { "max-lines": "off", "max-lines-per-function": "off" },
-  },
-  // These files were written before the limit and are still over it. They are listed here only
-  // until they are split into smaller modules, and no file should be added to this list.
-  {
-    files: ["src/lib/merge/merge.ts", "src/features/editor/commands.ts"],
-    rules: { "max-lines": "off" },
   },
   // Last, so it overrides any formatting rule enabled above.
   prettier,

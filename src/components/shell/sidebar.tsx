@@ -9,6 +9,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { NAV_ITEMS } from "@/components/shell/nav-items";
+import { useAuth } from "@/hooks/use-auth";
 
 /**
  * Renders the sidebar for wide screens.
@@ -16,6 +17,7 @@ import { NAV_ITEMS } from "@/components/shell/nav-items";
  */
 export const Sidebar = () => {
   const pathname = usePathname();
+  const auth = useAuth();
 
   return (
     <aside className="bg-surface border-border hidden w-62 shrink-0 flex-col gap-1 border-r px-3 py-4 lg:flex">
@@ -44,6 +46,9 @@ export const Sidebar = () => {
           );
         })}
       </nav>
+      {auth.status === "signed-in" && (
+        <p className="text-muted-foreground mt-auto truncate px-2 text-[13px]">{auth.login}</p>
+      )}
     </aside>
   );
 };

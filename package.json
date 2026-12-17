@@ -1,6 +1,6 @@
 {
   "name": "mokaye",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "packageManager": "bun@1.4.5",
@@ -17,12 +17,14 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:leaks": "node scripts/check-leaks.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "bump": "node scripts/bump.mjs"
   },
   "dependencies": {
     "@milkdown/crepe": "^7.25.0",
     "@milkdown/kit": "^7.25.0",
     "geist": "^1.10.0",
+    "iron-session": "9.1.1",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
     "node-diff3": "^4.0.0",

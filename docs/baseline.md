@@ -60,12 +60,68 @@ pull requests can run it:
 - `PLANS_REPO_OWNER`
 - `PLANS_REPO_NAME`
 
-A fork that has no private repository to protect can leave them unset and delete the `leak-check` job. The same
-two names are read by `bun run check:leaks` when it runs locally.
+A fork that has no private repository to protect can leave them unset: the job sees that it runs in a fork and passes
+with a note that there is nothing to check. A fork that sets only one of the two still fails, and the repository this
+one was forked from never skips. The same two names are read by `bun run check:leaks` when it runs locally.
+
+## Sign-in settings
+
+Sign-in reads five environment variables. `.env.example` lists the names with no values, and locally they live in
+`.env.local`, which git ignores. All five are required and none has a default. When one is missing or malformed,
+sign-in refuses to proceed and the server log names the variable, never its value. A missing `OWNER_GITHUB_LOGIN`
+never means that any account may sign in.
+
+| Variable                   | What it holds                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `GITHUB_APP_CLIENT_ID`     | Client ID of the GitHub App used for user sign-in.                                                                                    |
+| `GITHUB_APP_CLIENT_SECRET` | Client secret of that app.                                                                                                            |
+| `SESSION_SECRET`           | Key for the encrypted session cookie, at least 32 random characters. Production, Preview and each local copy use different values. |
+| `OWNER_GITHUB_LOGIN`       | The one GitHub username allowed to sign in.                                                                                           |
+| `APP_ORIGIN`               | Origin the app is served from, HTTPS or `http://localhost`, with no path. It builds the callback URL, `<origin>/auth/callback`.      |
+
+## Signing in and out
+
+- A signed-out visitor sees only the sign-in screen, on any route. The shell asks `/auth/refresh` for an access token
+  when it loads; a 401 means signed out. A failure to reach the server is not treated as signed out, so the app still
+  opens offline.
+- `POST /auth/logout` refreshes once to get a token, revokes it at GitHub and clears the session cookie. Settings,
+  Account has **Sign out** and **Sign out and wipe this device**. The wipe first empties local and session storage,
+  every IndexedDB database, Cache Storage and service workers on that device, then signs out. If the server cannot be
+  reached afterwards, the device is wiped but the session cookie stays until a later sign-out succeeds.
+
+## Rate limiting and the smoke test
+
+- One Vercel Firewall rule, `Rate-limit auth routes`, covers sign-in: the request path starts with `/auth/`, in a fixed
+  window of 60 seconds, 20 requests per IP address, then a 429. Hobby allows one custom rule, so it covers only
+  `/auth/`. Setting it is a manual step in the Vercel dashboard, so check it there when the project changes.
+- `scripts/smoke.mjs` requests the home page, Settings and every auth route without a session and checks status,
+  redirect target, the security headers and the Content Security Policy, including that each page uses the policy's
+  nonce and no nonce repeats. It makes six requests under `/auth/`, well below the limit. CI runs it against the built
+  app, and after a release it can be run against production with `bun run smoke https://<production host>`. The
+  server under test must have been started with `APP_ORIGIN` equal to that address, because the refresh check posts
+  with it as `Origin`.
+
+## Content security policy
+
+`src/proxy.ts` sends a Content Security Policy with every response except Next.js's built static files, built by
+`src/lib/security/csp.ts`. It protects the access token that sign-in keeps in memory:
+
+- Scripts run only with a nonce that is new for each response, and `strict-dynamic` lets those scripts load their own.
+  `eval` is allowed in development only.
+- The page may connect only to the app itself and `https://api.github.com`, where the content repository is read and
+  written. No third-party script, style, font or image loads.
+- Style elements need the nonce. Style attributes are allowed, because one cannot run script and the shell sizes itself
+  with one.
+- Plugins, framing, `<base>` rewrites and forms posting elsewhere are blocked.
+
+The nonce is read in the root layout, which makes every page render for each request instead of being served as a
+file. Anything that adds a new outside origin, such as a font host or an unfurl, must add it to the policy and to its
+test in the same pull request.
 
 ## Security features
 
 - Secret scanning with push protection.
+- Private vulnerability reporting, which `SECURITY.md` points people to.
 - Dependabot security updates, plus version updates every week for Bun packages and GitHub Actions
   (`.github/dependabot.yml`). Minor and patch bumps arrive as one grouped pull request.
 - CodeQL default setup, scanning GitHub Actions workflows and JavaScript and TypeScript on pull requests and
