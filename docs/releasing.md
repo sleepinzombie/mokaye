@@ -91,8 +91,8 @@ is breaking for users, so look at what it suggests and override it when it is wr
 5. **Let the workflow run.** On the push to `release`, `.github/workflows/release.yml` reads the version, creates
    the tag `v1.1.0` and publishes the release. Vercel deploys production at the same time. Check that the workflow
    succeeded and that the release is listed.
-6. **Check production.** Open the production address, make sure the app loads and a page can be edited, and fix
-   anything that fails on `main` first.
+6. **Check production.** Run `bun run smoke https://<production host>`, open the production address, make sure the
+   app loads and a page can be edited, and fix anything that fails on `main` first.
 
 Opening and merging the bump pull request and the release pull request each need the owner's go-ahead.
 
