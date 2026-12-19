@@ -7,8 +7,8 @@
 import { callbackUrl, type AuthConfig } from "./config";
 
 export const OAUTH_BASE = "https://github.com/login/oauth";
-const API_BASE = "https://api.github.com";
-const API_VERSION = "2026-03-10";
+export const API_BASE = "https://api.github.com";
+export const API_VERSION = "2026-03-10";
 export const REQUEST_TIMEOUT_MS = 10_000;
 
 /** A GitHub account, as far as sign-in needs it. */
