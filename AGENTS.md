@@ -145,6 +145,9 @@ src/
 - Give every issue an issue type (`Feature`, `Bug` or `Task`) and a milestone. Every major piece of work has its own
   milestone, so create it first when none fits. Record relationships on GitHub itself: make a piece of a larger
   issue a sub-issue of it, and mark an issue that must wait for another as blocked by it.
+- A pull request gets the milestone of the issue it closes, set when it is opened, so the milestone's progress and
+  its list of work show the pull requests as well as the issues. Release and version bump pull requests take the
+  milestone of the work they ship, or the latest open one.
 - Each work item is one pull request. When a piece of work is too big for one pull request, break it into
   sub-issues of a parent issue, one per pull request, and let each pull request close its own sub-issue. The
   parent closes when its last sub-issue does.
