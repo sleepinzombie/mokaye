@@ -77,3 +77,6 @@ export const createGitHubClient = (options: GitHubClientOptions) => {
 
   return { rest, graphql };
 };
+
+/** The client `createGitHubClient` returns, for code that only needs to be handed one. */
+export type GitHubClient = ReturnType<typeof createGitHubClient>;

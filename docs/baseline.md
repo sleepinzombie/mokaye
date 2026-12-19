@@ -79,6 +79,10 @@ never means that any account may sign in.
 | `OWNER_GITHUB_LOGIN`       | The one GitHub username allowed to sign in.                                                                                           |
 | `APP_ORIGIN`               | Origin the app is served from, HTTPS or `http://localhost`, with no path. It builds the callback URL, `<origin>/auth/callback`.      |
 
+One more variable is optional: `GITHUB_APP_SLUG`, the app's slug. It is read when a page is served, so changing it
+needs no rebuild. The screen shown when the app is installed on no repository uses it to link to the app's install
+page; without it the link opens GitHub's list of installed apps.
+
 ## Signing in and out
 
 - A signed-out visitor sees only the sign-in screen, on any route. The shell asks `/auth/refresh` for an access token

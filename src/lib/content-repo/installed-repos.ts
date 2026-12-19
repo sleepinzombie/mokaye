@@ -1,0 +1,87 @@
+/**
+ * @file Lists the repositories the GitHub App is installed on and the signed-in user can reach, which
+ * are the only repositories Mokaye can read or write. Archived repositories are left out because
+ * they cannot be written to.
+ */
+
+import type { GitHubClient } from "@/lib/github/client";
+
+/** A repository the app can use. */
+export type RepoRef = {
+  owner: string;
+  name: string;
+  defaultBranch: string;
+  installationId: number;
+  isPrivate: boolean;
+};
+
+type InstallationsPage = { installations: { id: number }[] };
+type ReposPage = {
+  repositories: {
+    name: string;
+    owner: { login: string };
+    default_branch: string;
+    private: boolean;
+    archived: boolean;
+  }[];
+};
+
+const PAGE_SIZE = 100;
+
+/**
+ * Reads every page of a list that GitHub wraps in an object.
+ * @param client - The GitHub client.
+ * @param path - The API path without a query.
+ * @param pick - Takes one page and returns its items.
+ * @returns All items.
+ */
+const allPages = async <Page, Item>(
+  client: GitHubClient,
+  path: string,
+  pick: (page: Page) => Item[],
+): Promise<Item[]> => {
+  const items: Item[] = [];
+  for (let page = 1; ; page += 1) {
+    const found = pick(await client.rest<Page>(`${path}?per_page=${PAGE_SIZE}&page=${page}`));
+    items.push(...found);
+    if (found.length < PAGE_SIZE) return items;
+  }
+};
+
+/**
+ * Lists the repositories the app is installed on, sorted by name.
+ * @param client - The GitHub client.
+ * @returns The repositories, empty when the app is installed nowhere.
+ */
+export const listInstalledRepos = async (client: GitHubClient): Promise<RepoRef[]> => {
+  const installations = await allPages<InstallationsPage, { id: number }>(
+    client,
+    "/user/installations",
+    (page) => page.installations,
+  );
+  const lists = await Promise.all(
+    installations.map(async ({ id }) =>
+      (
+        await allPages<ReposPage, ReposPage["repositories"][number]>(
+          client,
+          `/user/installations/${id}/repositories`,
+          (page) => page.repositories,
+        )
+      )
+        .filter((repo) => !repo.archived)
+        .map((repo): RepoRef => ({
+          owner: repo.owner.login,
+          name: repo.name,
+          defaultBranch: repo.default_branch,
+          installationId: id,
+          isPrivate: repo.private,
+        })),
+    ),
+  );
+  const unique = new Map(
+    lists.flat().map((repo) => [`${repo.owner}/${repo.name}`.toLowerCase(), repo]),
+  );
+  return [...unique.values()].sort((a, b) =>
+    `${a.owner}/${a.name}`.localeCompare(`${b.owner}/${b.name}`),
+  );
+};
