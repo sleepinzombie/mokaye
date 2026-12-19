@@ -10,6 +10,7 @@ import { GeistSans } from "geist/font/sans";
 
 import { AuthGate } from "@/components/shell/auth-gate";
 import { AppShell } from "@/components/shell/app-shell";
+import { RepoGate } from "@/features/repo-setup/repo-gate";
 import { THEME_SCRIPT } from "@/lib/theme/theme-script";
 
 import "./globals.css";
@@ -54,7 +55,9 @@ const RootLayout = async ({ children }: Readonly<{ children: React.ReactNode }>)
       </head>
       <body>
         <AuthGate>
-          <AppShell>{children}</AppShell>
+          <AppShell>
+            <RepoGate appSlug={process.env.GITHUB_APP_SLUG}>{children}</RepoGate>
+          </AppShell>
         </AuthGate>
       </body>
     </html>
