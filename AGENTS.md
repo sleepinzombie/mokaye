@@ -145,6 +145,13 @@ src/
 - Give every issue an issue type (`Feature`, `Bug` or `Task`) and a milestone. Every major piece of work has its own
   milestone, so create it first when none fits. Record relationships on GitHub itself: make a piece of a larger
   issue a sub-issue of it, and mark an issue that must wait for another as blocked by it.
+- A pull request gets the milestone of the issue it closes, set when it is opened, so the milestone's progress and
+  its list of work show the pull requests as well as the issues. Release and version bump pull requests take the
+  milestone of the work they ship, or the latest open one.
+- Keep a pull request's title and description true to its commits. After each push that changes what the branch
+  contains, reread both against `git log main..HEAD` and update them, including the checklist and the explanation
+  of the commit split. The title becomes the squash commit on `main`, so a stale one ends up in the history and in
+  the version a release suggests.
 - Each work item is one pull request. When a piece of work is too big for one pull request, break it into
   sub-issues of a parent issue, one per pull request, and let each pull request close its own sub-issue. The
   parent closes when its last sub-issue does.
@@ -155,7 +162,17 @@ src/
   moves it to Done. Move an issue the moment its state changes, never several steps at once.
 - Every pull request targets `main` and merges only with green `checks`, `leak-check` and `linked-issue` jobs.
   Do not stack pull requests.
-- Split work into several focused commits, each of which passes the five checks by itself.
+- Split work into several focused commits, each of which passes the five checks by itself. A branch that does
+  more than one independent thing reaches review as several commits, and a one-commit branch says why in its
+  description. Follow these steps, because a rule that is only read at the end gets skipped:
+  1. Before asking for the go-ahead to commit, list the independent slices (each one a step that can stand on its
+     own, such as a refactor, then the feature that uses it, then its tests and documentation) and show the
+     proposed split. The owner's go-ahead covers that split.
+  2. Stage one slice at a time, by path or with `git add -p`. Run the five checks on what is staged, with the rest
+     set aside (`git stash push --keep-index --include-untracked`, then `git stash pop` afterwards), and commit
+     only when they pass.
+  3. Before the pull request opens, read `git log main..HEAD --oneline` and compare it with the agreed split.
+     When the branch is one commit, the description says why.
 - Never commit, push, open, merge or force-push without the repository owner's explicit go-ahead, as described
   above.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
