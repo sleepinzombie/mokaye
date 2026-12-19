@@ -24,6 +24,7 @@ Closes #
 
 - [ ] The branch is named `<type>/<slug>` and every commit subject is `<type>: <summary>` (Conventional Commits).
 - [ ] The pull request has the same milestone as the issue it closes.
+- [ ] This title and description still match the branch's commits.
 - [ ] The branch is split into focused commits that each pass the five checks, or this description says why it is one.
 - [ ] `bun run format:check`, `bun run lint`, `bun run typecheck`, `bun run test` and `bun run build` pass locally.
 - [ ] Every new or changed file opens with a `@file` block, and every function has a JSDoc block, with an `@example` where usage is not obvious.

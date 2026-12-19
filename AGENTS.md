@@ -148,6 +148,10 @@ src/
 - A pull request gets the milestone of the issue it closes, set when it is opened, so the milestone's progress and
   its list of work show the pull requests as well as the issues. Release and version bump pull requests take the
   milestone of the work they ship, or the latest open one.
+- Keep a pull request's title and description true to its commits. After each push that changes what the branch
+  contains, reread both against `git log main..HEAD` and update them, including the checklist and the explanation
+  of the commit split. The title becomes the squash commit on `main`, so a stale one ends up in the history and in
+  the version a release suggests.
 - Each work item is one pull request. When a piece of work is too big for one pull request, break it into
   sub-issues of a parent issue, one per pull request, and let each pull request close its own sub-issue. The
   parent closes when its last sub-issue does.
