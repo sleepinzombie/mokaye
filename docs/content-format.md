@@ -27,6 +27,19 @@ know and keep them when they rewrite the file.
 
 The current version is `CURRENT_FORMAT` in `src/lib/content-format/content-format.ts`.
 
+## Starter files
+
+Setup writes these into an empty repository, or one whose only file is a README, and never changes a file that is
+already there:
+
+- `.mokaye/workspace.yml`, with `format: 1`, written first so that an interrupted setup is recognisable.
+- `README.md`, explaining the layout, only when the repository has no README of any kind.
+- `databases/tasks--t4sk5d8b2x/database.yml` and `databases/bookmarks--b00km4rk5q/database.yml`, the Tasks and
+  Bookmarks databases. Their ids are fixed, so finishing an interrupted setup writes the same two databases.
+
+No pages are written. A repository holding only `.mokaye` (and perhaps a README) is an unfinished setup, and the
+app finishes it instead of opening it.
+
 ## Changing the format
 
 Raise the version when the front matter, the hidden settings files or the databases change in a way an older app
