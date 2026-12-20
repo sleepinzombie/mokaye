@@ -33,3 +33,6 @@ export const REPOS: readonly RepoRef[] = [
     isPrivate: false,
   },
 ];
+
+/** The repository the download screens show, with the branch it follows. */
+export const PULL_TARGET = { owner: "example-user", name: "notes", branch: "main" };

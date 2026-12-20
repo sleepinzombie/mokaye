@@ -33,11 +33,13 @@ import { ChooseScreen } from "@/features/repo-setup/choose-screen";
 import { ErrorScreen } from "@/features/repo-setup/error-screen";
 import { InstallScreen } from "@/features/repo-setup/install-screen";
 import { ProblemScreen } from "@/features/repo-setup/problem-screen";
+import { PullFailedScreen } from "@/features/repo-setup/pull-failed-screen";
+import { PullScreen } from "@/features/repo-setup/pull-screen";
 import { SetupScreen } from "@/features/repo-setup/setup-screen";
 import { SettingsPage } from "@/features/settings/settings-page";
 import { AuthContext } from "@/hooks/use-auth";
 
-import { LOGIN, REPOS } from "./fixtures";
+import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
 
@@ -134,6 +136,14 @@ describe("screenshot pages", () => {
           onSetUp: NOOP,
           onBack: NOOP,
         }),
+        "/",
+      ),
+      pull: inShell(
+        createElement(PullScreen, { target: PULL_TARGET, progress: { done: 142, total: 214 } }),
+        "/",
+      ),
+      "pull-failed": inShell(
+        createElement(PullFailedScreen, { target: PULL_TARGET, signedOut: false, onRetry: NOOP }),
         "/",
       ),
       problem: inShell(
