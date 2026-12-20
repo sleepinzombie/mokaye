@@ -79,9 +79,35 @@ never means that any account may sign in.
 | `OWNER_GITHUB_LOGIN`       | The one GitHub username allowed to sign in.                                                                                           |
 | `APP_ORIGIN`               | Origin the app is served from, HTTPS or `http://localhost`, with no path. It builds the callback URL, `<origin>/auth/callback`.      |
 
-One more variable is optional: `GITHUB_APP_SLUG`, the app's slug. It is read when a page is served, so changing it
-needs no rebuild. The screen shown when the app is installed on no repository uses it to link to the app's install
-page; without it the link opens GitHub's list of installed apps.
+One more variable is optional: `GITHUB_APP_SLUG`, the app's slug, which is the last part of its public link,
+`https://github.com/apps/<slug>`. The screen shown when the app is installed on no repository uses it to link to the
+app's install page; without it the link opens GitHub's list of installed apps. The code reads it when a page is
+served, so it needs no rebuild, but Vercel applies a changed variable only to new deployments, so redeploy after
+changing it.
+
+## GitHub App settings
+
+These are set on the GitHub App itself, under Settings, Developer settings, GitHub Apps, not in this repository.
+
+- **Repository permissions:** Contents, read and write. Setting up an empty repository writes its first files, and the
+  app reads the repository with the same permission. If it is missing, the setup screen says GitHub refused the
+  write.
+- **Setup URL:** the address of the app, with no path, for example `https://mokaye-preview.vercel.app/`. After the app
+  is installed, GitHub sends the browser there with `installation_id` and `setup_action` added to the address. The app
+  ignores them and looks for the repository again, so nobody has to press "Check again".
+- **Redirect on update:** tick it, so that adding or removing a repository on the installation sends the browser back
+  to the Setup URL too.
+- **Request user authorization (OAuth) during installation:** leave it unticked. When it is ticked, GitHub disables
+  the Setup URL and sends the browser to the sign-in callback instead, which refuses a visit it did not start.
+
+An app has one Setup URL, so only one of the two addresses is brought back to after an install. Use the one that is
+in use: the Preview address while the newest screens are only there, and the Production address once a release has
+them. The other address shows "Check again" after an install. A Preview address asks for Vercel's sign-in first if the
+browser has no Vercel session, and the Production address does not.
+
+Checked on the Preview address: after the repositories on the installation were changed, GitHub returned the browser
+to it with `installation_id` and `setup_action=update`, and the app opened. A first install goes to the same address
+with `setup_action=install`, which was not exercised.
 
 ## Signing in and out
 
@@ -156,8 +182,8 @@ whenever the lockfile changes.
 | Preview                | `main` is served at `mokaye-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs.                                              |
 | Build                  | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`, with the Next.js preset and the default output. Node.js 24.x, set in the project and pinned by `engines` in `package.json`. |
 | Deployment Protection  | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in.                                                                            |
-| Environment variables  | None.                                                                                                                                                                                              |
+| Environment variables  | The sign-in variables above, set for Production and Preview in the project's Environment Variables. `GITHUB_APP_SLUG` is optional. A changed variable reaches only new deployments, so redeploy after changing one. |
 
 ## Not set up yet
 
-The service worker for offline use and sign-in with GitHub are not in place. This page should grow with them.
+The service worker for offline use is not in place yet; `docs/offline.md` records how it will work. This page should grow with it.
