@@ -1,0 +1,135 @@
+/**
+ * @file Renders the screens for the screenshots to static HTML files, using the app's own components
+ * and the made-up content in `fixtures.ts`. It runs under Vitest, which gives it the app's import
+ * alias, and is started by `scripts/screenshots/run.mjs`, which needs a built app first because the
+ * pages link the built stylesheet and fonts.
+ *
+ * The pages are written into the build's chunk folder, so the stylesheet's relative font addresses
+ * resolve and the pictures use the same typeface as the app.
+ */
+
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, it, vi } from "vitest";
+
+// The page the render pretends to be on, read by the components that follow the address.
+const where = vi.hoisted(() => ({ path: "/" }));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  /**
+   * The address of the page being rendered.
+   * @returns The path.
+   */
+  usePathname: () => where.path,
+}));
+
+import { AppShell } from "@/components/shell/app-shell";
+import { SignInScreen } from "@/components/shell/sign-in-screen";
+import { ChooseScreen } from "@/features/repo-setup/choose-screen";
+import { ErrorScreen } from "@/features/repo-setup/error-screen";
+import { InstallScreen } from "@/features/repo-setup/install-screen";
+import { ProblemScreen } from "@/features/repo-setup/problem-screen";
+import { SettingsPage } from "@/features/settings/settings-page";
+import { AuthContext } from "@/hooks/use-auth";
+
+import { LOGIN, REPOS } from "./fixtures";
+
+const CHUNKS = path.join(".next", "static", "chunks");
+
+/**
+ * Does nothing, for the buttons of a picture that nobody clicks.
+ */
+const NOOP = (): void => {};
+
+/**
+ * Finds the built stylesheets and the two classes that set the font variables. The build splits the
+ * styles over several files, and the page needs all of them.
+ * @returns The stylesheets' file names, and the class names for the sans and the mono font.
+ */
+const builtAssets = (): { css: string[]; fonts: string } => {
+  const css = readdirSync(CHUNKS).filter((name) => name.endsWith(".css"));
+  const text = css.map((name) => readFileSync(path.join(CHUNKS, name), "utf8")).join("\n");
+  const sans = /\.([\w-]+)\{--font-geist-sans:/.exec(text)?.[1];
+  const mono = /\.([\w-]+)\{--font-geist-mono:/.exec(text)?.[1];
+  if (!sans || !mono || css.length === 0) {
+    throw new Error("Build the app first: the stylesheets or their font classes were not found.");
+  }
+  return { css, fonts: `${sans} ${mono}` };
+};
+
+/**
+ * Renders a screen inside the app's shell, as it is when someone is signed in.
+ * @param screen - The screen's content.
+ * @param pathname - The address the screen is shown at.
+ * @returns The HTML of the shell and the screen.
+ */
+const inShell = (screen: ReactElement, pathname: string): string => {
+  where.path = pathname;
+  return renderToStaticMarkup(
+    createElement(
+      AuthContext.Provider,
+      { value: { status: "signed-in", login: LOGIN } },
+      createElement(AppShell, null, screen),
+    ),
+  );
+};
+
+/**
+ * Renders the screen a stranger sees, which fills the window and has no shell around it.
+ * @returns The HTML of the screen.
+ */
+const signedOut = (): string => {
+  where.path = "/";
+  return renderToStaticMarkup(createElement(SignInScreen));
+};
+
+/**
+ * Wraps a screen in a complete document, in one colour scheme.
+ * @param body - The HTML of the screen.
+ * @param theme - The colour scheme.
+ * @param assets - The built stylesheets and font classes.
+ * @param assets.css - The stylesheets' file names.
+ * @param assets.fonts - The classes that set the font variables.
+ * @returns The document.
+ */
+const pageDocument = (
+  body: string,
+  theme: "light" | "dark",
+  assets: { css: string[]; fonts: string },
+): string =>
+  `<!doctype html><html lang="en" class="${assets.fonts}${theme === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
+
+describe("screenshot pages", () => {
+  it("renders every screen, in light and dark", () => {
+    const assets = builtAssets();
+    const pages: Record<string, string> = {
+      choose: inShell(createElement(ChooseScreen, { repos: [...REPOS], onPick: NOOP }), "/"),
+      install: inShell(createElement(InstallScreen, { appSlug: "mokaye", onRetry: NOOP }), "/"),
+      problem: inShell(
+        createElement(ProblemScreen, {
+          repo: REPOS[0]!,
+          state: "foreign",
+          canChoose: true,
+          onBack: NOOP,
+          onRetry: NOOP,
+        }),
+        "/",
+      ),
+      error: inShell(createElement(ErrorScreen, { signedOut: false, onRetry: NOOP }), "/"),
+      settings: inShell(createElement(SettingsPage), "/settings"),
+      "sign-in": signedOut(),
+    };
+    for (const [name, body] of Object.entries(pages)) {
+      for (const theme of ["light", "dark"] as const) {
+        writeFileSync(
+          path.join(CHUNKS, `shot-${name}-${theme}.html`),
+          pageDocument(body, theme, assets),
+        );
+      }
+    }
+  });
+});
