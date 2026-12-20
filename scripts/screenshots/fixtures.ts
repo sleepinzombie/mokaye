@@ -16,6 +16,7 @@ export const REPOS: readonly RepoRef[] = [
     name: "notes",
     defaultBranch: "main",
     installationId: 1,
+    installationUrl: "https://github.com/settings/installations/1",
     isPrivate: true,
   },
   {
@@ -23,6 +24,7 @@ export const REPOS: readonly RepoRef[] = [
     name: "journal",
     defaultBranch: "main",
     installationId: 1,
+    installationUrl: "https://github.com/settings/installations/1",
     isPrivate: true,
   },
   {
@@ -30,6 +32,7 @@ export const REPOS: readonly RepoRef[] = [
     name: "team-handbook",
     defaultBranch: "main",
     installationId: 2,
+    installationUrl: "https://github.com/organizations/example-org/settings/installations/2",
     isPrivate: false,
   },
 ];

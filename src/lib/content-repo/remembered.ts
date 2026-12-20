@@ -7,25 +7,32 @@ import type { MokayeDatabase } from "@/lib/store/db";
 import { getMeta } from "@/lib/store/meta";
 
 /**
- * Stores the chosen repository, its branch and its format version together.
+ * Stores the chosen repository, its branch and its format version together, and forgets that the
+ * owner asked to choose again.
  * @param db - The database.
  * @param repo - The repository's owner and name.
  * @param repo.owner - The owner.
  * @param repo.name - The repository name.
  * @param branch - The branch the copy follows.
  * @param formatVersion - The format version found in the repository.
+ * @param installationUrl - Where the app's installation is managed on GitHub, when known.
  */
 export const rememberRepo = async (
   db: MokayeDatabase,
   repo: { owner: string; name: string },
   branch: string,
   formatVersion: number,
+  installationUrl: string | null = null,
 ): Promise<void> => {
-  await db.meta.bulkPut([
-    { key: "repo", value: { owner: repo.owner, name: repo.name } },
-    { key: "branch", value: branch },
-    { key: "formatVersion", value: formatVersion },
-  ]);
+  await db.transaction("rw", db.meta, async () => {
+    await db.meta.bulkPut([
+      { key: "repo", value: { owner: repo.owner, name: repo.name } },
+      { key: "branch", value: branch },
+      { key: "formatVersion", value: formatVersion },
+      ...(installationUrl ? [{ key: "installationUrl" as const, value: installationUrl }] : []),
+    ]);
+    await db.meta.bulkDelete(installationUrl ? ["choosing"] : ["choosing", "installationUrl"]);
+  });
 };
 
 /**

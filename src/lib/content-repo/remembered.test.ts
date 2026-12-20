@@ -39,6 +39,23 @@ describe("remembered repository", () => {
     expect(await getMeta(db, "formatVersion")).toBe(1);
   });
 
+  it("keeps the installation address, and a later choice drops the request to choose again", async () => {
+    await setMeta(db, "choosing", true);
+    await rememberRepo(
+      db,
+      { owner: "me", name: "notes" },
+      "main",
+      1,
+      "https://github.com/settings/installations/1",
+    );
+    expect(await getMeta(db, "installationUrl")).toBe(
+      "https://github.com/settings/installations/1",
+    );
+    expect(await getMeta(db, "choosing")).toBeUndefined();
+    await rememberRepo(db, { owner: "me", name: "other" }, "main", 1);
+    expect(await getMeta(db, "installationUrl")).toBeUndefined();
+  });
+
   it("reads nothing, rather than failing, when the database cannot be read", async () => {
     const broken = {
       meta: { get: unreadable },

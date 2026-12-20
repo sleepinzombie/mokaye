@@ -12,10 +12,13 @@ export type RepoRef = {
   name: string;
   defaultBranch: string;
   installationId: number;
+  /** Where the installation is managed on GitHub, or `null` when GitHub gave no usable address. */
+  installationUrl: string | null;
   isPrivate: boolean;
 };
 
-type InstallationsPage = { installations: { id: number }[] };
+type Installation = { id: number; html_url?: unknown };
+type InstallationsPage = { installations: Installation[] };
 type ReposPage = {
   repositories: {
     name: string;
@@ -27,6 +30,20 @@ type ReposPage = {
 };
 
 const PAGE_SIZE = 100;
+
+/**
+ * Accepts an installation address only when it is an https address on github.com, because it
+ * becomes a link in Settings.
+ * @param url - The `html_url` of an installation.
+ * @returns The address, or `null` for anything else.
+ * @example
+ * safeInstallationUrl("https://github.com/settings/installations/1"); // the same address
+ * safeInstallationUrl("https://example.com/x"); // null
+ */
+export const safeInstallationUrl = (url: unknown): string | null => {
+  const parsed = typeof url === "string" ? URL.parse(url) : null;
+  return parsed?.protocol === "https:" && parsed.hostname === "github.com" ? parsed.href : null;
+};
 
 /**
  * Reads every page of a list that GitHub wraps in an object.
@@ -54,13 +71,13 @@ const allPages = async <Page, Item>(
  * @returns The repositories, empty when the app is installed nowhere.
  */
 export const listInstalledRepos = async (client: GitHubClient): Promise<RepoRef[]> => {
-  const installations = await allPages<InstallationsPage, { id: number }>(
+  const installations = await allPages<InstallationsPage, Installation>(
     client,
     "/user/installations",
     (page) => page.installations,
   );
   const lists = await Promise.all(
-    installations.map(async ({ id }) =>
+    installations.map(async ({ id, html_url: htmlUrl }) =>
       (
         await allPages<ReposPage, ReposPage["repositories"][number]>(
           client,
@@ -74,6 +91,7 @@ export const listInstalledRepos = async (client: GitHubClient): Promise<RepoRef[
           name: repo.name,
           defaultBranch: repo.default_branch,
           installationId: id,
+          installationUrl: safeInstallationUrl(htmlUrl),
           isPrivate: repo.private,
         })),
     ),

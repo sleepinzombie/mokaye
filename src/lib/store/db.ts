@@ -31,6 +31,10 @@ export type MetaValues = {
   /** The commit the local copy was last brought up to date with. */
   headOid: string;
   formatVersion: number;
+  /** Where the app's installation is managed on GitHub, when GitHub gave an address for it. */
+  installationUrl: string;
+  /** Set after Disconnect, so the next start lists the repositories instead of picking the only one. */
+  choosing: true;
 };
 
 /** A row of the `meta` table: one setting, keyed by its name. */
