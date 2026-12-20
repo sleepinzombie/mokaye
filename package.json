@@ -18,7 +18,8 @@
     "format:check": "prettier --check .",
     "check:leaks": "node scripts/check-leaks.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "bump": "node scripts/bump.mjs"
+    "bump": "node scripts/bump.mjs",
+    "screenshots": "node scripts/screenshots/run.mjs"
   },
   "dependencies": {
     "@milkdown/crepe": "^7.25.0",
