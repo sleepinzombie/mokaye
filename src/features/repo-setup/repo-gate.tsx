@@ -12,6 +12,7 @@ import { ChooseScreen } from "@/features/repo-setup/choose-screen";
 import { ErrorScreen } from "@/features/repo-setup/error-screen";
 import { InstallScreen } from "@/features/repo-setup/install-screen";
 import { ProblemScreen } from "@/features/repo-setup/problem-screen";
+import { SetupScreen } from "@/features/repo-setup/setup-screen";
 import { useContentRepo } from "@/features/repo-setup/use-content-repo";
 
 /**
@@ -29,7 +30,7 @@ export const RepoGate = ({
   children: React.ReactNode;
 }) => {
   const pathname = usePathname();
-  const { phase, pick, back, retry, canChoose } = useContentRepo();
+  const { phase, pick, setUp, back, retry, canChoose } = useContentRepo();
 
   if (phase.name === "ready" || pathname.startsWith("/settings")) return children;
 
@@ -38,6 +39,17 @@ export const RepoGate = ({
       return <InstallScreen appSlug={appSlug} onRetry={retry} />;
     case "choose":
       return <ChooseScreen repos={phase.repos} onPick={(repo) => void pick(repo)} />;
+    case "setup":
+      return (
+        <SetupScreen
+          repo={phase.repo}
+          state={phase.state}
+          failure={phase.failure}
+          canChoose={canChoose}
+          onSetUp={() => void setUp(phase.repo, phase.found)}
+          onBack={back}
+        />
+      );
     case "problem":
       return (
         <ProblemScreen
@@ -56,8 +68,8 @@ export const RepoGate = ({
           role="status"
           className="text-muted-foreground flex flex-1 items-center justify-center text-[15px]"
         >
-          {phase.name === "checking"
-            ? `Checking ${phase.repo.owner}/${phase.repo.name}…`
+          {phase.name === "checking" || phase.name === "setting-up"
+            ? `${phase.name === "checking" ? "Checking" : "Setting up"} ${phase.repo.owner}/${phase.repo.name}…`
             : "Looking for your repositories…"}
         </p>
       );

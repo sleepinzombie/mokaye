@@ -183,5 +183,7 @@ describe("graphql", () => {
     expect(isGitHubError(await failed(other.client.graphql("q")), "graphql")).toBe(true);
     const limited = setup([json({ errors: [{ type: "RATE_LIMITED", message: "Slow" }] })]);
     expect(isGitHubError(await failed(limited.client.graphql("q")), "rate-limited")).toBe(true);
+    const denied = setup([json({ errors: [{ type: "FORBIDDEN", message: "Not allowed" }] })]);
+    expect(isGitHubError(await failed(denied.client.graphql("q")), "forbidden")).toBe(true);
   });
 });

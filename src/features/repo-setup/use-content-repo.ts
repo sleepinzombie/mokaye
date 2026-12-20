@@ -8,14 +8,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import type { Classification } from "@/lib/content-repo/classify-repo";
 import type { RepoRef } from "@/lib/content-repo/installed-repos";
 
 import type { Phase } from "./phase";
-import { checkRepo, findPhase } from "./resolve-phase";
+import { checkRepo, findPhase, runSetup } from "./resolve-phase";
 
 /**
  * Runs the choice of the content repository.
- * @returns The current phase, `pick` to check a repository, `back` to return to the list, `retry`
+ * @returns The current phase, `pick` to check a repository, `setUp` to write the starter files, `back` to return to the list, `retry`
  * to start again, and whether there is more than one repository to choose from.
  */
 export const useContentRepo = () => {
@@ -39,11 +40,15 @@ export const useContentRepo = () => {
     setPhase({ name: "checking", repo });
     setPhase(await checkRepo(repo));
   }, []);
+  const setUp = useCallback(async (repo: RepoRef, found: Classification) => {
+    setPhase({ name: "setting-up", repo });
+    setPhase(await runSetup(repo, found));
+  }, []);
   const back = useCallback(() => setPhase({ name: "choose", repos }), [repos]);
   const retry = useCallback(() => {
     setPhase({ name: "loading" });
     setAttempt((n) => n + 1);
   }, []);
 
-  return { phase, pick, back, retry, canChoose: repos.length > 1 };
+  return { phase, pick, setUp, back, retry, canChoose: repos.length > 1 };
 };
