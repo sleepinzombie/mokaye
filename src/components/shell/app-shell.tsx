@@ -7,6 +7,7 @@
 
 import { BottomBar } from "@/components/shell/bottom-bar";
 import { Sidebar } from "@/components/shell/sidebar";
+import { UpdateNotice } from "@/components/shell/update-notice";
 import { useVisualViewport } from "@/hooks/use-visual-viewport";
 
 /**
@@ -28,6 +29,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
         <main className="flex min-h-0 flex-1 flex-col pt-[env(safe-area-inset-top)]">
           {children}
         </main>
+        <UpdateNotice />
         <BottomBar />
       </div>
     </div>

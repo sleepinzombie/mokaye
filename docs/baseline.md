@@ -186,4 +186,4 @@ whenever the lockfile changes.
 
 ## Not set up yet
 
-The service worker for offline use is not in place yet; `docs/offline.md` records how it will work. This page should grow with it.
+Offline use has one open point on Vercel: whether each deployment gets a new service worker, and whether it registers behind Vercel Authentication on the preview. `docs/offline.md` lists what is checked and what is not. A new version waits until the owner presses Reload in the notice, so a deployment never swaps files under an open page.
