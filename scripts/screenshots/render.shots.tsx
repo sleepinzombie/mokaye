@@ -36,10 +36,14 @@ import { ProblemScreen } from "@/features/repo-setup/problem-screen";
 import { PullFailedScreen } from "@/features/repo-setup/pull-failed-screen";
 import { PullScreen } from "@/features/repo-setup/pull-screen";
 import { SetupScreen } from "@/features/repo-setup/setup-screen";
-import { SettingsPage } from "@/features/settings/settings-page";
+import { AccountSection } from "@/features/settings/account-section";
+import { RepositoryPanel } from "@/features/settings/repository-panel";
+import { SettingsFrame } from "@/features/settings/settings-frame";
 import { AuthContext } from "@/hooks/use-auth";
+import type { RepoSummary } from "@/lib/content-repo/summary";
 
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
+import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
 
@@ -67,6 +71,29 @@ const builtAssets = (): { css: string[]; fonts: string } => {
 /** The editor page: it loads the bundle that `run.mjs` builds from `editor-entry.tsx` and its styles. */
 const EDITOR_PAGE =
   '<link rel="stylesheet" href="shot-editor.css"><div id="root"></div><script src="shot-editor.js"></script>';
+
+/**
+ * Builds the Settings screen with the repository section filled in, because the real section reads
+ * the local database, which the static render does not have.
+ * @param summary - The repository to show.
+ * @param confirming - Whether the second click of Disconnect is being asked for.
+ * @returns The Settings screen.
+ */
+const settingsPage = (summary: RepoSummary, confirming: boolean): ReactElement =>
+  createElement(
+    SettingsFrame,
+    null,
+    createElement(RepositoryPanel, {
+      summary,
+      confirming,
+      busy: false,
+      error: null,
+      onAskConfirm: NOOP,
+      onCancel: NOOP,
+      onDisconnect: NOOP,
+    }),
+    createElement(AccountSection),
+  );
 
 /**
  * Renders a screen inside the app's shell, as it is when someone is signed in.
@@ -157,7 +184,9 @@ describe("screenshot pages", () => {
         "/",
       ),
       error: inShell(createElement(ErrorScreen, { signedOut: false, onRetry: NOOP }), "/"),
-      settings: inShell(createElement(SettingsPage), "/settings"),
+      settings: inShell(settingsPage(REPO_SUMMARY, false), "/settings"),
+      "settings-confirm": inShell(settingsPage(REPO_SUMMARY, true), "/settings"),
+      "settings-unsent": inShell(settingsPage(UNSENT_SUMMARY, false), "/settings"),
       "sign-in": signedOut(),
       editor: EDITOR_PAGE,
     };

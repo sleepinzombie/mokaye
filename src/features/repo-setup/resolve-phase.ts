@@ -16,6 +16,7 @@ import { setUpRepo } from "@/lib/content-repo/setup-repo";
 import { browserGitHubClient } from "@/lib/github/browser-client";
 import { isGitHubError } from "@/lib/github/errors";
 import { getDatabase } from "@/lib/store/db";
+import { getMeta } from "@/lib/store/meta";
 
 import type { Phase } from "./phase";
 
@@ -38,7 +39,7 @@ export const checkRepo = async (repo: RepoRef): Promise<Phase> => {
   try {
     const found = await classifyRepo(browserGitHubClient(), repo);
     if (found.state === "mokaye" && found.branch !== null && found.format !== null) {
-      await rememberRepo(getDatabase(), repo, found.branch, found.format);
+      await rememberRepo(getDatabase(), repo, found.branch, found.format, repo.installationUrl);
       return {
         name: "pulling",
         target: { owner: repo.owner, name: repo.name, branch: found.branch },
@@ -90,6 +91,19 @@ export const runSetup = async (repo: RepoRef, found: Classification): Promise<Ph
 };
 
 /**
+ * Tells whether the owner disconnected this device, so the list of repositories is shown even when
+ * there is only one.
+ * @returns Whether the next start should offer a choice.
+ */
+const isChoosing = async (): Promise<boolean> => {
+  try {
+    return (await getMeta(getDatabase(), "choosing")) === true;
+  } catch {
+    return false;
+  }
+};
+
+/**
  * Finds where the choice stands when the app opens.
  * @returns The phase, and the installed repositories when they were listed.
  */
@@ -112,6 +126,6 @@ export const findPhase = async (): Promise<{ phase: Phase; repos: RepoRef[] }> =
   }
   const [only] = repos;
   if (!only) return { phase: { name: "no-installation" }, repos };
-  if (repos.length === 1) return { phase: await checkRepo(only), repos };
+  if (repos.length === 1 && !(await isChoosing())) return { phase: await checkRepo(only), repos };
   return { phase: { name: "choose", repos }, repos };
 };

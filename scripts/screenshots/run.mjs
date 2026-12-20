@@ -64,6 +64,8 @@ const SHOTS = [
   { name: "problem", width: 1440, height: 900 },
   { name: "error", width: 1440, height: 900 },
   { name: "settings", width: 1440, height: 900 },
+  { name: "settings-confirm", width: 1440, height: 900 },
+  { name: "settings-unsent", width: 1440, height: 900 },
   { name: "editor", width: 1440, height: 900, focus: ".ProseMirror", ready: EDITOR_READY },
   { name: "sign-in-phone", file: "sign-in", width: 390, height: 844 },
   { name: "choose-phone", file: "choose", width: 390, height: 844 },

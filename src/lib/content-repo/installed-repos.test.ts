@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { GitHubClient } from "@/lib/github/client";
 
-import { listInstalledRepos } from "./installed-repos";
+import { listInstalledRepos, safeInstallationUrl } from "./installed-repos";
 
 /**
  * Builds a repository as GitHub returns it.
@@ -46,7 +46,12 @@ describe("listInstalledRepos", () => {
 
   it("lists repositories sorted by name, skipping archived ones and duplicates", async () => {
     const { client } = clientFor({
-      "/user/installations?per_page=100&page=1": { installations: [{ id: 1 }, { id: 2 }] },
+      "/user/installations?per_page=100&page=1": {
+        installations: [
+          { id: 1, html_url: "https://github.com/settings/installations/1" },
+          { id: 2 },
+        ],
+      },
       "/user/installations/1/repositories?per_page=100&page=1": {
         repositories: [repo("zeta"), repo("old", { archived: true }), repo("alpha")],
       },
@@ -61,6 +66,7 @@ describe("listInstalledRepos", () => {
       name: "zeta",
       defaultBranch: "main",
       installationId: 1,
+      installationUrl: "https://github.com/settings/installations/1",
       isPrivate: true,
     });
   });
@@ -74,5 +80,28 @@ describe("listInstalledRepos", () => {
     });
     expect(await listInstalledRepos(client)).toHaveLength(101);
     expect(rest).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("safeInstallationUrl", () => {
+  it.each([
+    "https://github.com/settings/installations/1",
+    "https://github.com/organizations/example-org/settings/installations/2",
+  ])("keeps %s", (url) => {
+    expect(safeInstallationUrl(url)).toBe(url);
+  });
+
+  it.each([
+    undefined,
+    null,
+    42,
+    "",
+    "not a url",
+    "http://github.com/settings/installations/1",
+    "https://github.com.example.com/x",
+    "https://example.com/settings/installations/1",
+    "javascript:alert(1)",
+  ])("rejects %j", (url) => {
+    expect(safeInstallationUrl(url)).toBeNull();
   });
 });
