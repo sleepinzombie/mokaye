@@ -61,6 +61,10 @@ const builtAssets = (): { css: string[]; fonts: string } => {
   return { css, fonts: `${sans} ${mono}` };
 };
 
+/** The editor page: it loads the bundle that `run.mjs` builds from `editor-entry.tsx` and its styles. */
+const EDITOR_PAGE =
+  '<link rel="stylesheet" href="shot-editor.css"><div id="root"></div><script src="shot-editor.js"></script>';
+
 /**
  * Renders a screen inside the app's shell, as it is when someone is signed in.
  * @param screen - The screen's content.
@@ -122,6 +126,7 @@ describe("screenshot pages", () => {
       error: inShell(createElement(ErrorScreen, { signedOut: false, onRetry: NOOP }), "/"),
       settings: inShell(createElement(SettingsPage), "/settings"),
       "sign-in": signedOut(),
+      editor: EDITOR_PAGE,
     };
     for (const [name, body] of Object.entries(pages)) {
       for (const theme of ["light", "dark"] as const) {
