@@ -44,6 +44,7 @@ bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
 bun run check:leaks  # needs PLANS_REPO_OWNER and PLANS_REPO_NAME; CI runs it with secrets
+bun run screenshots <view...> --out <folder>  # light and dark PNGs of made-up screens; needs a build and Chrome (`CHROME_PATH`)
 ```
 
 Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
@@ -173,6 +174,13 @@ src/
      only when they pass.
   3. Before the pull request opens, read `git log main..HEAD --oneline` and compare it with the agreed split.
      When the branch is one commit, the description says why.
+- A pull request that changes anything a person can see shows it. Build, then run
+  `bun run screenshots <view...> --out <folder outside the repository>` for each changed view, which saves light and
+  dark PNGs from made-up fixtures, at a phone's exact size where the view says so. Add a view, or fixtures for a
+  new state, to `scripts/screenshots/` when none fits. Attach the images in the `## Screenshots` section with
+  `gh pr create --attach` or `gh pr edit --attach` (needs `gh` 2.99 or later), giving each alt text. Never commit
+  them, and never take them from a running app with a session, because that shows real content and `leak-check`
+  cannot read images. A change with nothing visible writes "N/A, nothing visible changes" there.
 - Never commit, push, open, merge or force-push without the repository owner's explicit go-ahead, as described
   above.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with
