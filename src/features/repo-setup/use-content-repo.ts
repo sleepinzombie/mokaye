@@ -10,18 +10,22 @@ import { useCallback, useEffect, useState } from "react";
 
 import type { Classification } from "@/lib/content-repo/classify-repo";
 import type { RepoRef } from "@/lib/content-repo/installed-repos";
+import type { PullProgress } from "@/lib/content-repo/pull-repo";
 
 import type { Phase } from "./phase";
 import { checkRepo, findPhase, runSetup } from "./resolve-phase";
+import { runPull } from "./run-pull";
 
 /**
- * Runs the choice of the content repository.
- * @returns The current phase, `pick` to check a repository, `setUp` to write the starter files, `back` to return to the list, `retry`
- * to start again, and whether there is more than one repository to choose from.
+ * Runs the choice of the content repository and its first download.
+ * @returns The current phase, how far the download has got, `pick` to check a repository, `setUp`
+ * to write the starter files, `back` to return to the list, `retry` to start again (a stopped
+ * download carries on from what arrived), and whether there is more than one repository to choose from.
  */
 export const useContentRepo = () => {
   const [phase, setPhase] = useState<Phase>({ name: "loading" });
   const [repos, setRepos] = useState<RepoRef[]>([]);
+  const [progress, setProgress] = useState<PullProgress | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -35,6 +39,21 @@ export const useContentRepo = () => {
       active = false;
     };
   }, [attempt]);
+
+  useEffect(() => {
+    if (phase.name !== "pulling") return;
+    let active = true;
+    void runPull(phase.target, (next) => {
+      if (active) setProgress(next);
+    }).then((next) => {
+      if (!active) return;
+      setProgress(null);
+      setPhase(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [phase]);
 
   const pick = useCallback(async (repo: RepoRef) => {
     setPhase({ name: "checking", repo });
@@ -50,5 +69,5 @@ export const useContentRepo = () => {
     setAttempt((n) => n + 1);
   }, []);
 
-  return { phase, pick, setUp, back, retry, canChoose: repos.length > 1 };
+  return { phase, progress, pick, setUp, back, retry, canChoose: repos.length > 1 };
 };
