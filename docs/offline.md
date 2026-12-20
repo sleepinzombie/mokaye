@@ -65,18 +65,39 @@ For scale, the build's static files are 198 files and 5.2 MB, and the largest ch
 - **Size.** Precaching everything the build produces is about 4 MB. Fonts come in several formats in the build, and
   only the ones a browser asks for need caching.
 
+## What is built
+
+- `src/app/sw.ts` is the worker. It caches pages network first (4 second timeout) in the `pages` cache, icons and the
+  manifest in the `shell` cache, and falls back to `/offline` for a page that was never opened. On install it warms
+  `/` and `/settings`. `src/lib/offline/rules.ts` decides what is kept and never keeps `/auth/` or the worker's own
+  route.
+- `src/app/serwist/[path]/route.ts` generates the worker and its precache manifest at build time (161 entries, about
+  4 MB). It is served at `/serwist/sw.js` with the normal policy header.
+- `src/hooks/use-service-worker.ts` registers the worker in production only, checks for an update whenever the page
+  becomes visible, and exposes the waiting state. The worker does not skip waiting by itself, so a new version waits
+  and `UpdateNotice` offers a Reload button, which tells the waiting worker to take over and reloads once it does.
+- Wiping the device unregisters the worker and clears its caches along with the databases.
+
+## What was checked
+
+On a production build, in a real browser, with the server stopped so the origin was truly unreachable:
+
+- The worker registers from the app's own code, activates and controls the page without a reload.
+- `/` and `/settings` open offline, the policy still blocks a script without the nonce on a replayed page, and
+  client-side links between cached routes work. The local databases are untouched.
+- A route never opened shows the offline page, and the cached routes still open afterwards, so the failure seen
+  earlier without a fallback does not arise.
+- After a new build, a reload leaves the new worker waiting while the old one keeps control, and the notice appears.
+  Reload activates the new worker and leaves only the new offline page in the cache.
+- Sign out and wipe leaves no registration, no cache and no database.
+
 ## Not yet checked
 
-These belong to the implementation, on a real deployment:
+These need a real deployment:
 
 - The generated worker is served with `s-maxage=31536000`. That has to give a new worker for each deployment.
 - The preview deployment is behind Vercel's sign-in, so registering and precaching have to work with its cookies.
-- Updating between deployments, and the wipe leaving nothing behind.
 - Safari on iOS, which has its own storage rules.
-- With Serwist's default settings, a failed navigation to a route that was never visited was followed by the worker
-  no longer answering navigations in my run, and I did not find out why. With a fallback configured it should not
-  arise, but the implementation has to test it.
-- Links between cached routes offline were checked with the hand-written worker only.
 
 ## Testing offline
 
