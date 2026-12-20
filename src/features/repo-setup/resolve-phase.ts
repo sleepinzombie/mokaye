@@ -1,6 +1,6 @@
 /**
  * @file The steps of choosing the content repository, without React: use the remembered one when
- * there is one, otherwise list the installed repositories and check the pick. Every failure becomes
+ * there is one (opening the app if its first download finished, and carrying that on if not), otherwise list the installed repositories and check the pick. Every failure becomes
  * the error phase rather than a thrown error.
  */
 
@@ -11,7 +11,7 @@ import {
   type SetupState,
 } from "@/lib/content-repo/classify-repo";
 import { listInstalledRepos, type RepoRef } from "@/lib/content-repo/installed-repos";
-import { readRememberedRepo, rememberRepo } from "@/lib/content-repo/remembered";
+import { readFollowedRepo, rememberRepo } from "@/lib/content-repo/remembered";
 import { setUpRepo } from "@/lib/content-repo/setup-repo";
 import { browserGitHubClient } from "@/lib/github/browser-client";
 import { isGitHubError } from "@/lib/github/errors";
@@ -39,7 +39,10 @@ export const checkRepo = async (repo: RepoRef): Promise<Phase> => {
     const found = await classifyRepo(browserGitHubClient(), repo);
     if (found.state === "mokaye" && found.branch !== null && found.format !== null) {
       await rememberRepo(getDatabase(), repo, found.branch, found.format);
-      return { name: "ready" };
+      return {
+        name: "pulling",
+        target: { owner: repo.owner, name: repo.name, branch: found.branch },
+      };
     }
     if (isSetupState(found.state))
       return { name: "setup", repo, state: found.state, found, failure: null };
@@ -91,7 +94,16 @@ export const runSetup = async (repo: RepoRef, found: Classification): Promise<Ph
  * @returns The phase, and the installed repositories when they were listed.
  */
 export const findPhase = async (): Promise<{ phase: Phase; repos: RepoRef[] }> => {
-  if (await readRememberedRepo(getDatabase())) return { phase: { name: "ready" }, repos: [] };
+  const followed = await readFollowedRepo(getDatabase());
+  if (followed) {
+    const { owner, name, branch } = followed;
+    return {
+      phase: followed.pulled
+        ? { name: "ready" }
+        : { name: "pulling", target: { owner, name, branch } },
+      repos: [],
+    };
+  }
   let repos: RepoRef[];
   try {
     repos = await listInstalledRepos(browserGitHubClient());

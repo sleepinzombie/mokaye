@@ -12,3 +12,14 @@
  */
 export const toBase64 = (text: string): string =>
   btoa(Array.from(new TextEncoder().encode(text), (byte) => String.fromCharCode(byte)).join(""));
+
+/**
+ * Decodes base64 into text. GitHub wraps its base64 in line breaks, which are ignored.
+ * @param encoded - The base64 form of UTF-8 text.
+ * @returns The text.
+ * @throws {TypeError} When the bytes are not valid UTF-8, which is how a binary file shows itself.
+ */
+export const fromBase64 = (encoded: string): string =>
+  new TextDecoder("utf-8", { fatal: true }).decode(
+    Uint8Array.from(atob(encoded.replace(/\s/g, "")), (char) => char.charCodeAt(0)),
+  );

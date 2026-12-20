@@ -7,9 +7,9 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createDatabase, type MokayeDatabase } from "@/lib/store/db";
-import { getMeta } from "@/lib/store/meta";
+import { getMeta, setMeta } from "@/lib/store/meta";
 
-import { readRememberedRepo, rememberRepo } from "./remembered";
+import { readFollowedRepo, readRememberedRepo, rememberRepo } from "./remembered";
 
 let db: MokayeDatabase;
 
@@ -44,5 +44,19 @@ describe("remembered repository", () => {
       meta: { get: unreadable },
     } as unknown as MokayeDatabase;
     expect(await readRememberedRepo(broken)).toBeNull();
+    expect(await readFollowedRepo(broken)).toBeNull();
+  });
+
+  it("tells a followed repository whose first download has not finished from one that has", async () => {
+    expect(await readFollowedRepo(db)).toBeNull();
+    await rememberRepo(db, { owner: "me", name: "notes" }, "main", 1);
+    expect(await readFollowedRepo(db)).toEqual({
+      owner: "me",
+      name: "notes",
+      branch: "main",
+      pulled: false,
+    });
+    await setMeta(db, "headOid", "abc");
+    expect(await readFollowedRepo(db)).toMatchObject({ pulled: true });
   });
 });

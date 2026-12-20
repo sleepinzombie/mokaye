@@ -59,6 +59,8 @@ const SHOTS = [
   { name: "install", width: 1440, height: 900 },
   { name: "setup", width: 1440, height: 900 },
   { name: "setup-failed", width: 1440, height: 900 },
+  { name: "pull", width: 1440, height: 900 },
+  { name: "pull-failed", width: 1440, height: 900 },
   { name: "problem", width: 1440, height: 900 },
   { name: "error", width: 1440, height: 900 },
   { name: "settings", width: 1440, height: 900 },
@@ -66,6 +68,7 @@ const SHOTS = [
   { name: "sign-in-phone", file: "sign-in", width: 390, height: 844 },
   { name: "choose-phone", file: "choose", width: 390, height: 844 },
   { name: "setup-phone", file: "setup", width: 390, height: 844 },
+  { name: "pull-phone", file: "pull", width: 390, height: 844 },
   { name: "settings-phone", file: "settings", width: 390, height: 844 },
   {
     name: "editor-phone",
