@@ -27,6 +27,24 @@ vi.mock("next/navigation", async (importOriginal) => ({
   usePathname: () => where.path,
 }));
 
+// Whether the update notice shows, which the real hook decides from the service worker.
+const worker = vi.hoisted(() => ({
+  updateReady: false,
+  /**
+   * Does nothing, because nobody clicks in a picture.
+   */
+  applyUpdate: () => {},
+}));
+
+vi.mock("@/hooks/use-service-worker", () => ({
+  /**
+   * Reports whether a new version is waiting.
+   * @returns The state the notice reads.
+   */
+  useServiceWorker: () => worker,
+}));
+
+import OfflinePage from "@/app/offline/page";
 import { AppShell } from "@/components/shell/app-shell";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { ChooseScreen } from "@/features/repo-setup/choose-screen";
@@ -94,6 +112,20 @@ const settingsPage = (summary: RepoSummary, confirming: boolean): ReactElement =
     }),
     createElement(AccountSection),
   );
+
+/**
+ * Renders a screen with the update notice showing.
+ * @param render - Renders the screen.
+ * @returns The HTML.
+ */
+const withUpdateNotice = (render: () => string): string => {
+  worker.updateReady = true;
+  try {
+    return render();
+  } finally {
+    worker.updateReady = false;
+  }
+};
 
 /**
  * Renders a screen inside the app's shell, as it is when someone is signed in.
@@ -185,6 +217,10 @@ describe("screenshot pages", () => {
       ),
       error: inShell(createElement(ErrorScreen, { signedOut: false, onRetry: NOOP }), "/"),
       settings: inShell(settingsPage(REPO_SUMMARY, false), "/settings"),
+      "update-notice": withUpdateNotice(() =>
+        inShell(settingsPage(REPO_SUMMARY, false), "/settings"),
+      ),
+      offline: inShell(createElement(OfflinePage), "/offline"),
       "settings-confirm": inShell(settingsPage(REPO_SUMMARY, true), "/settings"),
       "settings-unsent": inShell(settingsPage(UNSENT_SUMMARY, false), "/settings"),
       "sign-in": signedOut(),
