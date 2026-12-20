@@ -93,6 +93,17 @@ page; without it the link opens GitHub's list of installed apps.
   every IndexedDB database, Cache Storage and service workers on that device, then signs out. If the server cannot be
   reached afterwards, the device is wiped but the session cookie stays until a later sign-out succeeds.
 
+## The connected repository
+
+- Settings, Repository shows which repository this device follows: its address, the branch, the commit the copy was
+  last downloaded at, how many files the device holds and the content format version, with a link to manage the app's
+  access on GitHub. The link uses the installation's address from GitHub, and opens GitHub's list of installed apps for
+  a device that was connected before the address was stored.
+- **Disconnect this device** asks for a second click, then removes the copy of the notes and the remembered choice from
+  this device and reloads. The next start lists the repositories and asks for a choice, even when there is only one,
+  instead of connecting to it again. It changes nothing on GitHub: uninstalling the app or changing which repositories
+  it reaches is done on GitHub. It refuses while any file has changes that were not sent to GitHub.
+
 ## Rate limiting and the smoke test
 
 - One Vercel Firewall rule, `Rate-limit auth routes`, covers sign-in: the request path starts with `/auth/`, in a fixed
