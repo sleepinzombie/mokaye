@@ -3,7 +3,7 @@
  * all. A repository is refused rather than changed in each of these cases.
  */
 
-import { FileQuestionMark, FolderX, TriangleAlert, type LucideIcon } from "lucide-react";
+import { FileQuestionMark, TriangleAlert, type LucideIcon } from "lucide-react";
 
 import type { Problem } from "./phase";
 
@@ -11,11 +11,6 @@ import type { Problem } from "./phase";
 export type ProblemCopy = { icon: LucideIcon; title: string; body: string };
 
 export const PROBLEM_COPY: Record<Problem, ProblemCopy> = {
-  empty: {
-    icon: FolderX,
-    title: "This repository is empty",
-    body: "It has no files yet, so there are no notes to open.",
-  },
   newer: {
     icon: TriangleAlert,
     title: "Update Mokaye to open this repository",

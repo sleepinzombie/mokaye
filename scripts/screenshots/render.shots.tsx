@@ -33,6 +33,7 @@ import { ChooseScreen } from "@/features/repo-setup/choose-screen";
 import { ErrorScreen } from "@/features/repo-setup/error-screen";
 import { InstallScreen } from "@/features/repo-setup/install-screen";
 import { ProblemScreen } from "@/features/repo-setup/problem-screen";
+import { SetupScreen } from "@/features/repo-setup/setup-screen";
 import { SettingsPage } from "@/features/settings/settings-page";
 import { AuthContext } from "@/hooks/use-auth";
 
@@ -113,6 +114,28 @@ describe("screenshot pages", () => {
     const pages: Record<string, string> = {
       choose: inShell(createElement(ChooseScreen, { repos: [...REPOS], onPick: NOOP }), "/"),
       install: inShell(createElement(InstallScreen, { appSlug: "mokaye", onRetry: NOOP }), "/"),
+      setup: inShell(
+        createElement(SetupScreen, {
+          repo: REPOS[0]!,
+          state: "starter",
+          failure: null,
+          canChoose: true,
+          onSetUp: NOOP,
+          onBack: NOOP,
+        }),
+        "/",
+      ),
+      "setup-failed": inShell(
+        createElement(SetupScreen, {
+          repo: REPOS[0]!,
+          state: "empty",
+          failure: "forbidden",
+          canChoose: false,
+          onSetUp: NOOP,
+          onBack: NOOP,
+        }),
+        "/",
+      ),
       problem: inShell(
         createElement(ProblemScreen, {
           repo: REPOS[0]!,

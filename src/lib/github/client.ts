@@ -26,6 +26,7 @@ const failure = async (response: Response) => {
 
 const GRAPHQL_KINDS: Record<string, GitHubErrorKind> = {
   NOT_FOUND: "not-found",
+  FORBIDDEN: "forbidden",
   RATE_LIMITED: "rate-limited",
 };
 

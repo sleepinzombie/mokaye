@@ -4,9 +4,15 @@
  * the error phase rather than a thrown error.
  */
 
-import { classifyRepo } from "@/lib/content-repo/classify-repo";
+import {
+  classifyRepo,
+  isSetupState,
+  type Classification,
+  type SetupState,
+} from "@/lib/content-repo/classify-repo";
 import { listInstalledRepos, type RepoRef } from "@/lib/content-repo/installed-repos";
 import { readRememberedRepo, rememberRepo } from "@/lib/content-repo/remembered";
+import { setUpRepo } from "@/lib/content-repo/setup-repo";
 import { browserGitHubClient } from "@/lib/github/browser-client";
 import { isGitHubError } from "@/lib/github/errors";
 import { getDatabase } from "@/lib/store/db";
@@ -35,14 +41,49 @@ export const checkRepo = async (repo: RepoRef): Promise<Phase> => {
       await rememberRepo(getDatabase(), repo, found.branch, found.format);
       return { name: "ready" };
     }
-    return {
-      name: "problem",
-      repo,
-      state: found.state === "mokaye" ? "malformed" : found.state,
-    };
+    if (isSetupState(found.state))
+      return { name: "setup", repo, state: found.state, found, failure: null };
+    return { name: "problem", repo, state: found.state === "mokaye" ? "malformed" : found.state };
   } catch (error) {
     return failed(error);
   }
+};
+
+/**
+ * Narrows a classification to a state that can be set up.
+ * @param found - What the repository held.
+ * @returns Its state, or `empty` for a state setup is not offered for, which never happens in practice.
+ */
+const setupStateOf = (found: Classification): SetupState =>
+  isSetupState(found.state) ? found.state : "empty";
+
+/**
+ * Writes the starter files into a repository, then checks it again so what is remembered is what is
+ * really there.
+ * @param repo - The repository to set up.
+ * @param found - What the repository held when it was checked.
+ * @returns `ready` once it is a Mokaye repository, or the setup screen again with why it failed.
+ */
+export const runSetup = async (repo: RepoRef, found: Classification): Promise<Phase> => {
+  try {
+    await setUpRepo(browserGitHubClient(), {
+      repo,
+      branch: found.branch,
+      headOid: found.headOid,
+      rootNames: found.rootNames,
+      hasMarker: found.hasMarker,
+    });
+  } catch (error) {
+    if (isGitHubError(error, "signed-out")) return failed(error);
+    return {
+      name: "setup",
+      repo,
+      state: setupStateOf(found),
+      found,
+      failure: isGitHubError(error, "forbidden") ? "forbidden" : "other",
+    };
+  }
+  return checkRepo(repo);
 };
 
 /**

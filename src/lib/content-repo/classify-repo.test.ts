@@ -20,14 +20,17 @@ const classify = (repository: unknown) => {
   return classifyRepo({ rest: vi.fn(), graphql } as unknown as GitHubClient, repoRef);
 };
 
-const branch = { name: "main" };
+const branch = { name: "main", target: { oid: "abc123" } };
 
 describe("classifyRepo", () => {
   it("calls a repository with no commits empty", async () => {
     expect(await classify({ defaultBranchRef: null, marker: null, root: null })).toEqual({
       state: "empty",
       branch: null,
+      headOid: null,
       format: null,
+      rootNames: [],
+      hasMarker: false,
     });
   });
 
@@ -40,13 +43,46 @@ describe("classifyRepo", () => {
     expect(result.state).toBe("empty");
   });
 
+  it.each(["README.md", "README", "readme.rst"])(
+    "offers setup for a repository holding only %s",
+    async (name) => {
+      const result = await classify({
+        defaultBranchRef: branch,
+        marker: null,
+        root: { entries: [{ name }] },
+      });
+      expect(result).toMatchObject({ state: "starter", headOid: "abc123", rootNames: [name] });
+    },
+  );
+
+  it("refuses a README beside any other file", async () => {
+    const result = await classify({
+      defaultBranchRef: branch,
+      marker: null,
+      root: { entries: [{ name: "README.md" }, { name: "LICENSE" }] },
+    });
+    expect(result.state).toBe("foreign");
+  });
+
+  it.each([[[".mokaye"]], [[".mokaye", "README.md"]]])(
+    "finishes a setup that holds only the marker and %j",
+    async (names) => {
+      const result = await classify({
+        defaultBranchRef: branch,
+        marker: { text: "format: 1\n" },
+        root: { entries: names.map((name) => ({ name })) },
+      });
+      expect(result).toMatchObject({ state: "incomplete", hasMarker: true, format: 1 });
+    },
+  );
+
   it("recognises a Mokaye repository at the supported format", async () => {
     const result = await classify({
       defaultBranchRef: branch,
       marker: { text: "format: 1\n" },
-      root: { entries: [{ name: ".mokaye" }] },
+      root: { entries: [{ name: ".mokaye" }, { name: "pages" }] },
     });
-    expect(result).toEqual({ state: "mokaye", branch: "main", format: 1 });
+    expect(result).toMatchObject({ state: "mokaye", branch: "main", format: 1, hasMarker: true });
   });
 
   it("refuses a repository written by a newer app", async () => {
