@@ -1,10 +1,11 @@
 /**
  * @file Next.js configuration.
  *
- * Tailwind CSS 4 is compiled by its Turbopack loader. The security headers that never change
- * are sent from here so they reach every response, including static files.
+ * Tailwind CSS 4 is compiled by its Turbopack loader, and Serwist builds the service worker. The security
+ * headers that never change are sent from here so they reach every response, including static files.
  */
 
+import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -37,4 +38,4 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);
