@@ -42,3 +42,26 @@ export const readRememberedRepo = async (
     return null;
   }
 };
+
+/** The repository this device follows, and whether its first download has finished. */
+export type FollowedRepo = { owner: string; name: string; branch: string; pulled: boolean };
+
+/**
+ * Reads the repository this device follows with its branch, and whether the first download finished,
+ * which is the case once the head commit was stored.
+ * @param db - The database.
+ * @returns The repository, or `null` when none was chosen, its branch is unknown, or the database
+ * cannot be read.
+ */
+export const readFollowedRepo = async (db: MokayeDatabase): Promise<FollowedRepo | null> => {
+  try {
+    const [repo, branch, headOid] = await Promise.all([
+      getMeta(db, "repo"),
+      getMeta(db, "branch"),
+      getMeta(db, "headOid"),
+    ]);
+    return repo && branch ? { ...repo, branch, pulled: Boolean(headOid) } : null;
+  } catch {
+    return null;
+  }
+};
