@@ -168,3 +168,23 @@ export const connect = async (endpoint) => {
 
   return { send, waitFor, listen, close };
 };
+
+/**
+ * Runs an expression in a page and returns its value.
+ * @param {Connection} browser - The connection to Chrome.
+ * @param {string} sessionId - The page.
+ * @param {string} expression - The expression, which may be a promise.
+ * @returns {Promise<unknown>} Its value.
+ */
+export const evaluate = async (browser, sessionId, expression) => {
+  const result = await browser.send(
+    "Runtime.evaluate",
+    { expression, awaitPromise: true, returnByValue: true },
+    sessionId,
+  );
+  if (result.exceptionDetails) {
+    const description = result.exceptionDetails.exception?.description ?? "";
+    throw new Error(description.split("\n")[0].replace(/^Error: /, "") || "The page failed.");
+  }
+  return result.result.value;
+};
