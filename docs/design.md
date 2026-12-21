@@ -103,12 +103,26 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Card`       | A raised panel; `CardHeader` adds a title and an optional action.                                           |
 | `Section`    | A headed group of content, flat or inside a card, labelled by its heading.                                  |
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
+| `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 
 A raw `<button>` outside `src/components/ui` fails lint, so new controls start from `Button` or `IconButton`. The
 ten data colours for database tags are left out until databases exist. `bun run screenshots components` renders
 every component and state in all four variants.
+
+## The shell
+
+`components/shell` is the frame around every screen. It is as tall as the visible area and never scrolls itself; each
+screen scrolls inside it. Phones show the screen full bleed above a bottom bar. From the `lg` breakpoint the screen sits
+in a raised panel (`--radius-panel`, `--shadow-panel`) on the darker `--canvas`, and the sidebar sits on the canvas.
+
+- Only destinations that have a route appear in `nav-items.ts`, so neither bar shows something that cannot be opened.
+  Add a destination there when its route exists. The capture button joins the bottom bar with capture.
+- `TopBar` has three slots: a breadcrumb whose last item is the page's one `h1`, a status, and actions. A screen renders
+  its own, because what fills the slots belongs to the screen.
+- A "Skip to content" link comes first in the tab order, and a focused control keeps `4rem` of scroll margin so it is
+  never hidden behind a bar.
 
 ## Seeing every variant
 

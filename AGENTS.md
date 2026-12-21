@@ -78,7 +78,7 @@ src/
 ├─ features/            one folder per area of the app, with its UI and its own logic
 │  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
 ├─ components/          UI shared by several features
-│  ├─ shell/            the frame around every screen: sidebar, bottom bar, app shell
+│  ├─ shell/            the frame around every screen: sidebar, top bar, bottom bar, app shell
 │  └─ ui/               the shared controls (Button, Card, Chip and so on), one folder each, with their tests
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
