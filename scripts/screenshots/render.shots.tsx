@@ -167,7 +167,7 @@ const pageDocument = (
   theme: "light" | "dark",
   assets: { css: string[]; fonts: string },
 ): string =>
-  `<!doctype html><html lang="en" class="${assets.fonts}${theme === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
+  `<!doctype html><html lang="en" class="${assets.fonts}${theme === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><title>Mokaye</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
 
 describe("screenshot pages", () => {
   it("renders every screen, in light and dark", () => {
