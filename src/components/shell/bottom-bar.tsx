@@ -10,6 +10,7 @@ import { Plus } from "lucide-react";
 
 import { BarItem } from "@/components/shell/bar-item";
 import { NAV_ITEMS } from "@/components/shell/nav-items";
+import { IconButton } from "@/components/ui/icon-button/icon-button";
 
 /**
  * Renders the bottom bar for phones.
@@ -27,14 +28,7 @@ export const BottomBar = () => {
       {first && <BarItem item={first} active={first.href === pathname} />}
       {second && <BarItem item={second} active={second.href === pathname} />}
       <span className="flex flex-1 items-center justify-center">
-        <button
-          type="button"
-          aria-label="Capture"
-          disabled
-          className="bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-full opacity-50"
-        >
-          <Plus size={22} strokeWidth={2} aria-hidden />
-        </button>
+        <IconButton icon={Plus} label="Capture" variant="primary" shape="round" disabled />
       </span>
       {rest.map((item) => (
         <BarItem key={item.id} item={item} active={item.href === pathname} />

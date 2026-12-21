@@ -3,7 +3,7 @@
  * device. It is kept with the app, so it opens with no network.
  */
 
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button/button-link";
 
 /**
  * Renders the offline page.
@@ -15,12 +15,9 @@ const Page = () => (
     <p className="text-muted-foreground max-w-sm text-[15px]">
       It has not been opened on this device yet. Go back to Today, or try again when you are online.
     </p>
-    <Link
-      href="/"
-      className="bg-primary text-primary-foreground hover:bg-primary-hover flex h-11 items-center rounded-md px-5 text-[15px] font-medium"
-    >
+    <ButtonLink href="/" variant="primary">
       Back to Today
-    </Link>
+    </ButtonLink>
   </section>
 );
 

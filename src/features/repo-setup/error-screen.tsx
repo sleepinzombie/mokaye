@@ -6,7 +6,8 @@
 
 import { CloudOff } from "lucide-react";
 
-import { PRIMARY_ACTION, SECONDARY_ACTION } from "@/features/repo-setup/action-classes";
+import { Button } from "@/components/ui/button/button";
+import { ButtonLink } from "@/components/ui/button/button-link";
 import { ScreenFrame } from "@/features/repo-setup/screen-frame";
 
 /**
@@ -33,13 +34,11 @@ export const ErrorScreen = ({
         : "Mokaye needs the network once to find your repository. Check the connection and try again."}
     </p>
     {signedOut ? (
-      <a href="/auth/login" className={PRIMARY_ACTION}>
+      <ButtonLink href="/auth/login" variant="primary">
         Sign in with GitHub
-      </a>
+      </ButtonLink>
     ) : (
-      <button type="button" className={SECONDARY_ACTION} onClick={onRetry}>
-        Try again
-      </button>
+      <Button onClick={onRetry}>Try again</Button>
     )}
   </ScreenFrame>
 );

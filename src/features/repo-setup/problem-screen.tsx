@@ -4,7 +4,7 @@
  * offers to choose another or check again.
  */
 
-import { SECONDARY_ACTION } from "@/features/repo-setup/action-classes";
+import { Button } from "@/components/ui/button/button";
 import type { Problem } from "@/features/repo-setup/phase";
 import { PROBLEM_COPY } from "@/features/repo-setup/problem-copy";
 import { ScreenFrame } from "@/features/repo-setup/screen-frame";
@@ -40,14 +40,8 @@ export const ProblemScreen = ({
         {repo.owner}/{repo.name}
       </p>
       <p>{copy.body}</p>
-      {canChoose && (
-        <button type="button" className={SECONDARY_ACTION} onClick={onBack}>
-          Choose another repository
-        </button>
-      )}
-      <button type="button" className={SECONDARY_ACTION} onClick={onRetry}>
-        Check again
-      </button>
+      {canChoose && <Button onClick={onBack}>Choose another repository</Button>}
+      <Button onClick={onRetry}>Check again</Button>
     </ScreenFrame>
   );
 };

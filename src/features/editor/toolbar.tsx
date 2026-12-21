@@ -10,6 +10,7 @@
 import type { Crepe } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
 
+import { Button } from "@/components/ui/button/button";
 import { TOOLBAR_ACTIONS } from "@/features/editor/commands/actions";
 import { isActive, isToggle } from "@/features/editor/commands/active";
 import { inTable } from "@/features/editor/commands/cursor";
@@ -46,22 +47,20 @@ export const Toolbar = ({
       {TOOLBAR_ACTIONS.filter((action) => !action.tableOnly || table).map((action) => {
         const pressed = isActive(state, action);
         return (
-          <button
+          <Button
             key={action.id}
-            type="button"
+            variant="ghost"
+            size="glyph"
             title={action.title}
             aria-label={action.title}
-            aria-pressed={isToggle(action) ? pressed : undefined}
+            pressed={isToggle(action) ? pressed : undefined}
             // A tap must not take focus from the editor, or the keyboard would close.
             onPointerDown={(event) => event.preventDefault()}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => runAction(crepe, action)}
-            className={`h-11 min-w-11 shrink-0 rounded-md px-2.5 text-[15px] ${
-              pressed ? "bg-primary text-primary-foreground" : "hover:bg-accent"
-            }`}
           >
             {action.label}
-          </button>
+          </Button>
         );
       })}
     </div>

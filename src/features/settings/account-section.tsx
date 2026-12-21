@@ -7,11 +7,14 @@
 
 import { useState } from "react";
 
+import { Button } from "@/components/ui/button/button";
+import { Notice } from "@/components/ui/notice/notice";
+import { Section } from "@/components/ui/section/section";
 import { useSignOut } from "@/features/settings/use-sign-out";
 import { useAuth } from "@/hooks/use-auth";
 
-const buttonClasses =
-  "border-border hover:bg-accent flex h-11 w-full items-center justify-center rounded-md border px-4 text-[15px] disabled:opacity-50 sm:w-auto";
+/** Full width on a phone, where the buttons stack, and only as wide as the label beside each other. */
+const LAYOUT = "w-full sm:w-auto";
 
 /**
  * Renders the account section.
@@ -23,39 +26,27 @@ export const AccountSection = () => {
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <section aria-labelledby="account-heading" className="flex flex-col gap-4">
-      <h2 id="account-heading" className="text-[15px] font-semibold">
-        Account
-      </h2>
-      <p className="text-muted-foreground text-[14px]">
-        {auth.status === "signed-in" ? `Signed in as ${auth.login}.` : "Signed in."}
-      </p>
+    <Section
+      title="Account"
+      description={auth.status === "signed-in" ? `Signed in as ${auth.login}.` : "Signed in."}
+    >
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button
-          type="button"
-          className={buttonClasses}
-          disabled={busy}
-          onClick={() => void signOut(false)}
-        >
+        <Button className={LAYOUT} disabled={busy} onClick={() => void signOut(false)}>
           Sign out
-        </button>
+        </Button>
         {confirming ? (
-          <button
-            type="button"
-            className={`${buttonClasses} text-destructive`}
+          <Button
+            variant="destructive"
+            className={LAYOUT}
             disabled={busy}
             onClick={() => void signOut(true)}
           >
             Confirm: sign out and wipe
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
-            className={`${buttonClasses} text-destructive`}
-            onClick={() => setConfirming(true)}
-          >
+          <Button variant="destructive" className={LAYOUT} onClick={() => setConfirming(true)}>
             Sign out and wipe this device
-          </button>
+          </Button>
         )}
       </div>
       {confirming && (
@@ -64,11 +55,7 @@ export const AccountSection = () => {
           repository are not touched.
         </p>
       )}
-      {error && (
-        <p role="alert" className="text-destructive text-[13px]">
-          {error}
-        </p>
-      )}
-    </section>
+      {error && <Notice tone="danger">{error}</Notice>}
+    </Section>
   );
 };

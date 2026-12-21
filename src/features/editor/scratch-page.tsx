@@ -7,6 +7,7 @@
 
 import { useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button/button";
 import { LazyMarkdownEditor } from "@/features/editor/lazy-markdown-editor";
 import { STARTER_MARKDOWN } from "@/features/editor/starter";
 
@@ -71,13 +72,9 @@ export const ScratchPage = () => {
           <h1 className="text-[15px] font-semibold tracking-tight">Scratch page</h1>
           <span className="text-muted-foreground text-xs">Saved on this device</span>
         </div>
-        <button
-          type="button"
-          onClick={toggleMode}
-          className="hover:bg-accent text-muted-foreground h-8 rounded-md px-2.5 text-[13px]"
-        >
+        <Button variant="ghost" size="sm" onClick={toggleMode}>
           {mode === "rich" ? "Source" : "Rich editor"}
-        </button>
+        </Button>
       </header>
       {mode === "rich" ? (
         <LazyMarkdownEditor initialMarkdown={text} onChange={handleChange} />

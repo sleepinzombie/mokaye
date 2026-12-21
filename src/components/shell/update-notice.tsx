@@ -6,6 +6,8 @@
 
 "use client";
 
+import { Button } from "@/components/ui/button/button";
+import { Notice } from "@/components/ui/notice/notice";
 import { useServiceWorker } from "@/hooks/use-service-worker";
 
 /**
@@ -17,18 +19,15 @@ export const UpdateNotice = () => {
   if (!updateReady) return null;
 
   return (
-    <div
-      role="status"
-      className="bg-primary-subtle text-foreground border-border flex items-center justify-between gap-3 border-t px-4 py-2 text-[14px]"
+    <Notice
+      bar
+      action={
+        <Button variant="primary" size="sm" onClick={applyUpdate}>
+          Reload
+        </Button>
+      }
     >
-      <span>A new version of Mokaye is ready.</span>
-      <button
-        type="button"
-        className="bg-primary text-primary-foreground hover:bg-primary-hover h-9 shrink-0 rounded-md px-4 text-[14px] font-medium"
-        onClick={applyUpdate}
-      >
-        Reload
-      </button>
-    </div>
+      A new version of Mokaye is ready.
+    </Notice>
   );
 };
