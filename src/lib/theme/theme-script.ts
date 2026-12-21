@@ -17,8 +17,30 @@ import {
   THEME_KEY,
 } from "@/lib/theme/appearance";
 
+/** The characters that must not appear as they are in JSON inside an inline script, and their escapes. */
+const SCRIPT_ESCAPES: Record<string, string> = {
+  "<": "\\u003C",
+  ">": "\\u003E",
+  "&": "\\u0026",
+  "\u2028": "\\u2028",
+  "\u2029": "\\u2029",
+};
+
+/**
+ * Writes a value as JSON that is safe to put inside an inline script. `JSON.stringify` leaves `<` and `>`
+ * as they are, so a value containing `</script>` would end the script early, and the two line separators
+ * end a string literal in older engines. They are written as `\uXXXX` escapes instead, which a JSON
+ * parser and a JavaScript string both read back as the same character.
+ * @param value - The value to write.
+ * @returns The JSON text.
+ * @example
+ * toScriptJson({ a: "</script>" }); // '{"a":"\\u003C/script\\u003E"}'
+ */
+export const toScriptJson = (value: unknown): string =>
+  JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, (character) => SCRIPT_ESCAPES[character]!);
+
 /** What the script needs to know, written into it as JSON. */
-const CONFIG = JSON.stringify({
+const CONFIG = toScriptJson({
   keys: { mode: MODE_KEY, theme: THEME_KEY, accent: ACCENT_KEY },
   modes: MODES,
   themes: THEMES,

@@ -10,7 +10,7 @@ import { describe, expect, it } from "vitest";
 
 import { resolveAppearance, THEME_COLORS } from "@/lib/theme/appearance";
 import { ACCENT_KEY, MODE_KEY, THEME_KEY } from "@/lib/theme/appearance";
-import { THEME_SCRIPT } from "@/lib/theme/theme-script";
+import { THEME_SCRIPT, toScriptJson } from "@/lib/theme/theme-script";
 
 type Saved = { mode: string | null; theme: string | null; accent: string | null };
 
@@ -133,5 +133,30 @@ describe("THEME_SCRIPT", () => {
   it("still gives the defaults when storage cannot be read", () => {
     const seen = run({ mode: null, theme: null, accent: null }, true, false);
     expect(seen).toMatchObject(resolveAppearance({}, true));
+  });
+});
+
+describe("toScriptJson", () => {
+  const hostile = {
+    a: "</script><script>alert(1)</script>",
+    b: "x & y",
+    c: "line\u2028break\u2029end",
+  };
+
+  it("leaves nothing in the text that could end the script or a string literal", () => {
+    const text = toScriptJson(hostile);
+    expect(text).not.toMatch(/[<>&\u2028\u2029]/);
+    expect(text).toContain("\\u003C/script\\u003E");
+  });
+
+  it("reads back as the same value, both as JSON and as a JavaScript expression", () => {
+    const text = toScriptJson(hostile);
+    expect(JSON.parse(text)).toEqual(hostile);
+    expect(vm.runInNewContext(`(${text})`)).toEqual(hostile);
+  });
+
+  it("leaves the script that is built from the app's own constants free of such characters", () => {
+    expect(THEME_SCRIPT).not.toContain("</");
+    expect(THEME_SCRIPT).not.toMatch(/[\u2028\u2029]/);
   });
 });
