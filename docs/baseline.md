@@ -40,7 +40,7 @@ All of them live in `.github/workflows/ci.yml`, which runs on every pull request
 
 | Job               | What it does                                                                                                                                                                                  |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checks`          | Installs with a frozen lockfile, then runs `format:check`, `lint`, `typecheck`, `test` and `build`.                                                                                           |
+| `checks`          | Installs with a frozen lockfile, then runs `format:check`, `lint`, `typecheck`, `test` and `build`, the smoke test, the offline check, the performance budgets and the accessibility check.   |
 | `leak-check`      | Fails when a commit message, the pull request text or the files mention the private repositories.                                                                                             |
 | `linked-issue`    | Fails when a pull request description has no `Closes #<number>`. Skipped for Dependabot, for release pull requests into `release` and for bump pull requests from `chore/release-v*` branches. |
 | `release-version` | On pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release.      |
@@ -146,6 +146,12 @@ with `setup_action=install`, which was not exercised.
   its own server on a free port and fakes the sign-in in the browser, so it needs no secret. CI runs it after the
   smoke test, and `docs/offline.md` describes it. A deployment never swaps files under an open page: a new service
   worker waits until the owner presses Reload in the notice.
+- `scripts/perf.mjs` opens the sign-in screen, the editor and Settings as a first visit on a slowed processor and a
+  slow network, and fails when a page downloads more than its budget in `scripts/perf/budgets.json`. Its timings are
+  reported beside `scripts/perf/baseline.json` and never fail the job. `scripts/a11y.mjs` runs axe-core and a walk
+  with the Tab key on every screenshot view, in light and dark, and fails on any problem. Both start what they need
+  with made-up settings, so they need no secret, and CI runs them after the offline check.
+  [performance-and-accessibility.md](performance-and-accessibility.md) describes them.
 
 ## Content security policy
 

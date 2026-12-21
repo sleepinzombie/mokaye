@@ -45,11 +45,18 @@ bun run test         # Vitest, Node environment
 bun run build
 bun run check:leaks  # needs PLANS_REPO_OWNER and PLANS_REPO_NAME; CI runs it with secrets
 bun run screenshots <view...> --out <folder>  # light and dark PNGs of made-up screens; needs a build and Chrome (`CHROME_PATH`)
+bun run perf         # bytes and timings of the built app on a slow phone; fails over a budget; needs a build and Chrome
+bun run a11y         # axe-core and a Tab-key walk on every screenshot view; fails on any problem; needs a build and Chrome
 ```
 
 Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
 saying a change is done. Prettier decides how code is laid out (`.prettierrc.json`), and ESLint leaves formatting
 to it. Markdown is not formatted, so its hand-wrapped prose and wide tables stay as written.
+
+A change to what a person sees, or to what the app downloads, also runs `bun run perf` and `bun run a11y` after the
+build, and its pull request carries the table `bun run perf` prints. CI runs both. A budget in
+`scripts/perf/budgets.json` or the baseline (`bun run perf --write-baseline`) changes only on purpose, in a commit
+that says why. [docs/performance-and-accessibility.md](docs/performance-and-accessibility.md) describes both runs.
 
 Do not run `eslint --fix` blindly: it inserts empty JSDoc blocks. Write the documentation instead.
 
@@ -118,6 +125,8 @@ src/
 - Crepe's floating toolbar and its block and table handles stay off. They are anchored to the page and end up in
   the wrong place when a phone keyboard scrolls the visible area. The app's own toolbar sits in the editor's column,
   above the keyboard.
+- Tab moves focus out of the editor, so a keyboard user is never trapped in it. Crepe's indent plugin, which made Tab
+  insert spaces, stays removed (`features/editor/accessibility.ts`); lists are indented with the toolbar.
 - A Milkdown command's `key` is only assigned once the editor has started. Read it when a button is pressed, never
   when a module loads.
 - The shell is as tall as the visible area and never scrolls itself; each screen scrolls inside it
