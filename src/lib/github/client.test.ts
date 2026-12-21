@@ -7,6 +7,13 @@ import { describe, expect, it, vi } from "vitest";
 import type { TokenResult } from "@/lib/auth/token-store";
 
 import { createGitHubClient } from "./client";
+import {
+  CONTENTS_CLASSIC,
+  CONTENTS_RULESET,
+  GRAPHQL_CLASSIC,
+  GRAPHQL_RULESET,
+} from "@/test/github-protected-branch-replies";
+
 import { isGitHubError } from "./errors";
 
 /**
@@ -185,5 +192,38 @@ describe("graphql", () => {
     expect(isGitHubError(await failed(limited.client.graphql("q")), "rate-limited")).toBe(true);
     const denied = setup([json({ errors: [{ type: "FORBIDDEN", message: "Not allowed" }] })]);
     expect(isGitHubError(await failed(denied.client.graphql("q")), "forbidden")).toBe(true);
+  });
+});
+
+describe("a refusal because the branch is protected", () => {
+  it.each([
+    ["the Contents API with a classic rule", CONTENTS_CLASSIC],
+    ["the Contents API with a ruleset", CONTENTS_RULESET],
+  ])("is recognised from %s", async (_name, reply) => {
+    const { client } = setup([json(reply.body, reply.status)]);
+    const error = await client.rest("/x").catch((e: unknown) => e);
+    expect(isGitHubError(error, "protected-branch")).toBe(true);
+  });
+
+  it.each([
+    ["a classic rule", GRAPHQL_CLASSIC],
+    ["a ruleset, which GitHub types as FORBIDDEN", GRAPHQL_RULESET],
+  ])("is recognised from GraphQL with %s", async (_name, reply) => {
+    const { client } = setup([json(reply)]);
+    const error = await client.graphql("query").catch((e: unknown) => e);
+    expect(isGitHubError(error, "protected-branch")).toBe(true);
+  });
+
+  it("leaves a refusal for a missing permission as forbidden", async () => {
+    const rest = setup([json({ message: "Resource not accessible by integration" }, 403)]);
+    expect(isGitHubError(await rest.client.rest("/x").catch((e: unknown) => e), "forbidden")).toBe(
+      true,
+    );
+    const gql = setup([
+      json({ errors: [{ type: "FORBIDDEN", message: "Resource not accessible by integration" }] }),
+    ]);
+    expect(isGitHubError(await gql.client.graphql("q").catch((e: unknown) => e), "forbidden")).toBe(
+      true,
+    );
   });
 });

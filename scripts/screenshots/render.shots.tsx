@@ -199,6 +199,18 @@ describe("screenshot pages", () => {
         }),
         "/",
       ),
+      "setup-protected": inShell(
+        createElement(SetupScreen, {
+          repo: REPOS[0]!,
+          state: "starter",
+          failure: "protected",
+          canChoose: true,
+          onSetUp: NOOP,
+          onRetry: NOOP,
+          onBack: NOOP,
+        }),
+        "/",
+      ),
       "setup-failed": inShell(
         createElement(SetupScreen, {
           repo: REPOS[0]!,

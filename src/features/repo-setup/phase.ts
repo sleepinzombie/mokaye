@@ -9,8 +9,8 @@ import type { PullTarget } from "@/lib/content-repo/pull-repo";
 /** A repository that is refused, with why. */
 export type Problem = Exclude<RepoState, "mokaye" | SetupState>;
 
-/** Why setup did not finish: the app may not write to the repository, or something else went wrong. */
-export type SetupFailure = "forbidden" | "other";
+/** Why setup did not finish: the app may not write to the repository, its branch may be protected, or something else went wrong. */
+export type SetupFailure = "forbidden" | "protected" | "other";
 
 /** Where the choice has got to. `ready` means a repository is chosen and its first download has finished, so the app can open. */
 export type Phase =
