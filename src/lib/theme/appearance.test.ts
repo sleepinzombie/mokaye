@@ -1,0 +1,43 @@
+/**
+ * @file Tests for how saved choices become the appearance on screen.
+ */
+
+import { describe, expect, it } from "vitest";
+
+import { resolveAppearance } from "@/lib/theme/appearance";
+
+describe("resolveAppearance", () => {
+  it("uses Paper, its accent and the system's mode when nothing is saved", () => {
+    expect(resolveAppearance({}, false)).toEqual({
+      theme: "paper",
+      dark: false,
+      accent: "terracotta",
+    });
+    expect(resolveAppearance({}, true)).toEqual({
+      theme: "paper",
+      dark: true,
+      accent: "terracotta",
+    });
+  });
+
+  it("gives each theme its own accent until one is chosen", () => {
+    expect(resolveAppearance({ theme: "studio" }, false).accent).toBe("indigo");
+    expect(resolveAppearance({ theme: "studio", accent: "emerald" }, false).accent).toBe("emerald");
+    expect(resolveAppearance({ theme: "paper", accent: "indigo" }, false).accent).toBe("indigo");
+  });
+
+  it("follows the system only in system mode", () => {
+    expect(resolveAppearance({ mode: "light" }, true).dark).toBe(false);
+    expect(resolveAppearance({ mode: "dark" }, false).dark).toBe(true);
+    expect(resolveAppearance({ mode: "system" }, true).dark).toBe(true);
+  });
+
+  it("ignores a value the app does not know", () => {
+    expect(resolveAppearance({ mode: "sepia", theme: "glass", accent: "pink" }, true)).toEqual({
+      theme: "paper",
+      dark: true,
+      accent: "terracotta",
+    });
+    expect(resolveAppearance({ mode: null, theme: null, accent: null }, false).theme).toBe("paper");
+  });
+});
