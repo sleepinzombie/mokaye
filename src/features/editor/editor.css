@@ -18,9 +18,9 @@
   --crepe-color-selected: var(--primary-subtle);
   --crepe-color-inline-area: var(--muted);
 
-  --crepe-base-font-size: 16px;
-  --crepe-font-title: var(--font-sans), system-ui, sans-serif;
-  --crepe-font-default: var(--font-sans), system-ui, sans-serif;
+  --crepe-base-font-size: var(--theme-body-size);
+  --crepe-font-title: var(--theme-display);
+  --crepe-font-default: var(--theme-body);
   --crepe-font-code: var(--font-mono), ui-monospace, Menlo, monospace;
 
   min-height: 100%;
@@ -34,8 +34,8 @@
   min-height: 100%;
   margin: 0 auto;
   padding: 16px 16px 40vh;
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: var(--theme-body-size);
+  line-height: var(--theme-body-leading);
   outline: none;
 }
 
@@ -48,23 +48,22 @@
 .milkdown .ProseMirror h1,
 .milkdown .ProseMirror h2,
 .milkdown .ProseMirror h3 {
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--theme-display);
+  font-synthesis: none;
+  font-weight: var(--theme-heading-weight);
   letter-spacing: -0.015em;
 }
 
 .milkdown .ProseMirror h1 {
   font-size: 1.625rem;
-  font-weight: 620;
 }
 
 .milkdown .ProseMirror h2 {
   font-size: 1.3125rem;
-  font-weight: 600;
 }
 
 .milkdown .ProseMirror h3 {
   font-size: 1.125rem;
-  font-weight: 600;
 }
 
 /* Crepe's hover handles are replaced by the app's toolbar, which works with a finger. */
