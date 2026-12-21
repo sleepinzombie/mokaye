@@ -44,7 +44,7 @@ bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
 bun run check:leaks  # needs PLANS_REPO_OWNER and PLANS_REPO_NAME; CI runs it with secrets
-bun run screenshots <view...> --out <folder>  # light and dark PNGs of made-up screens; needs a build and Chrome (`CHROME_PATH`)
+bun run screenshots <view...> --out <folder>  # PNGs of made-up screens in Paper and Studio, light and dark; needs a build and Chrome (`CHROME_PATH`)
 bun run perf         # bytes and timings of the built app on a slow phone; fails over a budget; needs a build and Chrome
 bun run a11y         # axe-core and a Tab-key walk on every screenshot view; fails on any problem; needs a build and Chrome
 ```
@@ -70,7 +70,7 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 
 ```text
 src/
-├─ app/                 routes only: a page puts components together
+├─ app/                 routes only: a page puts components together; the theme CSS and fonts live here too
 ├─ features/            one folder per area of the app, with its UI and its own logic
 │  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
 ├─ components/          UI shared by several features
@@ -79,7 +79,7 @@ src/
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
 │  ├─ merge/            three-way merge of front matter and Markdown, with its property tests
-│  └─ theme/            the script that applies the saved theme before first paint
+│  └─ theme/            the saved appearance, the script that applies it before first paint, contrast maths
 └─ test/                helpers and made-up fixtures that tests share
 ```
 
@@ -114,8 +114,9 @@ src/
   top-level `await` where it fits.
 - Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
   documents that live outside this repository.
-- Colours come from the semantic tokens in `src/app/globals.css` (`bg-background`, `text-muted-foreground`,
+- Colours come from the semantic tokens in `src/app/themes` (`bg-background`, `text-muted-foreground`,
   `bg-primary`). A component never names a raw colour, so the accent and themes can change in one place.
+  [docs/design.md](docs/design.md) describes the tokens, and a test fails when a text colour drops below AA contrast.
 
 ## Editor rules
 

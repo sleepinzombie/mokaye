@@ -1,0 +1,96 @@
+# Design: themes, tokens and how they combine
+
+The look of the app is a set of CSS custom properties (tokens) on the `<html>` element. A theme, a colour mode and an
+accent each set their own tokens and nothing else, so any combination works. Components use only the tokens, through
+Tailwind utilities such as `bg-background`, `text-muted-foreground` and `bg-primary`, and never name a colour.
+
+## The three layers
+
+| Layer | Set by | Sets | Values |
+| --- | --- | --- | --- |
+| Theme | `data-theme` on `<html>` | The neutrals (backgrounds, text, borders), the fonts, the body size and the texture. | `paper` (the default), `studio` |
+| Mode | the `dark` class on `<html>` | The dark version of the theme that is on. | present or absent |
+| Accent | `data-accent` on `<html>` | Only the `--accent-*` scale, which feeds `--primary`, `--ring` and `--primary-subtle`. | `terracotta`, `indigo`, `blue`, `emerald`, `graphite` |
+
+Each theme has its own default accent: terracotta for Paper and indigo for Studio. It applies until the owner chooses
+one, and a chosen accent stays when the theme changes.
+
+| File | Holds |
+| --- | --- |
+| `src/app/globals.css` | The base: motion tokens, the mapping of tokens to Tailwind utilities, the display face for `h1`, the texture, focus rings and reduced motion. |
+| `src/app/themes/paper.css`, `studio.css` | One theme each, in a light block and a dark block. Studio sets every token Paper sets, because Paper's values apply underneath. |
+| `src/app/themes/accents.css` | The accent scales. |
+| `src/app/fonts.ts` | The fonts and their CSS variables. |
+| `src/lib/theme/appearance.ts` | The names (`MODES`, `THEMES`, `ACCENTS`), the defaults, the storage keys and `resolveAppearance`. |
+| `src/lib/theme/theme-script.ts` | The inline script that applies the saved choice before the first paint. |
+
+## Tokens
+
+| Token | Meaning |
+| --- | --- |
+| `--background` | The surface content sits on: the page, and a phone's whole screen. |
+| `--surface`, `--canvas` | The surface around the content: the sidebar, and later the canvas behind the content panel. |
+| `--foreground` | Body text. |
+| `--muted`, `--muted-foreground` | A quiet surface (a progress track) and quiet text (captions, dates, counts). |
+| `--accent`, `--accent-foreground` | The hover surface and its text. This is the shadcn naming; the brand colour is `--primary`. |
+| `--border`, `--input` | Hairlines and field edges, as a blend with transparency, so they suit any surface. |
+| `--control-border` | The outline that shows a control (a checkbox ring, a field border): a plain colour, at least 3:1. |
+| `--primary`, `--primary-hover`, `--primary-foreground`, `--primary-subtle` | The brand colour, its hover, text on it and its tint. |
+| `--ring` | The focus ring. |
+| `--destructive`, `--success`, `--warning` | Status colours, used as text. |
+| `--popover` | Floating surfaces. |
+| `--theme-display`, `--theme-body` | The font stacks for titles and for writing. |
+| `--theme-body-size`, `--theme-body-leading`, `--theme-heading-weight` | The editor's text size, its line height and the weight of its headings. |
+| `--shadow-panel`, `--grain`, `--radius`, `--radius-panel` | Elevation, the texture, and the corner radii. |
+| `--ease-standard`, `--duration-fast`, `--duration-base`, `--duration-slow` | Motion: 120 ms for hovers and presses, 180 ms for menus, 260 ms for sheets. |
+
+## Fonts
+
+| Font | Used for | Loaded |
+| --- | --- | --- |
+| Geist Sans | Every control, list, table and form, and all text in Studio. | Preloaded. |
+| Geist Serif | Titles in Paper. It has one weight and no italic, so it is only used where no bold or italic occurs (`font-synthesis: none`). | Preloaded. |
+| Newsreader | Writing in Paper: the editor's body text, with real bold and italic. | When a page first draws it. |
+| Geist Mono | Code and identifiers. | When a page first draws it. |
+
+Geist Serif and Geist Mono are declared in `fonts.ts` instead of imported from the `geist` package, because the package
+declares several families per module and importing it preloads all of them (five serif files, about 230 KB).
+Newsreader comes from the `@fontsource-variable/newsreader` package (OFL). All four are self-hosted by `next/font`,
+with fallbacks sized to match so a swap does not move the text.
+
+## How a choice reaches the screen
+
+Three values are kept per device in local storage: `mokaye:theme` (the mode: `system`, `light` or `dark`),
+`mokaye:theme-name` (`paper` or `studio`) and `mokaye:accent`. The inline script in the document head reads them
+before the first paint, follows the system's setting in `system` mode, and sets the class and the two attributes. It
+also sets the colour of the `theme-color` tags, which the phone's status bar takes, to the theme's `--background`.
+
+`resolveAppearance` does the same in code, and a test runs the script against it for every combination of saved
+values, including values the app does not know, so the two cannot drift apart. A value that is missing or not one the
+app knows falls back to its default.
+
+## Contrast
+
+Every text token must reach 4.5:1 against each surface it is drawn on, and the outlines that show a control (the
+control border and the focus ring) 3:1, as WCAG 2.2 level AA asks. `src/app/themes/themes.test.ts` checks this for
+every theme, mode and accent, by reading the real CSS and resolving it the way the browser would, so a change to a
+token that breaks it fails the tests. That is why the text tokens are plain colours: a blend with transparency cannot
+be checked, so borders and tints are not text.
+
+Tokens that carry text should be darkened until the test passes, not the test loosened. `bun run a11y` then checks the
+rendered screens (axe-core and a walk with the Tab key) in all four variants.
+
+## Adding an accent or a theme
+
+An accent is one more block in `accents.css` that sets `--accent-50`, `-300`, `-400`, `-500`, `-600` and `-700`, and
+one more name in `ACCENTS` in `appearance.ts`. The contrast test then covers it with every theme and mode.
+
+A theme is a light block and a dark block in a new file under `src/app/themes`, imported by `globals.css`, setting every
+token Paper sets; one more name in `THEMES`; its default accent in `DEFAULT_ACCENT`; and its background colours in
+`THEME_COLORS`. Nothing in a component changes.
+
+## Seeing every variant
+
+`bun run screenshots <view...> --out <folder>` renders each view in Paper and Studio, each in light and dark, from
+made-up content, and names the files `<view>-<theme>-<mode>.png`. `bun run a11y` and `bun run perf` are described in
+[performance-and-accessibility.md](performance-and-accessibility.md).
