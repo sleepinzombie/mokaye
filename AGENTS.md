@@ -79,7 +79,7 @@ src/
 │  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
 ├─ components/          UI shared by several features
 │  ├─ shell/            the frame around every screen: sidebar, bottom bar, app shell
-│  └─ ui/               small building blocks
+│  └─ ui/               the shared controls (Button, Card, Chip and so on), one folder each, with their tests
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
 │  ├─ merge/            three-way merge of front matter and Markdown, with its property tests
@@ -90,6 +90,9 @@ src/
 - `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature.
   `components` import `hooks` and `lib`, and `components/ui` imports nothing else from `components`. `lib` imports
   only `lib` and no React. Hooks import `lib` and other hooks.
+- Screens use the controls in `components/ui` and never style their own; a raw `<button>` outside it fails lint. A
+  new control goes there, in its own folder, takes its colours from the tokens, and is added to the catalogue in
+  `docs/design.md` and to the `components` screenshot view.
 - When a second feature, or the shell, needs something, it moves down into `components`, `hooks` or `lib`.
 - Keep pieces small. ESLint fails a file over 150 lines of code (blank lines and comments do not count), a
   function over 60, and a file that declares more than one React component. Test files are exempt from the two

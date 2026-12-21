@@ -89,6 +89,27 @@ A theme is a light block and a dark block in a new file under `src/app/themes`, 
 token Paper sets; one more name in `THEMES`; its default accent in `DEFAULT_ACCENT`; and its background colours in
 `THEME_COLORS`. Nothing in a component changes.
 
+## Shared components
+
+Screens never style a control themselves. They use the components in `src/components/ui`, one folder per component
+(`button/`, `card/` and so on) holding the component, its small helpers and, when it has behaviour worth testing, its
+test. Every colour, radius and duration comes from the tokens above, so a theme or accent change reaches them all.
+
+| Component    | Use it for                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------------- |
+| `Button`     | Any action. Variants primary, secondary, ghost, danger; `busy` shows a spinner and keeps the label's width. |
+| `ButtonLink` | A link that looks like a button; `external` opens a new tab and says so to screen readers.                  |
+| `IconButton` | An icon with no text. It requires a `label`, which becomes its accessible name and tooltip.                 |
+| `Card`       | A raised panel; `CardHeader` adds a title and an optional action.                                           |
+| `Section`    | A headed group of content, flat or inside a card, labelled by its heading.                                  |
+| `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
+| `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
+| `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
+
+A raw `<button>` outside `src/components/ui` fails lint, so new controls start from `Button` or `IconButton`. The
+ten data colours for database tags are left out until databases exist. `bun run screenshots components` renders
+every component and state in all four variants.
+
 ## Seeing every variant
 
 `bun run screenshots <view...> --out <folder>` renders each view in Paper and Studio, each in light and dark, from
