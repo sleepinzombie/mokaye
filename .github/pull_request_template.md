@@ -16,7 +16,7 @@
 
 ## Screenshots
 
-<!-- For a change anyone can see, attach light and dark screenshots of each changed view. Make them with `bun run screenshots <view> --out <folder outside the repository>` and attach them with `gh pr edit --attach`. They come from made-up fixtures, never from a signed-in session. Write "N/A, nothing visible changes" otherwise. -->
+<!-- For a change anyone can see, attach screenshots of each changed view in Paper and Studio, light and dark. Make them with `bun run screenshots <view> --out <folder outside the repository>` and attach them with `gh pr edit --attach`. They come from made-up fixtures, never from a signed-in session. Write "N/A, nothing visible changes" otherwise. -->
 
 ## Performance and accessibility
 

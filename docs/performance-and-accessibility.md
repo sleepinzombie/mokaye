@@ -68,7 +68,7 @@ What the first baseline showed:
 ## `bun run a11y`
 
 It renders every view the screenshot tool knows (`scripts/screenshots/pages.mjs`), from the app's own components
-with made-up content, and opens each one in light and dark at the size the view asks for. For each:
+with made-up content, and opens each one in Paper and Studio, each in light and dark, at the size the view asks for. For each:
 
 - **axe-core** runs with the WCAG 2.0, 2.1 and 2.2 rules at levels A and AA.
 - **A walk with the Tab key** starts at the top of the page and checks that every element that takes focus shows a

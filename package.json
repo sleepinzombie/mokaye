@@ -25,6 +25,7 @@
     "screenshots": "node scripts/screenshots/run.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@milkdown/crepe": "^7.25.0",
     "@milkdown/kit": "^7.25.0",
     "dexie": "^4.4.7",

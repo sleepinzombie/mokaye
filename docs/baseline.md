@@ -149,7 +149,7 @@ with `setup_action=install`, which was not exercised.
 - `scripts/perf.mjs` opens the sign-in screen, the editor and Settings as a first visit on a slowed processor and a
   slow network, and fails when a page downloads more than its budget in `scripts/perf/budgets.json`. Its timings are
   reported beside `scripts/perf/baseline.json` and never fail the job. `scripts/a11y.mjs` runs axe-core and a walk
-  with the Tab key on every screenshot view, in light and dark, and fails on any problem. Both start what they need
+  with the Tab key on every screenshot view, in both themes and both modes, and fails on any problem. Both start what they need
   with made-up settings, so they need no secret, and CI runs them after the offline check.
   [performance-and-accessibility.md](performance-and-accessibility.md) describes them.
 
