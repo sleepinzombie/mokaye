@@ -1,0 +1,47 @@
+{
+  "runs": 3,
+  "cpuSlowdown": 4,
+  "network": "Slow 4G",
+  "pages": {
+    "sign-in": {
+      "bytes": {
+        "js": 226825,
+        "css": 5586,
+        "font": 140960
+      },
+      "lcp": 2448,
+      "cls": 0,
+      "longTasks": 0,
+      "blocking": 0,
+      "typing": null
+    },
+    "editor": {
+      "bytes": {
+        "js": 711884,
+        "css": 17081,
+        "font": 140960
+      },
+      "lcp": 5728,
+      "cls": 0,
+      "longTasks": 2,
+      "blocking": 696,
+      "typing": {
+        "p50": 17.7,
+        "p95": 29.1,
+        "max": 130.3
+      }
+    },
+    "settings": {
+      "bytes": {
+        "js": 226646,
+        "css": 5586,
+        "font": 140960
+      },
+      "lcp": 2312,
+      "cls": 0.0265,
+      "longTasks": 0,
+      "blocking": 0,
+      "typing": null
+    }
+  }
+}

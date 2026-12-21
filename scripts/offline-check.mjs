@@ -18,15 +18,14 @@
  * ```
  */
 
-import { spawn } from "node:child_process";
-import { once } from "node:events";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
-import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { connect, findChrome, launchChrome, TIMEOUT } from "./lib/chrome.mjs";
+import { freePort, startServer, stopServer, waitUntil } from "./lib/app-server.mjs";
+import { connect, evaluate, findChrome, launchChrome, TIMEOUT } from "./lib/chrome.mjs";
+import { fakeSignIn } from "./lib/fake-session.mjs";
 
 /** Exit code when every check passes. */
 export const EXIT_OK = 0;
@@ -41,15 +40,6 @@ const OFFLINE_HEADING = "This page is not available offline";
 
 /** How long to wait for the app to settle after a page loads, in milliseconds. */
 const SETTLE = 10_000;
-
-/** Made-up settings, so the server starts and nothing here is a secret. */
-const SERVER_ENV = {
-  NEXT_TELEMETRY_DISABLED: "1",
-  GITHUB_APP_CLIENT_ID: "check-client-id",
-  GITHUB_APP_CLIENT_SECRET: "check-client-secret",
-  SESSION_SECRET: "check-session-secret-with-at-least-32-characters",
-  OWNER_GITHUB_LOGIN: "check-owner",
-};
 
 /**
  * What a page load came to, as seen from the browser.
@@ -77,148 +67,6 @@ export const classifyLoad = (seen, origin) => {
     return "offline-page";
   }
   return seen.title === APP_TITLE ? "app" : "unknown";
-};
-
-/**
- * Builds the answer the fake network gives to a request the app makes.
- * @param {string} url - The address requested.
- * @param {string} method - The HTTP method.
- * @param {Record<string, string>} requestHeaders - The request's headers.
- * @returns {{ status: number, headers: Record<string, string>, body: string } | null} The answer, or
- * `null` for a request that is not faked.
- * @example
- * fakeReply("http://localhost:3000/auth/refresh", "POST", {})?.status; // 200
- */
-export const fakeReply = (url, method, requestHeaders) => {
-  const { host, pathname } = new URL(url);
-  const json = { "content-type": "application/json" };
-  if (host === "api.github.com") {
-    const headers = {
-      ...json,
-      "access-control-allow-origin": "*",
-      "access-control-allow-methods": "GET, POST, OPTIONS",
-      "access-control-allow-headers": requestHeaders["Access-Control-Request-Headers"] ?? "*",
-    };
-    if (method === "OPTIONS") return { status: 204, headers, body: "" };
-    return { status: 200, headers, body: JSON.stringify({ installations: [] }) };
-  }
-  if (pathname === "/auth/refresh") {
-    const token = {
-      accessToken: "fake-token",
-      expiresAt: Date.now() + 3_600_000,
-      login: "check-user",
-    };
-    return { status: 200, headers: json, body: JSON.stringify(token) };
-  }
-  return null;
-};
-
-/**
- * Finds a free port.
- * @returns {Promise<number>} The port.
- */
-const freePort = () =>
-  new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const { port } = server.address();
-      server.close(() => resolve(port));
-    });
-  });
-
-/**
- * Tells whether the app answers at an address.
- * @param {string} origin - The address.
- * @returns {Promise<boolean>} Whether a request got any answer.
- */
-const answers = async (origin) => {
-  try {
-    await fetch(origin, { signal: AbortSignal.timeout(2_000) });
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Waits until the app does or does not answer.
- * @param {string} origin - The address.
- * @param {boolean} up - Whether to wait for it to answer or to stop answering.
- * @returns {Promise<void>} Resolves when it does.
- */
-const waitUntil = async (origin, up) => {
-  const end = Date.now() + TIMEOUT * 3;
-  while ((await answers(origin)) !== up) {
-    if (Date.now() > end) throw new Error(`The app did not ${up ? "start" : "stop"} in time.`);
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-};
-
-/**
- * Starts the built app on a port.
- * @param {number} port - The port.
- * @returns {import("node:child_process").ChildProcess} The server process.
- */
-const startServer = (port) =>
-  spawn(
-    process.execPath,
-    [path.join("node_modules", "next", "dist", "bin", "next"), "start", "-p", String(port)],
-    {
-      env: { ...process.env, ...SERVER_ENV, APP_ORIGIN: `http://localhost:${port}` },
-      stdio: "ignore",
-    },
-  );
-
-/**
- * Answers the app's token refresh and GitHub's API from here, so the page believes it is signed in.
- * @param {import("./lib/chrome.mjs").Connection} browser - The connection to Chrome.
- * @param {string} sessionId - The page.
- * @returns {Promise<void>} Resolves when the answers are in place.
- */
-const fakeSignIn = async (browser, sessionId) => {
-  const patterns = [{ urlPattern: "*/auth/refresh*" }, { urlPattern: "https://api.github.com/*" }];
-  await browser.send("Fetch.enable", { patterns }, sessionId);
-  browser.listen((message) => {
-    if (message.method !== "Fetch.requestPaused" || message.sessionId !== sessionId) return;
-    const { requestId, request } = message.params;
-    const reply = fakeReply(request.url, request.method, request.headers);
-    const command = reply
-      ? [
-          "Fetch.fulfillRequest",
-          {
-            requestId,
-            responseCode: reply.status,
-            responseHeaders: Object.entries(reply.headers).map(([name, value]) => ({
-              name,
-              value,
-            })),
-            body: Buffer.from(reply.body).toString("base64"),
-          },
-        ]
-      : ["Fetch.continueRequest", { requestId }];
-    browser.send(command[0], command[1], sessionId).catch(() => {});
-  });
-};
-
-/**
- * Runs an expression in the page and returns its value.
- * @param {import("./lib/chrome.mjs").Connection} browser - The connection to Chrome.
- * @param {string} sessionId - The page.
- * @param {string} expression - The expression, which may be a promise.
- * @returns {Promise<unknown>} Its value.
- */
-const evaluate = async (browser, sessionId, expression) => {
-  const result = await browser.send(
-    "Runtime.evaluate",
-    { expression, awaitPromise: true, returnByValue: true },
-    sessionId,
-  );
-  if (result.exceptionDetails) {
-    const description = result.exceptionDetails.exception?.description ?? "";
-    throw new Error(description.split("\n")[0].replace(/^Error: /, "") || "The page failed.");
-  }
-  return result.result.value;
 };
 
 /**
@@ -325,18 +173,6 @@ const removeWorker = (browser, sessionId) =>
       return true;
     })()`,
   );
-
-/**
- * Stops a server and waits until its address stops answering.
- * @param {import("node:child_process").ChildProcess} server - The server process.
- * @param {string} origin - Its address.
- * @returns {Promise<void>} Resolves when nothing answers.
- */
-const stopServer = async (server, origin) => {
-  server.kill();
-  await once(server, "exit");
-  await waitUntil(origin, false);
-};
 
 /**
  * Runs the check and collects what failed.

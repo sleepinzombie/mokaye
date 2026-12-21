@@ -18,79 +18,20 @@
  * ```
  */
 
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
-import { connect, findChrome, launchChrome, TIMEOUT } from "../lib/chrome.mjs";
-
-const CHUNKS = path.join(".next", "static", "chunks");
-const THEMES = ["light", "dark"];
+import { connect, findChrome, launchChrome } from "../lib/chrome.mjs";
+import { openShot, preparePages, removePages, SHOTS, THEMES } from "./pages.mjs";
 
 /** The picture is taken at this scale, so it stays sharp on a high density screen. */
 const SCALE = 2;
 
 /**
- * What shows that the editor has started and has focus. The toolbar is rendered only once the editor
- * exists, and it is shown only while the editor has focus.
- */
-const EDITOR_READY = "[role=toolbar]:not(.hidden)";
-
-/**
- * One image: the page to open, how large the window is, and what to call the result.
- * @typedef {object} Shot
- * @property {string} name - The view's name, which is also the start of the file name.
- * @property {string} [file] - The rendered page to open, when it is not the one with the same name.
- * @property {number} width - The viewport's width in CSS pixels.
- * @property {number} height - The viewport's height in CSS pixels.
- * @property {string} [focus] - A selector for the element to focus once the page has loaded.
- * @property {string} [ready] - A selector that must match before the picture is taken, for a page
- * that builds itself in the browser. The picture fails with a message when it never does, so a
- * picture of a loading screen is never saved.
- */
-
-/** @type {Shot[]} */
-const SHOTS = [
-  { name: "sign-in", width: 1440, height: 900 },
-  { name: "choose", width: 1440, height: 900 },
-  { name: "install", width: 1440, height: 900 },
-  { name: "setup", width: 1440, height: 900 },
-  { name: "setup-readonly", width: 1440, height: 900 },
-  { name: "setup-protected", width: 1440, height: 900 },
-  { name: "setup-failed", width: 1440, height: 900 },
-  { name: "pull", width: 1440, height: 900 },
-  { name: "pull-failed", width: 1440, height: 900 },
-  { name: "problem", width: 1440, height: 900 },
-  { name: "error", width: 1440, height: 900 },
-  { name: "settings", width: 1440, height: 900 },
-  { name: "settings-confirm", width: 1440, height: 900 },
-  { name: "update-notice", width: 1440, height: 900 },
-  { name: "offline", width: 1440, height: 900 },
-  { name: "settings-unsent", width: 1440, height: 900 },
-  { name: "editor", width: 1440, height: 900, focus: ".ProseMirror", ready: EDITOR_READY },
-  { name: "sign-in-phone", file: "sign-in", width: 390, height: 844 },
-  { name: "choose-phone", file: "choose", width: 390, height: 844 },
-  { name: "setup-phone", file: "setup", width: 390, height: 844 },
-  { name: "update-notice-phone", file: "update-notice", width: 390, height: 844 },
-  { name: "offline-phone", file: "offline", width: 390, height: 844 },
-  { name: "pull-phone", file: "pull", width: 390, height: 844 },
-  { name: "settings-phone", file: "settings", width: 390, height: 844 },
-  {
-    name: "editor-phone",
-    file: "editor",
-    width: 390,
-    height: 844,
-    focus: ".ProseMirror",
-    ready: EDITOR_READY,
-  },
-];
-
-/**
  * Reads the command line: the views to make, and where to save them.
  * @param {string[]} args - The arguments after the script's name.
- * @returns {{ shots: Shot[], out: string }} The views, and the folder to save them in.
+ * @returns {{ shots: import("./pages.mjs").Shot[], out: string }} The views, and the folder to save them in.
  */
 const readArguments = (args) => {
   const names = [];
@@ -120,70 +61,15 @@ const readArguments = (args) => {
 };
 
 /**
- * Waits until a page is ready to be photographed: its fonts have loaded, and for a page that builds
- * itself in the browser, the element that shows it has finished. Fails with a message when that never
- * happens, instead of letting a picture of a half-built page be saved.
- * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
- * @param {string} sessionId - The page.
- * @param {Shot} shot - The view.
- * @returns {Promise<void>} Resolves when the page is ready.
- */
-const settle = async (browser, sessionId, shot) => {
-  const focus = JSON.stringify(shot.focus ?? null);
-  const ready = JSON.stringify(shot.ready ?? null);
-  const expression = `new Promise((resolve, reject) => {
-    const end = Date.now() + ${TIMEOUT};
-    const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-    const tick = async () => {
-      if (${focus}) document.querySelector(${focus})?.focus();
-      if (!${ready} || document.querySelector(${ready})) {
-        await document.fonts.ready;
-        await frame();
-        resolve(true);
-      } else if (Date.now() > end) {
-        reject(new Error(${JSON.stringify(`${shot.name}: nothing matched ${shot.ready} in time, so the page did not finish loading.`)}));
-      } else {
-        setTimeout(tick, 100);
-      }
-    };
-    tick();
-  })`;
-  const result = await browser.send(
-    "Runtime.evaluate",
-    { expression, awaitPromise: true },
-    sessionId,
-  );
-  if (result.exceptionDetails) {
-    const description = result.exceptionDetails.exception?.description ?? "";
-    throw new Error(
-      description.split("\n")[0].replace(/^Error: /, "") ||
-        `${shot.name}: the page did not finish.`,
-    );
-  }
-};
-
-/**
  * Takes one picture of one view in one colour scheme and saves it in the output folder.
  * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
- * @param {Shot} shot - The view.
+ * @param {import("./pages.mjs").Shot} shot - The view.
  * @param {string} theme - `light` or `dark`.
  * @param {string} out - The folder to save in.
  * @returns {Promise<void>} Resolves when the picture is saved.
  */
 const photograph = async (browser, shot, theme, out) => {
-  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
-  const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
-  await browser.send("Page.enable", {}, sessionId);
-  await browser.send(
-    "Emulation.setDeviceMetricsOverride",
-    { width: shot.width, height: shot.height, deviceScaleFactor: SCALE, mobile: false },
-    sessionId,
-  );
-  const loaded = browser.waitFor("Page.loadEventFired", sessionId);
-  const page = path.resolve(CHUNKS, `shot-${shot.file ?? shot.name}-${theme}.html`);
-  await browser.send("Page.navigate", { url: pathToFileURL(page).href }, sessionId);
-  await loaded;
-  await settle(browser, sessionId, shot);
+  const { targetId, sessionId } = await openShot(browser, shot, theme, SCALE);
   const { data } = await browser.send("Page.captureScreenshot", { format: "png" }, sessionId);
   writeFileSync(path.join(out, `${shot.name}-${theme}.png`), Buffer.from(data, "base64"));
   await browser.send("Target.closeTarget", { targetId });
@@ -191,44 +77,8 @@ const photograph = async (browser, shot, theme, out) => {
 
 const { shots, out } = readArguments(process.argv.slice(2));
 
-if (!existsSync(CHUNKS)) {
-  throw new Error("Build the app first with `bun run build`.");
-}
 mkdirSync(out, { recursive: true });
-const rendered = spawnSync(
-  process.execPath,
-  [path.join("node_modules", "vitest", "vitest.mjs"), "run", "-c", "vitest.screenshots.config.mts"],
-  { encoding: "utf8" },
-);
-if (rendered.status !== 0) {
-  throw new Error(`Rendering the pages failed:\n${rendered.stdout}\n${rendered.stderr}`);
-}
-
-if (shots.some((shot) => shot.ready)) {
-  const bundled = spawnSync(
-    "bun",
-    [
-      "build",
-      path.join("scripts", "screenshots", "editor-entry.tsx"),
-      "--target",
-      "browser",
-      "--format",
-      "iife",
-      "--outdir",
-      CHUNKS,
-      "--entry-naming",
-      "shot-editor.[ext]",
-      "--asset-naming",
-      "shot-[name].[ext]",
-      "--define",
-      'process.env.NODE_ENV="production"',
-    ],
-    { encoding: "utf8" },
-  );
-  if (bundled.status !== 0) {
-    throw new Error(`Bundling the editor failed:\n${bundled.stdout}\n${bundled.stderr}`);
-  }
-}
+preparePages(shots);
 
 const profile = mkdtempSync(path.join(os.tmpdir(), "mokaye-shots-"));
 const { child, endpoint } = await launchChrome(findChrome(), profile);
@@ -243,10 +93,6 @@ try {
 } finally {
   child.kill();
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  for (const name of readdirSync(CHUNKS)) {
-    if (name.startsWith("shot-")) {
-      rmSync(path.join(CHUNKS, name));
-    }
-  }
+  removePages();
 }
 console.log(`Wrote ${shots.length * THEMES.length} images to ${out}.`);

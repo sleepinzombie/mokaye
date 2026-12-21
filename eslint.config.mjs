@@ -1,6 +1,7 @@
 /**
  * @file ESLint flat config: Next.js rules, TypeScript rules, documentation rules, the function
- * style used across the codebase and the rules for which folder may import which. Prettier owns
+ * style used across the codebase, the rules for which folder may import which, and the accessibility
+ * rules for JSX. Prettier owns
  * formatting, so the last entry turns off every ESLint rule that would disagree with it.
  */
 
@@ -8,6 +9,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import jsdoc from "eslint-plugin-jsdoc";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 import prettier from "eslint-config-prettier/flat";
 
 // Every function-like construct must carry a JSDoc block, whether it is exported or not.
@@ -176,6 +178,13 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: structure,
+  },
+  // The accessibility rules for JSX. Next.js turns on six of them; this turns on the rest of the
+  // plugin's recommended set. Only the rules are taken, because Next.js already registers the plugin
+  // and a second registration would be refused.
+  {
+    files: ["src/**/*.tsx", "scripts/**/*.tsx"],
+    rules: jsxA11y.flatConfigs.recommended.rules,
   },
   // A test suite is one long function by nature: a `describe` block holds many cases, and a
   // longer file means more cases.
