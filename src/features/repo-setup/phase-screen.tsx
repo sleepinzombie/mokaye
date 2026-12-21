@@ -75,6 +75,7 @@ export const PhaseScreen = ({
           failure={phase.failure}
           canChoose={canChoose}
           onSetUp={() => onSetUp(phase)}
+          onRetry={onRetry}
           onBack={onBack}
         />
       );
