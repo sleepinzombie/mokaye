@@ -13,6 +13,7 @@ import { Crepe, CrepeFeature } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import { useEffect, useRef, useState } from "react";
 
+import { CODE_THEME } from "@/features/editor/code-theme";
 import { configureAccessibility } from "@/features/editor/accessibility";
 import { viewOf } from "@/features/editor/commands/cursor";
 import { configureSerializer } from "@/features/editor/serializer";
@@ -34,6 +35,7 @@ const buildEditor = (host: HTMLElement, initialMarkdown: string): Crepe => {
       [CrepeFeature.Latex]: false,
       [CrepeFeature.Toolbar]: false,
     },
+    featureConfigs: { [CrepeFeature.CodeMirror]: { theme: CODE_THEME } },
   });
   configureSerializer(editor);
   configureAccessibility(editor);

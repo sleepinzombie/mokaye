@@ -5,6 +5,25 @@
  * visible area.
  */
 
+import {
+  ArrowDown,
+  ArrowUp,
+  BetweenHorizontalEnd,
+  BetweenVerticalEnd,
+  Bold,
+  Code,
+  Eraser,
+  Heading2,
+  IndentDecrease,
+  IndentIncrease,
+  Italic,
+  List,
+  ListOrdered,
+  Pilcrow,
+  Redo2,
+  Undo2,
+  type LucideIcon,
+} from "lucide-react";
 import { redoCommand, undoCommand } from "@milkdown/kit/plugin/history";
 import {
   liftListItemCommand,
@@ -27,7 +46,7 @@ import type { CommandPlugin, ToolbarAction } from "@/features/editor/commands/ty
 /**
  * Builds a button that runs one command.
  * @param id - Stable key.
- * @param label - Text on the button.
+ * @param icon - The icon on the button.
  * @param title - Spoken name.
  * @param plugin - The command to run.
  * @param extra - Optional mark or table-only flag.
@@ -35,45 +54,59 @@ import type { CommandPlugin, ToolbarAction } from "@/features/editor/commands/ty
  */
 const commandButton = (
   id: string,
-  label: string,
+  icon: LucideIcon,
   title: string,
   plugin: CommandPlugin,
   extra: Pick<ToolbarAction, "mark" | "tableOnly"> = {},
-): ToolbarAction => ({ id, label, title, behaviour: { type: "command", plugin }, ...extra });
+): ToolbarAction => ({ id, icon, title, behaviour: { type: "command", plugin }, ...extra });
 
 /** Every toolbar button in order. Table buttons only show while the cursor is in a table. */
 export const TOOLBAR_ACTIONS: readonly ToolbarAction[] = [
-  commandButton("undo", "↶", "Undo", undoCommand),
-  commandButton("redo", "↷", "Redo", redoCommand),
-  commandButton("bold", "B", "Bold", toggleStrongCommand, { mark: "strong" }),
-  commandButton("italic", "I", "Italic", toggleEmphasisCommand, { mark: "emphasis" }),
-  commandButton("code", "</>", "Code", toggleInlineCodeCommand, { mark: "inlineCode" }),
-  { id: "heading", label: "H2", title: "H2, heading 2", behaviour: { type: "heading", level: 2 } },
-  commandButton("paragraph", "¶", "Paragraph", turnIntoTextCommand),
+  commandButton("undo", Undo2, "Undo", undoCommand),
+  commandButton("redo", Redo2, "Redo", redoCommand),
+  commandButton("bold", Bold, "Bold", toggleStrongCommand, { mark: "strong" }),
+  commandButton("italic", Italic, "Italic", toggleEmphasisCommand, { mark: "emphasis" }),
+  commandButton("code", Code, "Code", toggleInlineCodeCommand, { mark: "inlineCode" }),
+  {
+    id: "heading",
+    icon: Heading2,
+    title: "H2, heading 2",
+    behaviour: { type: "heading", level: 2 },
+  },
+  commandButton("paragraph", Pilcrow, "Paragraph", turnIntoTextCommand),
   {
     id: "bullets",
-    label: "•",
+    icon: List,
     title: "Bullet list",
     behaviour: { type: "list", list: "bullet_list", wrap: wrapInBulletListCommand },
   },
   {
     id: "numbers",
-    label: "1.",
+    icon: ListOrdered,
     title: "1. Numbered list",
     behaviour: { type: "list", list: "ordered_list", wrap: wrapInOrderedListCommand },
   },
-  commandButton("indent", "⇥", "Indent", sinkListItemCommand),
-  commandButton("outdent", "⇤", "Outdent", liftListItemCommand),
-  { id: "move-up", label: "↑", title: "Move block up", behaviour: { type: "move", direction: -1 } },
+  commandButton("indent", IndentIncrease, "Indent", sinkListItemCommand),
+  commandButton("outdent", IndentDecrease, "Outdent", liftListItemCommand),
+  {
+    id: "move-up",
+    icon: ArrowUp,
+    title: "Move block up",
+    behaviour: { type: "move", direction: -1 },
+  },
   {
     id: "move-down",
-    label: "↓",
+    icon: ArrowDown,
     title: "Move block down",
     behaviour: { type: "move", direction: 1 },
   },
-  commandButton("row", "+Row", "Add row below", addRowAfterCommand, { tableOnly: true }),
-  commandButton("column", "+Col", "Add column after", addColAfterCommand, { tableOnly: true }),
-  commandButton("clear", "Clear", "Clear selected cells", deleteSelectedCellsCommand, {
+  commandButton("row", BetweenHorizontalEnd, "Add row below", addRowAfterCommand, {
+    tableOnly: true,
+  }),
+  commandButton("column", BetweenVerticalEnd, "Add column after", addColAfterCommand, {
+    tableOnly: true,
+  }),
+  commandButton("clear", Eraser, "Clear selected cells", deleteSelectedCellsCommand, {
     tableOnly: true,
   }),
 ];

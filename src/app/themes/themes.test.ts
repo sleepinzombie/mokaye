@@ -123,7 +123,7 @@ const TEXT: [string, string[]][] = [
   ["--foreground", ["--background", "--surface", "--muted", "--popover", "--accent"]],
   ["--muted-foreground", ["--background", "--surface", "--muted", "--popover", "--accent"]],
   ["--accent-foreground", ["--accent"]],
-  ["--primary", ["--background", "--surface", "--popover"]],
+  ["--primary", ["--background", "--surface", "--popover", "--muted"]],
   ["--destructive", ["--background", "--surface", "--popover", "--muted"]],
   ["--success", ["--background", "--surface", "--muted"]],
   ["--warning", ["--background", "--surface", "--muted"]],
