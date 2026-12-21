@@ -99,6 +99,11 @@ body {
 
 /* Tailwind's reset gives buttons the arrow cursor, so say that controls are clickable. */
 @layer base {
+  /* Keep a focused control clear of the top and bottom bars when it scrolls into view. */
+  :focus-visible {
+    scroll-margin-block: 4rem;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;

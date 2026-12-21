@@ -1,25 +1,30 @@
 /**
- * @file The destinations of the app, shared by the laptop sidebar and the phone's bottom bar.
+ * @file The destinations the sidebar and the bottom bar link to. A destination appears here when it
+ * has a route, so neither bar ever shows something that cannot be opened.
  */
 
-import { Inbox, Library, Search, Settings, SunMedium, type LucideIcon } from "lucide-react";
+import { Settings, SunMedium, type LucideIcon } from "lucide-react";
 
-/** One place the user can go from the shell. */
+/** One destination in the sidebar and the bottom bar. */
 export type NavItem = {
-  /** Stable key, also used for the test id. */
+  /** Stable key. */
   id: string;
   /** Text shown under the icon on a phone and beside it on a laptop. */
   label: string;
-  /** Where it leads. Items without a route yet are shown but cannot be opened. */
-  href: string | null;
+  /** Where it leads. */
+  href: string;
   icon: LucideIcon;
 };
 
-/** The destinations, in the order they appear. The capture button sits between the second and third on a phone. */
+/** The places the owner works in, in order. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: "today", label: "Today", href: "/", icon: SunMedium },
-  { id: "search", label: "Search", href: null, icon: Search },
-  { id: "inbox", label: "Inbox", href: null, icon: Inbox },
-  { id: "library", label: "Library", href: null, icon: Library },
-  { id: "settings", label: "Settings", href: "/settings", icon: Settings },
 ];
+
+/** Settings, which the sidebar keeps apart from the destinations and the bottom bar puts last. */
+export const SETTINGS_ITEM: NavItem = {
+  id: "settings",
+  label: "Settings",
+  href: "/settings",
+  icon: Settings,
+};
