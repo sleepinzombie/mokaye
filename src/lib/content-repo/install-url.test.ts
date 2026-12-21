@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { installUrl } from "./install-url";
+import { installUrl, NEW_REPO_URL } from "./install-url";
 
 describe("installUrl", () => {
   it("opens the app's own install page when the slug is set", () => {
@@ -17,4 +17,16 @@ describe("installUrl", () => {
       expect(installUrl(slug)).toBe("https://github.com/settings/installations");
     },
   );
+});
+
+describe("NEW_REPO_URL", () => {
+  it("opens GitHub's new repository page for a private repository owned by the signed-in account", () => {
+    const url = new URL(NEW_REPO_URL);
+    expect(url.origin + url.pathname).toBe("https://github.com/new");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      name: "notes",
+      visibility: "private",
+      owner: "@me",
+    });
+  });
 });

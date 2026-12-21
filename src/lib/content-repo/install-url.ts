@@ -6,6 +6,12 @@
 /** GitHub's list of installed apps, where the app's permissions can be managed. */
 export const INSTALLED_APPS = "https://github.com/settings/installations";
 
+/**
+ * GitHub's new repository page with a name and private visibility filled in, and the signed-in
+ * account as the owner. The page ignores any value it cannot use, so it still opens as normal.
+ */
+export const NEW_REPO_URL = "https://github.com/new?name=notes&visibility=private&owner=@me";
+
 const SLUG = /^[a-z0-9][a-z0-9-]*$/i;
 
 /**
