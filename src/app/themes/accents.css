@@ -11,7 +11,7 @@
   --accent-300: #e9b69e;
   --accent-400: #e38c60;
   --accent-500: #cf6a3f;
-  --accent-600: #a94a22;
+  --accent-600: #a14420;
   --accent-700: #8c3b19;
 }
 
@@ -39,8 +39,8 @@
   --accent-300: var(--color-emerald-300);
   --accent-400: var(--color-emerald-400);
   --accent-500: var(--color-emerald-600);
-  --accent-600: var(--color-emerald-700);
-  --accent-700: var(--color-emerald-800);
+  --accent-600: var(--color-emerald-800);
+  --accent-700: var(--color-emerald-900);
 }
 
 [data-accent="graphite"] {
