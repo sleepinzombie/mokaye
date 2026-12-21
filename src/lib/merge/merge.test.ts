@@ -6,7 +6,7 @@
  * on the local side and `R*` on the remote side, so we can tell exactly whose text ended up where.
  */
 
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { hasConflicts, resolveConflicts } from "@/lib/merge/conflicts";
