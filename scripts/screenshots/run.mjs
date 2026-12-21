@@ -58,6 +58,8 @@ const SHOTS = [
   { name: "choose", width: 1440, height: 900 },
   { name: "install", width: 1440, height: 900 },
   { name: "setup", width: 1440, height: 900 },
+  { name: "setup-readonly", width: 1440, height: 900 },
+  { name: "setup-protected", width: 1440, height: 900 },
   { name: "setup-failed", width: 1440, height: 900 },
   { name: "pull", width: 1440, height: 900 },
   { name: "pull-failed", width: 1440, height: 900 },

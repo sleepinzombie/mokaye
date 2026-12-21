@@ -6,6 +6,7 @@
 import { PackagePlus } from "lucide-react";
 
 import { PRIMARY_ACTION, SECONDARY_ACTION } from "@/features/repo-setup/action-classes";
+import { CreateRepoLink } from "@/features/repo-setup/create-repo-link";
 import { ScreenFrame } from "@/features/repo-setup/screen-frame";
 import { installUrl } from "@/lib/content-repo/install-url";
 
@@ -39,5 +40,6 @@ export const InstallScreen = ({
     <button type="button" className={SECONDARY_ACTION} onClick={onRetry}>
       Check again
     </button>
+    <CreateRepoLink next="install the app on it and check again" />
   </ScreenFrame>
 );

@@ -4,7 +4,7 @@
  * too, so a caller cannot mistake a partial answer for a whole one.
  */
 
-import { githubError, kindForStatus, type GitHubErrorKind } from "./errors";
+import { githubError, isProtectedBranchReply, kindForStatus, type GitHubErrorKind } from "./errors";
 import { createSender, type GitHubClientOptions } from "./request";
 
 export type { GitHubClientOptions } from "./request";
@@ -17,11 +17,11 @@ export type { GitHubClientOptions } from "./request";
 const failure = async (response: Response) => {
   const body: unknown = await response.json().catch(() => null);
   const message = (body as { message?: unknown } | null)?.message;
-  return githubError(
-    kindForStatus(response.status),
-    typeof message === "string" ? message : `GitHub answered ${response.status}.`,
-    { status: response.status },
-  );
+  const text = typeof message === "string" ? message : `GitHub answered ${response.status}.`;
+  const refusal = [403, 409, 422].includes(response.status) && isProtectedBranchReply(text);
+  return githubError(refusal ? "protected-branch" : kindForStatus(response.status), text, {
+    status: response.status,
+  });
 };
 
 const GRAPHQL_KINDS: Record<string, GitHubErrorKind> = {
@@ -68,10 +68,11 @@ export const createGitHubClient = (options: GitHubClientOptions) => {
     };
     const [first] = body.errors ?? [];
     if (first) {
-      throw githubError(
-        GRAPHQL_KINDS[first.type ?? ""] ?? "graphql",
-        first.message ?? "GitHub reported an error.",
-      );
+      const text = first.message ?? "GitHub reported an error.";
+      const kind = isProtectedBranchReply(text, first.type)
+        ? "protected-branch"
+        : (GRAPHQL_KINDS[first.type ?? ""] ?? "graphql");
+      throw githubError(kind, text);
     }
     return body.data as T;
   };

@@ -6,6 +6,7 @@
 import { FolderGit2 } from "lucide-react";
 
 import { SECONDARY_ACTION } from "@/features/repo-setup/action-classes";
+import { CreateRepoLink } from "@/features/repo-setup/create-repo-link";
 import { ScreenFrame } from "@/features/repo-setup/screen-frame";
 import type { RepoRef } from "@/lib/content-repo/installed-repos";
 
@@ -42,5 +43,6 @@ export const ChooseScreen = ({
         </li>
       ))}
     </ul>
+    <CreateRepoLink next="give the app access to it and reload this page" />
   </ScreenFrame>
 );

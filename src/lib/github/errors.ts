@@ -10,6 +10,7 @@ export type GitHubErrorKind =
   | "forbidden"
   | "not-found"
   | "conflict"
+  | "protected-branch"
   | "invalid"
   | "rate-limited"
   | "server"
@@ -62,3 +63,20 @@ export const kindForStatus = (status: number): GitHubErrorKind => {
   if (status === 422) return "invalid";
   return status >= 500 ? "server" : "invalid";
 };
+
+const PROTECTED_BRANCH =
+  /protected branch|repository rule violations|changes must be made through a pull request/i;
+
+/**
+ * Tells whether GitHub refused a write because the branch is protected by a branch protection rule or
+ * a ruleset. GitHub words this differently for each, and for a ruleset GraphQL even uses the type
+ * `FORBIDDEN`, which otherwise means a missing permission, so the message is read as well as the type.
+ * @param message - The message in GitHub's reply.
+ * @param type - The GraphQL error type, when the reply was GraphQL.
+ * @returns Whether the refusal is about branch protection.
+ * @example
+ * isProtectedBranchReply("Repository rule violations found\n\nChanges must be made through a pull request."); // true
+ * isProtectedBranchReply("Resource not accessible by integration"); // false
+ */
+export const isProtectedBranchReply = (message: string, type?: string): boolean =>
+  type === "BRANCH_PROTECTION_RULE_VIOLATION" || PROTECTED_BRANCH.test(message);

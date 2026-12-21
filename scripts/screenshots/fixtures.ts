@@ -18,6 +18,7 @@ export const REPOS: readonly RepoRef[] = [
     installationId: 1,
     installationUrl: "https://github.com/settings/installations/1",
     isPrivate: true,
+    canWrite: true,
   },
   {
     owner: "example-user",
@@ -26,6 +27,7 @@ export const REPOS: readonly RepoRef[] = [
     installationId: 1,
     installationUrl: "https://github.com/settings/installations/1",
     isPrivate: true,
+    canWrite: true,
   },
   {
     owner: "example-org",
@@ -34,6 +36,7 @@ export const REPOS: readonly RepoRef[] = [
     installationId: 2,
     installationUrl: "https://github.com/organizations/example-org/settings/installations/2",
     isPrivate: false,
+    canWrite: true,
   },
 ];
 

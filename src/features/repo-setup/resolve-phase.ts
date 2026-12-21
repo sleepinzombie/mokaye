@@ -18,7 +18,7 @@ import { isGitHubError } from "@/lib/github/errors";
 import { getDatabase } from "@/lib/store/db";
 import { getMeta } from "@/lib/store/meta";
 
-import type { Phase } from "./phase";
+import type { Phase, SetupFailure } from "./phase";
 
 /**
  * Turns a thrown value into the error phase.
@@ -62,6 +62,16 @@ const setupStateOf = (found: Classification): SetupState =>
   isSetupState(found.state) ? found.state : "empty";
 
 /**
+ * Says why setup failed, for the words the setup screen shows.
+ * @param error - What was thrown.
+ * @returns A missing permission, a protected branch, or any other failure.
+ */
+const setupFailureOf = (error: unknown): SetupFailure => {
+  if (isGitHubError(error, "protected-branch")) return "protected";
+  return isGitHubError(error, "forbidden") ? "forbidden" : "other";
+};
+
+/**
  * Writes the starter files into a repository, then checks it again so what is remembered is what is
  * really there.
  * @param repo - The repository to set up.
@@ -84,7 +94,7 @@ export const runSetup = async (repo: RepoRef, found: Classification): Promise<Ph
       repo,
       state: setupStateOf(found),
       found,
-      failure: isGitHubError(error, "forbidden") ? "forbidden" : "other",
+      failure: setupFailureOf(error),
     };
   }
   return checkRepo(repo);
