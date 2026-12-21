@@ -5,7 +5,7 @@
  * accessibility run checks them too. Hover cannot be shown in a still picture, so it is not here.
  */
 
-import { CloudDownload, Plus, Star, Trash2 } from "lucide-react";
+import { Bold, CloudDownload, Italic, List, Plus, Star, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button/button";
@@ -14,6 +14,7 @@ import type { ButtonVariant } from "@/components/ui/button/button-classes";
 import { Card } from "@/components/ui/card/card";
 import { CardHeader } from "@/components/ui/card/card-header";
 import { Avatar } from "@/components/ui/avatar/avatar";
+import { Toolbar } from "@/components/ui/toolbar/toolbar";
 import { Chip } from "@/components/ui/chip/chip";
 import { IconButton } from "@/components/ui/icon-button/icon-button";
 import { Notice } from "@/components/ui/notice/notice";
@@ -106,6 +107,13 @@ export const ComponentsGallery = () => (
           <Chip tone="danger">Overdue</Chip>
           <Chip icon={Star}>With icon</Chip>
         </Examples>
+      </Section>
+      <Section title="Toolbar">
+        <Toolbar label="Example formatting">
+          <IconButton icon={Bold} label="Bold" pressed />
+          <IconButton icon={Italic} label="Italic" />
+          <IconButton icon={List} label="Bullet list" />
+        </Toolbar>
       </Section>
       <Section title="Avatars">
         <Examples label="Sizes">
