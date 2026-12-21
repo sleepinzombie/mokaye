@@ -6,10 +6,10 @@
 
 import type { ReactNode } from "react";
 
+import { INSTALLED_APPS } from "@/lib/content-repo/install-url";
 import type { RepoSummary } from "@/lib/content-repo/summary";
 
 const LINK = "text-primary underline-offset-2 hover:underline";
-const INSTALLED_APPS = "https://github.com/settings/installations";
 
 /**
  * Builds the rows of the list.

@@ -24,3 +24,7 @@ export const SETUP_FAILURE: Record<SetupFailure, string> = {
   other:
     "Setup could not finish. Check the connection and try again; nothing already there was changed.",
 };
+
+/** What to tell the owner before setup when the app is known not to be allowed to write. */
+export const READ_ONLY_WARNING =
+  "The Mokaye app can only read this repository. Give it the Contents permission with read and write access on GitHub, then check again.";
