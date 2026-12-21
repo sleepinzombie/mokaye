@@ -124,9 +124,9 @@ const TEXT: [string, string[]][] = [
   ["--muted-foreground", ["--background", "--surface", "--muted", "--popover", "--accent"]],
   ["--accent-foreground", ["--accent"]],
   ["--primary", ["--background", "--surface", "--popover"]],
-  ["--destructive", ["--background", "--surface", "--popover"]],
-  ["--success", ["--background", "--surface"]],
-  ["--warning", ["--background", "--surface"]],
+  ["--destructive", ["--background", "--surface", "--popover", "--muted"]],
+  ["--success", ["--background", "--surface", "--muted"]],
+  ["--warning", ["--background", "--surface", "--muted"]],
   ["--primary-foreground", ["--primary", "--primary-hover"]],
 ];
 
