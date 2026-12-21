@@ -58,6 +58,10 @@ build, and its pull request carries the table `bun run perf` prints. CI runs bot
 `scripts/perf/budgets.json` or the baseline (`bun run perf --write-baseline`) changes only on purpose, in a commit
 that says why. [docs/performance-and-accessibility.md](docs/performance-and-accessibility.md) describes both runs.
 
+VS Code's own CSS checker does not know Tailwind 4's at-rules (`@theme`, `@custom-variant`), so `.vscode/settings.json`
+switches that warning off and `.vscode/extensions.json` recommends the Tailwind CSS IntelliSense extension, which
+does understand them.
+
 Do not run `eslint --fix` blindly: it inserts empty JSDoc blocks. Write the documentation instead.
 
 Read the relevant guide in `node_modules/next/dist/docs/` before using a Next.js API, because this version
