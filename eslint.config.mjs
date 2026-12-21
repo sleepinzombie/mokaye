@@ -41,14 +41,29 @@ const requireJsdoc = {
 // Functions are arrow functions bound with `const`, never `function` declarations or
 // expressions. Next.js still needs default exports for pages and layouts; those are written
 // as `const Page = () => ...` followed by `export default Page`.
+const functionExpressionRule = {
+  selector: "FunctionExpression",
+  message: "Use an arrow function bound with const instead of a function expression.",
+};
+
 const functionStyle = {
   "func-style": ["error", "expression"],
   "prefer-arrow-callback": ["error", { allowNamedFunctions: false }],
+  "no-restricted-syntax": ["error", functionExpressionRule],
+};
+
+// Every button is the `Button` component or one built on it, so buttons look and behave the same. A raw
+// `<button>` is allowed only inside `components/ui`, where the component itself is written. It is listed
+// together with the function-expression rule above, because a later config replaces the rule's options
+// instead of adding to them.
+const noRawButton = {
   "no-restricted-syntax": [
     "error",
+    functionExpressionRule,
     {
-      selector: "FunctionExpression",
-      message: "Use an arrow function bound with const instead of a function expression.",
+      selector: "JSXOpeningElement[name.name='button']",
+      message:
+        "Use Button or IconButton from @/components/ui instead of a raw <button>, so every button looks and behaves the same.",
     },
   ],
 };
@@ -178,6 +193,11 @@ const eslintConfig = defineConfig([
   {
     files: ["src/**/*.{ts,tsx}"],
     rules: structure,
+  },
+  {
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/**"],
+    rules: noRawButton,
   },
   // The accessibility rules for JSX. Next.js turns on six of them; this turns on the rest of the
   // plugin's recommended set. Only the rules are taken, because Next.js already registers the plugin
