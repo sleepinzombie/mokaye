@@ -59,6 +59,12 @@ jobs:
           bun run start &
           bun run smoke http://localhost:3000 --wait 60
 
+      # Opens the built app in headless Chrome, takes the whole network away and reloads. It starts
+      # and stops its own server on a free port, with made-up settings, and fakes the sign-in and
+      # GitHub in the browser, so it needs no secret and does not touch the server above.
+      - name: Offline check
+        run: bun run offline-check
+
   leak-check:
     name: leak-check
     runs-on: ubuntu-latest

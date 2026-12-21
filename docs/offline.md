@@ -91,15 +91,28 @@ On a production build, in a real browser, with the server stopped so the origin 
   Reload activates the new worker and leaves only the new offline page in the cache.
 - Sign out and wipe leaves no registration, no cache and no database.
 
-## Not yet checked
+## Checked on the preview
 
-These need a real deployment:
+These need a real deployment, and were checked on the preview after the worker shipped:
 
-- The generated worker is served with `s-maxage=31536000`. That has to give a new worker for each deployment.
-- The preview deployment is behind Vercel's sign-in, so registering and precaching have to work with its cookies.
-- Safari on iOS, which has its own storage rules.
+- The worker registers and activates behind Vercel's sign-in, and fills its caches.
+- A deployment made while a tab was open reached it: the new worker waited, the notice appeared, Reload switched to
+  it, and the app and its notes still worked. So the worker's one-year cache header does not hide new versions.
+- The app opens with the browser offline and with the network really off, and an unvisited page shows the offline
+  page.
+- Safari.
 
 ## Testing offline
+
+`bun run offline-check` is the automated check, and CI runs it after the build. Build the app first with
+`bun run build`, and set `CHROME_PATH` when Chrome is not in a usual place. It starts the built app on a free port,
+opens it in headless Chrome and fakes the sign-in and GitHub in the browser, so it needs no secret. It waits for the
+worker to take control, stops the server and reloads. A page that was opened, and one the worker kept at install,
+must open, and a page that was never opened must show the offline page. It then removes the worker and reloads once
+more, and the page must fail to load, which shows the check can fail. With the app's registration removed it fails
+with "The service worker never took control of the page."
+
+To try it by hand:
 
 After the first visit with the worker active, make the page itself unreachable: stop the server, or use the
 browser's offline mode. Then reload, open a cached route by address and by link, and check that the app opens and

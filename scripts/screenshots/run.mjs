@@ -18,20 +18,19 @@
  * ```
  */
 
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+
+import { connect, findChrome, launchChrome, TIMEOUT } from "../lib/chrome.mjs";
 
 const CHUNKS = path.join(".next", "static", "chunks");
 const THEMES = ["light", "dark"];
 
 /** The picture is taken at this scale, so it stays sharp on a high density screen. */
 const SCALE = 2;
-
-/** How long to wait for Chrome to start or a page to load, in milliseconds. */
-const TIMEOUT = 20_000;
 
 /**
  * What shows that the editor has started and has focus. The toolbar is rendered only once the editor
@@ -121,156 +120,10 @@ const readArguments = (args) => {
 };
 
 /**
- * Finds Chrome.
- * @returns {string} The path to the program.
- */
-const chrome = () => {
-  const roots = [
-    process.env.PROGRAMFILES,
-    process.env["PROGRAMFILES(X86)"],
-    process.env.LOCALAPPDATA,
-  ];
-  const found = [
-    process.env.CHROME_PATH,
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-    "/usr/bin/google-chrome",
-    "/usr/bin/chromium",
-    ...roots.map(
-      (root) => root && path.join(root, "Google", "Chrome", "Application", "chrome.exe"),
-    ),
-  ].find((candidate) => candidate && existsSync(candidate));
-  if (!found) {
-    throw new Error("Chrome was not found. Set CHROME_PATH to the browser's program.");
-  }
-  return found;
-};
-
-/**
- * Starts headless Chrome on a free debugging port and waits until it says where it listens.
- * @param {string} program - The path to Chrome.
- * @param {string} profile - An empty folder for the browser's own files.
- * @returns {Promise<{ child: import("node:child_process").ChildProcess, endpoint: string }>} The
- * process, and the WebSocket address of the browser.
- */
-const launch = (program, profile) =>
-  new Promise((resolve, reject) => {
-    const child = spawn(
-      program,
-      [
-        "--headless=new",
-        "--disable-gpu",
-        "--hide-scrollbars",
-        "--no-first-run",
-        "--remote-debugging-port=0",
-        `--user-data-dir=${profile}`,
-        "about:blank",
-      ],
-      { stdio: ["ignore", "ignore", "pipe"] },
-    );
-    const timer = setTimeout(() => reject(new Error("Chrome did not start.")), TIMEOUT);
-    let output = "";
-    child.stderr.on("data", (chunk) => {
-      output += chunk;
-      const endpoint = /DevTools listening on (ws:\/\/\S+)/.exec(output)?.[1];
-      if (endpoint) {
-        clearTimeout(timer);
-        resolve({ child, endpoint });
-      }
-    });
-    child.on("error", reject);
-  });
-
-/**
- * What a script needs from a connection to the browser.
- * @typedef {object} Connection
- * @property {(method: string, params?: object, sessionId?: string) => Promise<unknown>} send - Sends
- * a command and resolves with its result.
- * @property {(method: string, sessionId: string) => Promise<void>} waitFor - Waits for one event of
- * a page.
- * @property {() => void} close - Closes the connection.
- */
-
-/**
- * Opens a connection to the browser.
- * @param {string} endpoint - The browser's WebSocket address.
- * @returns {Promise<Connection>} The connection.
- */
-const connect = async (endpoint) => {
-  const socket = new WebSocket(endpoint);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener("open", resolve, { once: true });
-    socket.addEventListener("error", () => reject(new Error("Could not reach Chrome.")), {
-      once: true,
-    });
-  });
-  const pending = new Map();
-  const listeners = new Set();
-  let nextId = 0;
-  socket.addEventListener("message", (event) => {
-    const message = JSON.parse(event.data);
-    if (message.id !== undefined) {
-      const wait = pending.get(message.id);
-      pending.delete(message.id);
-      if (message.error) wait.reject(new Error(`${wait.method}: ${message.error.message}`));
-      else wait.resolve(message.result);
-    }
-    for (const listener of listeners) listener(message);
-  });
-
-  /**
-   * Sends one command and resolves with its result.
-   * @param {string} method - The protocol method, such as `Page.navigate`.
-   * @param {object} [params] - Its parameters.
-   * @param {string} [sessionId] - The page the command is for, when it is not for the browser.
-   * @returns {Promise<unknown>} The result.
-   */
-  const send = (method, params = {}, sessionId) =>
-    new Promise((resolve, reject) => {
-      nextId += 1;
-      pending.set(nextId, { resolve, reject, method });
-      socket.send(JSON.stringify({ id: nextId, method, params, sessionId }));
-    });
-
-  /**
-   * Waits for one event of a page.
-   * @param {string} method - The event's name, such as `Page.loadEventFired`.
-   * @param {string} sessionId - The page.
-   * @returns {Promise<void>} Resolves when the event arrives.
-   */
-  const waitFor = (method, sessionId) =>
-    new Promise((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error(`Timed out waiting for ${method}.`)),
-        TIMEOUT,
-      );
-      /**
-       * Settles the wait when the event it is for arrives.
-       * @param {{ method?: string, sessionId?: string }} message - A message from the browser.
-       */
-      const listener = (message) => {
-        if (message.method === method && message.sessionId === sessionId) {
-          clearTimeout(timer);
-          listeners.delete(listener);
-          resolve();
-        }
-      };
-      listeners.add(listener);
-    });
-
-  /**
-   * Closes the connection.
-   * @returns {void}
-   */
-  const close = () => socket.close();
-
-  return { send, waitFor, close };
-};
-
-/**
  * Waits until a page is ready to be photographed: its fonts have loaded, and for a page that builds
  * itself in the browser, the element that shows it has finished. Fails with a message when that never
  * happens, instead of letting a picture of a half-built page be saved.
- * @param {Connection} browser - The connection to Chrome.
+ * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
  * @param {string} sessionId - The page.
  * @param {Shot} shot - The view.
  * @returns {Promise<void>} Resolves when the page is ready.
@@ -311,7 +164,7 @@ const settle = async (browser, sessionId, shot) => {
 
 /**
  * Takes one picture of one view in one colour scheme and saves it in the output folder.
- * @param {Connection} browser - The connection to Chrome.
+ * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
  * @param {Shot} shot - The view.
  * @param {string} theme - `light` or `dark`.
  * @param {string} out - The folder to save in.
@@ -378,7 +231,7 @@ if (shots.some((shot) => shot.ready)) {
 }
 
 const profile = mkdtempSync(path.join(os.tmpdir(), "mokaye-shots-"));
-const { child, endpoint } = await launch(chrome(), profile);
+const { child, endpoint } = await launchChrome(findChrome(), profile);
 try {
   const browser = await connect(endpoint);
   for (const shot of shots) {

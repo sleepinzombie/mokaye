@@ -141,6 +141,11 @@ with `setup_action=install`, which was not exercised.
   app, and after a release it can be run against production with `bun run smoke https://<production host>`. The
   server under test must have been started with `APP_ORIGIN` equal to that address, because the refresh check posts
   with it as `Origin`.
+- `scripts/offline-check.mjs` opens the built app in headless Chrome, takes the whole network away and reloads, and
+  checks that the service worker still opens the app and shows the offline page for an unvisited address. It starts
+  its own server on a free port and fakes the sign-in in the browser, so it needs no secret. CI runs it after the
+  smoke test, and `docs/offline.md` describes it. A deployment never swaps files under an open page: a new service
+  worker waits until the owner presses Reload in the notice.
 
 ## Content security policy
 
@@ -183,7 +188,3 @@ whenever the lockfile changes.
 | Build                  | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`, with the Next.js preset and the default output. Node.js 24.x, set in the project and pinned by `engines` in `package.json`. |
 | Deployment Protection  | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in.                                                                            |
 | Environment variables  | The sign-in variables above, set for Production and Preview in the project's Environment Variables. `GITHUB_APP_SLUG` is optional. A changed variable reaches only new deployments, so redeploy after changing one. |
-
-## Not set up yet
-
-Offline use has one open point on Vercel: whether each deployment gets a new service worker, and whether it registers behind Vercel Authentication on the preview. `docs/offline.md` lists what is checked and what is not. A new version waits until the owner presses Reload in the notice, so a deployment never swaps files under an open page.
