@@ -59,6 +59,7 @@ import { RepositoryPanel } from "@/features/settings/repository-panel";
 import { SettingsFrame } from "@/features/settings/settings-frame";
 import { AuthContext } from "@/hooks/use-auth";
 import type { RepoSummary } from "@/lib/content-repo/summary";
+import { DEFAULT_ACCENT, THEMES, type ThemeName } from "@/lib/theme/appearance";
 
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
@@ -70,20 +71,29 @@ const CHUNKS = path.join(".next", "static", "chunks");
  */
 const NOOP = (): void => {};
 
+/** The custom properties the fonts are given, one class each, which the page's root element needs. */
+const FONT_VARIABLES = [
+  "--font-geist-sans",
+  "--font-geist-serif",
+  "--font-newsreader",
+  "--font-geist-mono",
+];
+
 /**
- * Finds the built stylesheets and the two classes that set the font variables. The build splits the
- * styles over several files, and the page needs all of them.
- * @returns The stylesheets' file names, and the class names for the sans and the mono font.
+ * Finds the built stylesheets and the classes that set the font variables. The build splits the styles
+ * over several files, and the page needs all of them.
+ * @returns The stylesheets' file names, and the class names for the fonts.
  */
 const builtAssets = (): { css: string[]; fonts: string } => {
   const css = readdirSync(CHUNKS).filter((name) => name.endsWith(".css"));
   const text = css.map((name) => readFileSync(path.join(CHUNKS, name), "utf8")).join("\n");
-  const sans = /\.([\w-]+)\{--font-geist-sans:/.exec(text)?.[1];
-  const mono = /\.([\w-]+)\{--font-geist-mono:/.exec(text)?.[1];
-  if (!sans || !mono || css.length === 0) {
+  const classes = FONT_VARIABLES.map(
+    (variable) => new RegExp(`\\.([\\w-]+)\\{${variable}:`).exec(text)?.[1],
+  );
+  if (css.length === 0 || classes.some((name) => !name)) {
     throw new Error("Build the app first: the stylesheets or their font classes were not found.");
   }
-  return { css, fonts: `${sans} ${mono}` };
+  return { css, fonts: classes.join(" ") };
 };
 
 /** The editor page: it loads the bundle that `run.mjs` builds from `editor-entry.tsx` and its styles. */
@@ -154,9 +164,12 @@ const signedOut = (): string => {
 };
 
 /**
- * Wraps a screen in a complete document, in one colour scheme.
+ * Wraps a screen in a complete document, in one theme and colour mode, with the attributes the app's
+ * own script sets before the first paint.
  * @param body - The HTML of the screen.
- * @param theme - The colour scheme.
+ * @param variant - The theme and the colour mode.
+ * @param variant.theme - `paper` or `studio`.
+ * @param variant.mode - `light` or `dark`.
  * @param assets - The built stylesheets and font classes.
  * @param assets.css - The stylesheets' file names.
  * @param assets.fonts - The classes that set the font variables.
@@ -164,10 +177,10 @@ const signedOut = (): string => {
  */
 const pageDocument = (
   body: string,
-  theme: "light" | "dark",
+  { theme, mode }: { theme: ThemeName; mode: "light" | "dark" },
   assets: { css: string[]; fonts: string },
 ): string =>
-  `<!doctype html><html lang="en" class="${assets.fonts}${theme === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><title>Mokaye</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
+  `<!doctype html><html lang="en" data-theme="${theme}" data-accent="${DEFAULT_ACCENT[theme]}" class="${assets.fonts}${mode === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><title>Mokaye</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
 
 describe("screenshot pages", () => {
   it("renders every screen, in light and dark", () => {
@@ -253,11 +266,13 @@ describe("screenshot pages", () => {
       editor: EDITOR_PAGE,
     };
     for (const [name, body] of Object.entries(pages)) {
-      for (const theme of ["light", "dark"] as const) {
-        writeFileSync(
-          path.join(CHUNKS, `shot-${name}-${theme}.html`),
-          pageDocument(body, theme, assets),
-        );
+      for (const theme of THEMES) {
+        for (const mode of ["light", "dark"] as const) {
+          writeFileSync(
+            path.join(CHUNKS, `shot-${name}-${theme}-${mode}.html`),
+            pageDocument(body, { theme, mode }, assets),
+          );
+        }
       }
     }
   });

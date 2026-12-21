@@ -15,8 +15,14 @@ import { TIMEOUT } from "../lib/chrome.mjs";
 /** Where the build keeps its scripts and stylesheets, and where the pages are written. */
 export const CHUNKS = path.join(".next", "static", "chunks");
 
-/** The colour schemes every view is rendered in. */
-export const THEMES = ["light", "dark"];
+/** The colour modes every view is rendered in. */
+export const MODES = ["light", "dark"];
+
+/** The themes every view is rendered in. */
+export const THEMES = ["paper", "studio"];
+
+/** Every theme and mode, which together give the four variants of a view. */
+export const VARIANTS = THEMES.flatMap((theme) => MODES.map((mode) => ({ theme, mode })));
 
 /**
  * What shows that the editor has started and has focus. The toolbar is rendered only once the editor
@@ -175,14 +181,15 @@ const settle = async (browser, sessionId, shot) => {
 };
 
 /**
- * Opens one view in one colour scheme in a new tab, at the view's size, and waits until it is ready.
+ * Opens one view in one theme and mode in a new tab, at the view's size, and waits until it is ready.
  * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
  * @param {Shot} shot - The view.
- * @param {string} theme - `light` or `dark`.
+ * @param {{ theme: string, mode: string }} variant - The theme (`paper` or `studio`) and the mode
+ * (`light` or `dark`).
  * @param {number} scale - The device pixel ratio.
  * @returns {Promise<{ targetId: string, sessionId: string }>} The tab, which the caller closes.
  */
-export const openShot = async (browser, shot, theme, scale) => {
+export const openShot = async (browser, shot, { theme, mode }, scale) => {
   const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
   await browser.send("Page.enable", {}, sessionId);
@@ -192,7 +199,7 @@ export const openShot = async (browser, shot, theme, scale) => {
     sessionId,
   );
   const loaded = browser.waitFor("Page.loadEventFired", sessionId);
-  const page = path.resolve(CHUNKS, `shot-${shot.file ?? shot.name}-${theme}.html`);
+  const page = path.resolve(CHUNKS, `shot-${shot.file ?? shot.name}-${theme}-${mode}.html`);
   await browser.send("Page.navigate", { url: pathToFileURL(page).href }, sessionId);
   await loaded;
   await settle(browser, sessionId, shot);

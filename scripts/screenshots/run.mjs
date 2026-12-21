@@ -1,7 +1,7 @@
 /**
  * @file Makes screenshots of the app's screens from made-up content, for a pull request. It renders
  * the app's own components with the content in `fixtures.ts`, opens the pages in headless Chrome in
- * light and dark, and saves each one as a PNG in a folder outside the repository. Nothing in the
+ * Paper and Studio, each in light and dark, and saves each one as a PNG in a folder outside the repository. Nothing in the
  * images comes from a signed-in session or from a real repository, so they are safe to attach to
  * a public pull request. They are attached, never committed.
  *
@@ -23,7 +23,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { connect, findChrome, launchChrome } from "../lib/chrome.mjs";
-import { openShot, preparePages, removePages, SHOTS, THEMES } from "./pages.mjs";
+import { openShot, preparePages, removePages, SHOTS, VARIANTS } from "./pages.mjs";
 
 /** The picture is taken at this scale, so it stays sharp on a high density screen. */
 const SCALE = 2;
@@ -61,17 +61,20 @@ const readArguments = (args) => {
 };
 
 /**
- * Takes one picture of one view in one colour scheme and saves it in the output folder.
+ * Takes one picture of one view in one theme and mode and saves it in the output folder.
  * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
  * @param {import("./pages.mjs").Shot} shot - The view.
- * @param {string} theme - `light` or `dark`.
+ * @param {{ theme: string, mode: string }} variant - The theme and the mode.
  * @param {string} out - The folder to save in.
  * @returns {Promise<void>} Resolves when the picture is saved.
  */
-const photograph = async (browser, shot, theme, out) => {
-  const { targetId, sessionId } = await openShot(browser, shot, theme, SCALE);
+const photograph = async (browser, shot, variant, out) => {
+  const { targetId, sessionId } = await openShot(browser, shot, variant, SCALE);
   const { data } = await browser.send("Page.captureScreenshot", { format: "png" }, sessionId);
-  writeFileSync(path.join(out, `${shot.name}-${theme}.png`), Buffer.from(data, "base64"));
+  writeFileSync(
+    path.join(out, `${shot.name}-${variant.theme}-${variant.mode}.png`),
+    Buffer.from(data, "base64"),
+  );
   await browser.send("Target.closeTarget", { targetId });
 };
 
@@ -85,8 +88,8 @@ const { child, endpoint } = await launchChrome(findChrome(), profile);
 try {
   const browser = await connect(endpoint);
   for (const shot of shots) {
-    for (const theme of THEMES) {
-      await photograph(browser, shot, theme, out);
+    for (const variant of VARIANTS) {
+      await photograph(browser, shot, variant, out);
     }
   }
   browser.close();
@@ -95,4 +98,4 @@ try {
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   removePages();
 }
-console.log(`Wrote ${shots.length * THEMES.length} images to ${out}.`);
+console.log(`Wrote ${shots.length * VARIANTS.length} images to ${out}.`);
