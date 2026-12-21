@@ -15,9 +15,11 @@ export type RepoRef = {
   /** Where the installation is managed on GitHub, or `null` when GitHub gave no usable address. */
   installationUrl: string | null;
   isPrivate: boolean;
+  /** Whether the installation can write file contents. It is `true` when GitHub did not say. */
+  canWrite: boolean;
 };
 
-type Installation = { id: number; html_url?: unknown };
+type Installation = { id: number; html_url?: unknown; permissions?: unknown };
 type InstallationsPage = { installations: Installation[] };
 type ReposPage = {
   repositories: {
@@ -44,6 +46,21 @@ export const safeInstallationUrl = (url: unknown): string | null => {
   const parsed = typeof url === "string" ? URL.parse(url) : null;
   return parsed?.protocol === "https:" && parsed.hostname === "github.com" ? parsed.href : null;
 };
+
+/**
+ * Tells whether an installation may write file contents. Only a permission list that does not grant
+ * `write` on `contents` counts as read only, so a response without one never raises a false warning.
+ * @param permissions - The `permissions` of an installation.
+ * @returns `false` when the installation is known not to have Contents write access.
+ * @example
+ * canWriteContents({ contents: "read" }); // false
+ * canWriteContents({ contents: "write" }); // true
+ * canWriteContents(undefined); // true
+ */
+export const canWriteContents = (permissions: unknown): boolean =>
+  typeof permissions !== "object" ||
+  permissions === null ||
+  (permissions as { contents?: unknown }).contents === "write";
 
 /**
  * Reads every page of a list that GitHub wraps in an object.
@@ -77,7 +94,7 @@ export const listInstalledRepos = async (client: GitHubClient): Promise<RepoRef[
     (page) => page.installations,
   );
   const lists = await Promise.all(
-    installations.map(async ({ id, html_url: htmlUrl }) =>
+    installations.map(async ({ id, html_url: htmlUrl, permissions }) =>
       (
         await allPages<ReposPage, ReposPage["repositories"][number]>(
           client,
@@ -93,6 +110,7 @@ export const listInstalledRepos = async (client: GitHubClient): Promise<RepoRef[
           installationId: id,
           installationUrl: safeInstallationUrl(htmlUrl),
           isPrivate: repo.private,
+          canWrite: canWriteContents(permissions),
         })),
     ),
   );

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { GitHubClient } from "@/lib/github/client";
 
-import { listInstalledRepos, safeInstallationUrl } from "./installed-repos";
+import { canWriteContents, listInstalledRepos, safeInstallationUrl } from "./installed-repos";
 
 /**
  * Builds a repository as GitHub returns it.
@@ -68,7 +68,26 @@ describe("listInstalledRepos", () => {
       installationId: 1,
       installationUrl: "https://github.com/settings/installations/1",
       isPrivate: true,
+      canWrite: true,
     });
+  });
+
+  it("marks the repositories of an installation without Contents write access", async () => {
+    const { client } = clientFor({
+      "/user/installations?per_page=100&page=1": {
+        installations: [
+          { id: 1, permissions: { contents: "read", metadata: "read" } },
+          { id: 2, permissions: { contents: "write" } },
+        ],
+      },
+      "/user/installations/1/repositories?per_page=100&page=1": { repositories: [repo("a")] },
+      "/user/installations/2/repositories?per_page=100&page=1": { repositories: [repo("b")] },
+    });
+    const repos = await listInstalledRepos(client);
+    expect(repos.map((r) => [r.name, r.canWrite])).toEqual([
+      ["a", false],
+      ["b", true],
+    ]);
   });
 
   it("reads further pages while a page is full", async () => {
@@ -80,6 +99,18 @@ describe("listInstalledRepos", () => {
     });
     expect(await listInstalledRepos(client)).toHaveLength(101);
     expect(rest).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("canWriteContents", () => {
+  it.each([
+    [{ contents: "write" }, true],
+    [{ contents: "read" }, false],
+    [{ metadata: "read" }, false],
+    [undefined, true],
+    [null, true],
+  ])("answers for %j", (permissions, expected) => {
+    expect(canWriteContents(permissions)).toBe(expected);
   });
 });
 
