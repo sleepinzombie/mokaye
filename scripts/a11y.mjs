@@ -1,14 +1,14 @@
 /**
  * @file Checks the app's screens for accessibility problems, so one cannot be merged unnoticed. It opens
  * every view the screenshot tool knows, rendered from the app's own components with made-up content, in
- * light and dark, and for each one:
+ * both themes (Paper and Studio) and both modes (light and dark), and for each one:
  *
  * - runs axe-core with the WCAG 2.0, 2.1 and 2.2 rules at levels A and AA;
  * - walks through the page with the Tab key and checks that every element that takes focus shows a
  *   focus ring (a field that takes typed text shows its caret instead) and is not hidden behind
  *   something, such as the bottom bar, when it is focused.
  *
- * Any problem fails the run. With `--out`, it also saves each view in light with forced colours (as in
+ * Any problem fails the run. With `--out`, it also saves each view in light, in each theme, with forced colours (as in
  * Windows High Contrast) and with increased contrast, for a person to look over; those are not checked
  * automatically. Like the screenshots, it needs a built app and Chrome (`CHROME_PATH` when Chrome is not
  * in a usual place).
@@ -29,7 +29,7 @@ import { fileURLToPath } from "node:url";
 
 import { axeProblems, focusProblems, WCAG_TAGS } from "./a11y/report.mjs";
 import { connect, evaluate, findChrome, launchChrome } from "./lib/chrome.mjs";
-import { openShot, preparePages, removePages, SHOTS, THEMES } from "./screenshots/pages.mjs";
+import { openShot, preparePages, removePages, SHOTS, VARIANTS } from "./screenshots/pages.mjs";
 
 /** Exit code when no problem is found. */
 export const EXIT_OK = 0;
@@ -186,18 +186,20 @@ const saveReviewPictures = async (browser, sessionId, name, out) => {
  * Checks one view in one colour scheme.
  * @param {import("./lib/chrome.mjs").Connection} browser - The connection to Chrome.
  * @param {import("./screenshots/pages.mjs").Shot} shot - The view.
- * @param {string} theme - `light` or `dark`.
+ * @param {{ theme: string, mode: string }} variant - The theme and the mode.
  * @param {string | undefined} out - The folder for the pictures for review, if any.
  * @returns {Promise<string[]>} The problems found.
  */
-const checkView = async (browser, shot, theme, out) => {
-  const view = `${shot.name} (${theme})`;
-  const { targetId, sessionId } = await openShot(browser, shot, theme, 1);
+const checkView = async (browser, shot, variant, out) => {
+  const view = `${shot.name} (${variant.theme}, ${variant.mode})`;
+  const { targetId, sessionId } = await openShot(browser, shot, variant, 1);
   try {
     const violations = await runAxe(browser, sessionId);
     const stops = await walkFocus(browser, sessionId);
     const problems = [...axeProblems(view, violations), ...focusProblems(view, stops)];
-    if (out && theme === "light") await saveReviewPictures(browser, sessionId, shot.name, out);
+    if (out && variant.mode === "light") {
+      await saveReviewPictures(browser, sessionId, `${shot.name}-${variant.theme}`, out);
+    }
     const reached = `${stops.length} ${stops.length === 1 ? "element" : "elements"} reached with Tab`;
     console.log(`${problems.length === 0 ? "ok  " : "FAIL"} ${view}: ${reached}`);
     return problems;
@@ -207,7 +209,7 @@ const checkView = async (browser, shot, theme, out) => {
 };
 
 /**
- * Checks every view asked for, in light and dark.
+ * Checks every view asked for, in both themes and both modes.
  * @param {{ shots: import("./screenshots/pages.mjs").Shot[], out: string | undefined }} options - The
  * views and the folder for the pictures, as `readArguments` returned them.
  * @returns {Promise<number>} The exit code.
@@ -222,7 +224,8 @@ export const runA11y = async ({ shots, out }) => {
     chrome = await launchChrome(findChrome(), profile);
     const browser = await connect(chrome.endpoint);
     for (const shot of shots) {
-      for (const theme of THEMES) problems.push(...(await checkView(browser, shot, theme, out)));
+      for (const variant of VARIANTS)
+        problems.push(...(await checkView(browser, shot, variant, out)));
     }
     browser.close();
   } finally {
@@ -233,7 +236,7 @@ export const runA11y = async ({ shots, out }) => {
   for (const problem of problems) console.error(problem);
   console.log(
     problems.length === 0
-      ? `\nNo accessibility problems in ${shots.length * THEMES.length} views.`
+      ? `\nNo accessibility problems in ${shots.length * VARIANTS.length} views.`
       : `\n${problems.length} accessibility problem(s).`,
   );
   return problems.length === 0 ? EXIT_OK : EXIT_FAILED;

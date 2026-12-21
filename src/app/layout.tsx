@@ -5,12 +5,12 @@
 
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
 
 import { AuthGate } from "@/components/shell/auth-gate";
 import { AppShell } from "@/components/shell/app-shell";
+import { FONT_CLASSES } from "@/app/fonts";
 import { RepoGate } from "@/features/repo-setup/repo-gate";
+import { THEME_COLORS } from "@/lib/theme/appearance";
 import { THEME_SCRIPT } from "@/lib/theme/theme-script";
 
 import "./globals.css";
@@ -23,15 +23,16 @@ export const metadata: Metadata = {
 
 // `viewport-fit=cover` lets the shell draw under the notch and home indicator and pad itself with
 // the safe-area insets. `interactive-widget` makes Chrome on Android resize the layout for the
-// keyboard, which matches what the shell does by hand on iOS.
+// keyboard, which matches what the shell does by hand on iOS. The theme colours are Paper's, the
+// default; the inline script sets them again for the theme and mode a device has chosen.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090b" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.paper.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.paper.dark },
   ],
 };
 
@@ -45,11 +46,7 @@ export const viewport: Viewport = {
 const RootLayout = async ({ children }: Readonly<{ children: React.ReactNode }>) => {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
-    >
+    <html lang="en" suppressHydrationWarning className={FONT_CLASSES}>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

@@ -1,91 +1,21 @@
 @import "tailwindcss";
+@import "./themes/accents.css";
+@import "./themes/paper.css";
+@import "./themes/studio.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Accent scales. The brand colour is `--primary`, fed by whichever scale `data-accent` selects on
- * <html>. Adding an accent is one more block; changing it is one attribute.
+ * Motion, the same in every theme: 120 ms for hovers and presses, 180 ms for menus and popovers,
+ * 260 ms for sheets, all on one easing that is quick to start and gentle to land.
  */
-:root,
-[data-accent="indigo"] {
-  --accent-50: var(--color-indigo-50);
-  --accent-300: var(--color-indigo-300);
-  --accent-400: var(--color-indigo-400);
-  --accent-500: var(--color-indigo-500);
-  --accent-600: var(--color-indigo-600);
-  --accent-700: var(--color-indigo-700);
-}
-
-[data-accent="blue"] {
-  --accent-50: var(--color-blue-50);
-  --accent-300: var(--color-blue-300);
-  --accent-400: var(--color-blue-400);
-  --accent-500: var(--color-blue-500);
-  --accent-600: var(--color-blue-600);
-  --accent-700: var(--color-blue-700);
-}
-
-[data-accent="emerald"] {
-  --accent-50: var(--color-emerald-50);
-  --accent-300: var(--color-emerald-300);
-  --accent-400: var(--color-emerald-400);
-  --accent-500: var(--color-emerald-500);
-  --accent-600: var(--color-emerald-600);
-  --accent-700: var(--color-emerald-700);
-}
-
-[data-accent="graphite"] {
-  --accent-50: var(--color-zinc-100);
-  --accent-300: var(--color-zinc-300);
-  --accent-400: var(--color-zinc-400);
-  --accent-500: var(--color-zinc-500);
-  --accent-600: var(--color-zinc-800);
-  --accent-700: var(--color-zinc-900);
-}
-
-/* Semantic tokens, light. Components use only these, never a raw colour. */
 :root {
-  --background: var(--color-white);
-  --foreground: var(--color-zinc-950);
-  --surface: var(--color-zinc-50);
-  --muted: var(--color-zinc-100);
-  --muted-foreground: var(--color-zinc-500);
-  --accent: var(--color-zinc-100);
-  --accent-foreground: var(--color-zinc-900);
-  --border: color-mix(in oklch, var(--color-zinc-950) 9%, transparent);
-  --input: color-mix(in oklch, var(--color-zinc-950) 12%, transparent);
-  --primary: var(--accent-600);
-  --primary-hover: var(--accent-700);
-  --primary-foreground: var(--color-white);
-  --primary-subtle: var(--accent-50);
-  --ring: var(--accent-500);
-  --destructive: var(--color-red-600);
-  --success: var(--color-emerald-600);
-  --warning: var(--color-amber-600);
-  --popover: var(--color-white);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
   --radius: 0.5rem;
-}
-
-/* Semantic tokens, dark: neutral dark, not pure black. */
-.dark {
-  --background: var(--color-zinc-950);
-  --foreground: var(--color-zinc-100);
-  --surface: var(--color-zinc-900);
-  --muted: var(--color-zinc-900);
-  --muted-foreground: var(--color-zinc-400);
-  --accent: var(--color-zinc-800);
-  --accent-foreground: var(--color-zinc-50);
-  --border: color-mix(in oklch, var(--color-white) 9%, transparent);
-  --input: color-mix(in oklch, var(--color-white) 12%, transparent);
-  --primary: var(--accent-400);
-  --primary-hover: var(--accent-300);
-  --primary-foreground: var(--color-zinc-950);
-  --primary-subtle: color-mix(in oklch, var(--accent-500) 16%, transparent);
-  --ring: var(--accent-400);
-  --destructive: var(--color-red-400);
-  --success: var(--color-emerald-400);
-  --warning: var(--color-amber-400);
-  --popover: var(--color-zinc-900);
+  --radius-panel: 0.75rem;
 }
 
 /* Expose the tokens as utilities: bg-background, text-muted-foreground, border-border, bg-primary. */
@@ -93,21 +23,27 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-canvas: var(--canvas);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-control-border: var(--control-border);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-subtle: var(--primary-subtle);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-popover: var(--popover);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--theme-display);
+  --font-body: var(--theme-body);
   --radius-md: var(--radius);
 }
 
@@ -120,6 +56,15 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/*
+ * A screen's title is set in the theme's display face. Geist Serif has one weight, so a heavier
+ * weight in a class must not be faked: the browser would only smear the letters.
+ */
+h1 {
+  font-family: var(--theme-display);
+  font-synthesis: none;
 }
 
 /*
@@ -137,9 +82,25 @@ body {
   overflow: hidden;
 }
 
+/*
+ * The theme's texture, a tiled image behind the content. It is a background rather than a layer drawn
+ * over the page, so the browser never has to blend it again as the page repaints.
+ */
+.bg-background,
+.bg-surface,
+body {
+  background-image: var(--grain);
+}
+
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --grain: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

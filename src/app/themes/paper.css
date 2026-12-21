@@ -1,0 +1,66 @@
+/*
+ * Paper, the default theme: a notebook in warm paper and ink. It sets the neutrals, the fonts and the
+ * texture, and takes its brand colour from the accent scale, never from a value written here. Titles
+ * are set in Geist Serif, writing in Newsreader, and every control in Geist Sans. Geist Serif has one
+ * weight and no italic, so it is used only where no bold or italic occurs.
+ *
+ * Tokens that carry text are checked for contrast by `src/app/themes/themes.test.ts`, so they are
+ * written as plain colours rather than blends.
+ */
+
+:root,
+[data-theme="paper"] {
+  --background: #faf7f0;
+  --surface: #f1ede3;
+  --canvas: #f1ede3;
+  --foreground: #28231c;
+  --muted: #e9e3d6;
+  --muted-foreground: #675f54;
+  --accent: #e9e3d6;
+  --accent-foreground: #28231c;
+  --border: color-mix(in oklch, #503a1e 13%, transparent);
+  --input: color-mix(in oklch, #503a1e 16%, transparent);
+  --control-border: #8a7f70;
+  --primary: var(--accent-600);
+  --primary-hover: var(--accent-700);
+  --primary-foreground: #fff9f2;
+  --primary-subtle: var(--accent-50);
+  --ring: var(--accent-600);
+  --destructive: #b3261e;
+  --success: #3f6b2a;
+  --warning: #8a5a00;
+  --popover: #fcfaf5;
+  --theme-display: var(--font-geist-serif), "Times New Roman", serif;
+  --theme-body: var(--font-newsreader), Georgia, serif;
+  --theme-body-size: 18px;
+  --theme-body-leading: 1.65;
+  --theme-heading-weight: 400;
+  --shadow-panel: none;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+:root.dark,
+[data-theme="paper"].dark {
+  --background: #1b1814;
+  --surface: #15130f;
+  --canvas: #15130f;
+  --foreground: #ede5d7;
+  --muted: #26221c;
+  --muted-foreground: #988f7f;
+  --accent: #26221c;
+  --accent-foreground: #ede5d7;
+  --border: color-mix(in oklch, #ffecd0 9%, transparent);
+  --input: color-mix(in oklch, #ffecd0 13%, transparent);
+  --control-border: #7d7364;
+  --primary: var(--accent-400);
+  --primary-hover: var(--accent-300);
+  --primary-foreground: #1d140d;
+  --primary-subtle: color-mix(in oklch, var(--accent-500) 16%, transparent);
+  --ring: var(--accent-400);
+  --destructive: #ef8270;
+  --success: #9cc47d;
+  --warning: #d9a74a;
+  --popover: #221e19;
+  --shadow-panel: none;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.93  0 0 0 0 0.8  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
