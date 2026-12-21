@@ -13,6 +13,7 @@ import { ButtonLink } from "@/components/ui/button/button-link";
 import type { ButtonVariant } from "@/components/ui/button/button-classes";
 import { Card } from "@/components/ui/card/card";
 import { CardHeader } from "@/components/ui/card/card-header";
+import { Avatar } from "@/components/ui/avatar/avatar";
 import { Chip } from "@/components/ui/chip/chip";
 import { IconButton } from "@/components/ui/icon-button/icon-button";
 import { Notice } from "@/components/ui/notice/notice";
@@ -104,6 +105,12 @@ export const ComponentsGallery = () => (
           <Chip tone="warning">Waiting</Chip>
           <Chip tone="danger">Overdue</Chip>
           <Chip icon={Star}>With icon</Chip>
+        </Examples>
+      </Section>
+      <Section title="Avatars">
+        <Examples label="Sizes">
+          <Avatar name="example-user" />
+          <Avatar name="example-user" size="md" />
         </Examples>
       </Section>
       <Section title="Notices">
