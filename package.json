@@ -19,6 +19,7 @@
     "check:leaks": "node scripts/check-leaks.mjs",
     "smoke": "node scripts/smoke.mjs",
     "offline-check": "node scripts/offline-check.mjs",
+    "perf": "node scripts/perf.mjs",
     "a11y": "node scripts/a11y.mjs",
     "bump": "node scripts/bump.mjs",
     "screenshots": "node scripts/screenshots/run.mjs"
