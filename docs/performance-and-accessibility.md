@@ -77,7 +77,7 @@ with made-up content, and opens each one in Paper and Studio, each in light and 
   comes back to an element it already reached, and the run prints how many elements it reached, so a walk that never
   started cannot pass unnoticed.
 
-Any problem fails the run. `bun run a11y <view...>` checks some views only.
+Any problem fails the run. `bun run a11y <view...>` checks some views only. Four views are checked at a time, each in its own tab, which makes the run about a quarter faster than one view at a time with exactly the same findings; `--jobs <n>` changes that, and `--jobs 1` is the way to follow one view at a time. Each tab is given focus emulation, because a tab behind another would otherwise report that it has no focus.
 
 `bun run a11y --out <folder>` also saves each view in light with forced colours (as in Windows High Contrast) and
 with increased contrast. Those pictures are for a person to look over; nothing checks them automatically.

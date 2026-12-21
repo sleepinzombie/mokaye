@@ -18,6 +18,7 @@
  * bun run a11y                        # every view
  * bun run a11y settings sign-in       # some views
  * bun run a11y --out ../a11y-review   # and save the forced-colour and high-contrast pictures
+ * bun run a11y --jobs 1                # one view at a time, when something needs to be followed
  * ```
  */
 
@@ -29,6 +30,7 @@ import { fileURLToPath } from "node:url";
 
 import { axeProblems, focusProblems, WCAG_TAGS } from "./a11y/report.mjs";
 import { connect, evaluate, findChrome, launchChrome } from "./lib/chrome.mjs";
+import { mapConcurrently } from "./lib/pool.mjs";
 import { openShot, preparePages, removePages, SHOTS, VARIANTS } from "./screenshots/pages.mjs";
 
 /** Exit code when no problem is found. */
@@ -38,6 +40,9 @@ export const EXIT_FAILED = 1;
 
 /** axe-core's script, run in each page. */
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+
+/** How many views are checked at the same time, each in its own tab, unless `--jobs` says otherwise. */
+const DEFAULT_JOBS = 4;
 
 /** The most Tab presses for one page, well above what any screen has, so a loop cannot hang the run. */
 const MAX_STOPS = 80;
@@ -74,16 +79,23 @@ const DESCRIBE_FOCUS = `(() => {
 /**
  * Reads the command line: the views to check, and where to save the pictures for review.
  * @param {string[]} args - The arguments after the script's name.
- * @returns {{ shots: import("./screenshots/pages.mjs").Shot[], out: string | undefined }} The views,
- * and the folder for the pictures, if any.
+ * @returns {{ shots: import("./screenshots/pages.mjs").Shot[], out: string | undefined, jobs: number }}
+ * The views, the folder for the pictures if any, and how many views to check at once.
  */
 const readArguments = (args) => {
   const names = [];
   let out;
+  let jobs = DEFAULT_JOBS;
   for (let index = 0; index < args.length; index += 1) {
     if (args[index] === "--out") {
       out = args[index + 1];
       index += 1;
+    } else if (args[index] === "--jobs") {
+      jobs = Number(args[index + 1]);
+      index += 1;
+      if (!Number.isInteger(jobs) || jobs < 1) {
+        throw new Error("--jobs needs a whole number of at least 1.");
+      }
     } else if (args[index].startsWith("--")) {
       throw new Error(`Unknown option ${args[index]}.`);
     } else {
@@ -99,6 +111,7 @@ const readArguments = (args) => {
   return {
     shots: names.length === 0 ? SHOTS : SHOTS.filter((shot) => names.includes(shot.name)),
     out,
+    jobs,
   };
 };
 
@@ -194,6 +207,9 @@ const checkView = async (browser, shot, variant, out) => {
   const view = `${shot.name} (${variant.theme}, ${variant.mode})`;
   const { targetId, sessionId } = await openShot(browser, shot, variant, 1);
   try {
+    // A tab that is not in front would otherwise report that it has no focus, and the walk with the
+    // Tab key would behave differently from one in a tab the person is looking at.
+    await browser.send("Emulation.setFocusEmulationEnabled", { enabled: true }, sessionId);
     const violations = await runAxe(browser, sessionId);
     const stops = await walkFocus(browser, sessionId);
     const problems = [...axeProblems(view, violations), ...focusProblems(view, stops)];
@@ -209,24 +225,25 @@ const checkView = async (browser, shot, variant, out) => {
 };
 
 /**
- * Checks every view asked for, in both themes and both modes.
- * @param {{ shots: import("./screenshots/pages.mjs").Shot[], out: string | undefined }} options - The
- * views and the folder for the pictures, as `readArguments` returned them.
+ * Checks every view asked for, in both themes and both modes, a few at a time.
+ * @param {{ shots: import("./screenshots/pages.mjs").Shot[], out: string | undefined, jobs: number }} options - What
+ * `readArguments` returned: the views, the folder for the pictures and how many views to check at once.
  * @returns {Promise<number>} The exit code.
  */
-export const runA11y = async ({ shots, out }) => {
+export const runA11y = async ({ shots, out, jobs }) => {
   if (out) mkdirSync(out, { recursive: true });
   preparePages(shots);
   const profile = mkdtempSync(path.join(os.tmpdir(), "mokaye-a11y-"));
-  const problems = [];
+  let problems = [];
   let chrome;
   try {
     chrome = await launchChrome(findChrome(), profile);
     const browser = await connect(chrome.endpoint);
-    for (const shot of shots) {
-      for (const variant of VARIANTS)
-        problems.push(...(await checkView(browser, shot, variant, out)));
-    }
+    const views = shots.flatMap((shot) => VARIANTS.map((variant) => ({ shot, variant })));
+    const found = await mapConcurrently(views, jobs, ({ shot, variant }) =>
+      checkView(browser, shot, variant, out),
+    );
+    problems = found.flat();
     browser.close();
   } finally {
     chrome?.child.kill();
