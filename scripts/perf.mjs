@@ -403,10 +403,12 @@ export const runPerf = async (options) => {
     const results = {};
     for (const page of PAGES) {
       const runs = [];
+      const started = Date.now();
       for (let run = 0; run < options.runs; run += 1)
         runs.push(await measurePage(browser, origin, page));
       results[page.name] = combineRuns(runs);
-      console.log(`Measured ${page.name} (${options.runs} runs).`);
+      const seconds = ((Date.now() - started) / 1000).toFixed(1);
+      console.log(`Measured ${page.name} (${options.runs} runs, ${seconds} s).`);
     }
     browser.close();
     const budgets = /** @type {Record<string, Record<string, number>>} */ (readJson(BUDGETS, {}));

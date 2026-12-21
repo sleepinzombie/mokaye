@@ -70,9 +70,11 @@ jobs:
       # Opens the built app as a first visit on a slowed processor and a slow mobile network, and
       # fails when a page downloads more than its budget in scripts/perf/budgets.json. The times go
       # into the job summary beside the recorded baseline but never fail the job, because they vary
-      # from run to run. Like the offline check, it starts its own server with made-up settings.
+      # from run to run. A size is the same on every run, so one run per page is enough here and
+      # saves a minute; locally the default is three runs, for steadier times. Like the offline
+      # check, it starts its own server with made-up settings.
       - name: Performance budgets
-        run: bun run perf
+        run: bun run perf --runs 1
 
       # Runs axe-core on every screen the screenshot tool renders, in light and dark, and walks each
       # one with the Tab key, failing on any accessibility problem.

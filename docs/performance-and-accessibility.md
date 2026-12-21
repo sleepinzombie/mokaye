@@ -32,7 +32,7 @@ For each page it records:
   event to just after the next frame is drawn. The long page (`scripts/perf/long-page.mjs`) is the same on every run:
   150 sections of headings, paragraphs with bold and italic words, lists and checklists, and no code.
 
-Each page is measured three times and the median kept (`--runs` changes that). The run prints a table with each
+Each page is measured three times and the median kept (`--runs` changes that). CI measures once, because a size is the same on every run and only sizes fail the job, which takes the run from about 63 seconds to about 23 on a laptop; the run prints how long each page took. The run prints a table with each
 number's change from the baseline and, in CI, adds it to the job summary.
 
 ### Budgets and the baseline
