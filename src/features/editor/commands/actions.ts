@@ -48,7 +48,7 @@ export const TOOLBAR_ACTIONS: readonly ToolbarAction[] = [
   commandButton("bold", "B", "Bold", toggleStrongCommand, { mark: "strong" }),
   commandButton("italic", "I", "Italic", toggleEmphasisCommand, { mark: "emphasis" }),
   commandButton("code", "</>", "Code", toggleInlineCodeCommand, { mark: "inlineCode" }),
-  { id: "heading", label: "H2", title: "Heading 2", behaviour: { type: "heading", level: 2 } },
+  { id: "heading", label: "H2", title: "H2, heading 2", behaviour: { type: "heading", level: 2 } },
   commandButton("paragraph", "¶", "Paragraph", turnIntoTextCommand),
   {
     id: "bullets",
@@ -59,7 +59,7 @@ export const TOOLBAR_ACTIONS: readonly ToolbarAction[] = [
   {
     id: "numbers",
     label: "1.",
-    title: "Numbered list",
+    title: "1. Numbered list",
     behaviour: { type: "list", list: "ordered_list", wrap: wrapInOrderedListCommand },
   },
   commandButton("indent", "⇥", "Indent", sinkListItemCommand),

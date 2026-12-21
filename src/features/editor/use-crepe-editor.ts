@@ -13,12 +13,13 @@ import { Crepe, CrepeFeature } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import { useEffect, useRef, useState } from "react";
 
+import { configureAccessibility } from "@/features/editor/accessibility";
 import { viewOf } from "@/features/editor/commands/cursor";
 import { configureSerializer } from "@/features/editor/serializer";
 
 /**
- * Builds a Crepe editor with its floating pop-ups switched off and the serializer configured to
- * keep unedited pages byte for byte.
+ * Builds a Crepe editor with its floating pop-ups switched off, the serializer configured to keep
+ * unedited pages byte for byte, and the editing area made readable to a screen reader.
  * @param host - The element the editor is drawn into.
  * @param initialMarkdown - The Markdown to open.
  * @returns The editor, not yet created.
@@ -35,6 +36,7 @@ const buildEditor = (host: HTMLElement, initialMarkdown: string): Crepe => {
     },
   });
   configureSerializer(editor);
+  configureAccessibility(editor);
   return editor;
 };
 
