@@ -1,15 +1,15 @@
 {
-  "runs": 3,
+  "runs": 5,
   "cpuSlowdown": 4,
   "network": "Slow 4G",
   "pages": {
     "sign-in": {
       "bytes": {
-        "js": 226825,
-        "css": 5586,
-        "font": 140960
+        "js": 226826,
+        "css": 6617,
+        "font": 118800
       },
-      "lcp": 2448,
+      "lcp": 2340,
       "cls": 0,
       "longTasks": 0,
       "blocking": 0,
@@ -17,27 +17,27 @@
     },
     "editor": {
       "bytes": {
-        "js": 711884,
-        "css": 17081,
-        "font": 140960
+        "js": 711886,
+        "css": 18119,
+        "font": 241404
       },
-      "lcp": 5728,
+      "lcp": 5640,
       "cls": 0,
-      "longTasks": 2,
-      "blocking": 696,
+      "longTasks": 3,
+      "blocking": 668,
       "typing": {
-        "p50": 17.7,
-        "p95": 29.1,
-        "max": 130.3
+        "p50": 16.9,
+        "p95": 29.2,
+        "max": 120.6
       }
     },
     "settings": {
       "bytes": {
         "js": 226646,
-        "css": 5586,
-        "font": 140960
+        "css": 6617,
+        "font": 189996
       },
-      "lcp": 2312,
+      "lcp": 2192,
       "cls": 0.0265,
       "longTasks": 0,
       "blocking": 0,
