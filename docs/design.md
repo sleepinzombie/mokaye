@@ -104,12 +104,23 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Section`    | A headed group of content, flat or inside a card, labelled by its heading.                                  |
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
+| `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 
 A raw `<button>` outside `src/components/ui` fails lint, so new controls start from `Button` or `IconButton`. The
 ten data colours for database tags are left out until databases exist. `bun run screenshots components` renders
 every component and state in all four variants.
+
+## The editor
+
+`src/features/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
+theme's display font, checklists with the accent on a checked box, a quote with one accent rule, code on the `--muted`
+surface and tables with rules between rows and no box. Code blocks are coloured by `code-theme.ts` from the same tokens
+(`--primary`, `--success`, `--warning`, `--muted-foreground`), so the contrast test covers them and an accent change
+reaches them. Nothing here touches the serializer, so an unedited page still comes back byte for byte.
+The formatting toolbar is the `Toolbar` component with an `IconButton` per action, and the actions in
+`features/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
 
 ## The shell
 
