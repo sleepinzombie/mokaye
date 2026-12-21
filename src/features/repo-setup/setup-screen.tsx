@@ -6,7 +6,9 @@
 
 import { FolderPlus } from "lucide-react";
 
-import { PRIMARY_ACTION, SECONDARY_ACTION } from "@/features/repo-setup/action-classes";
+import { Button } from "@/components/ui/button/button";
+import { ButtonLink } from "@/components/ui/button/button-link";
+import { Notice } from "@/components/ui/notice/notice";
 import type { SetupFailure } from "@/features/repo-setup/phase";
 import { ScreenFrame } from "@/features/repo-setup/screen-frame";
 import { READ_ONLY_WARNING, SETUP_BODY, SETUP_FAILURE } from "@/features/repo-setup/setup-copy";
@@ -48,39 +50,20 @@ export const SetupScreen = ({
       {repo.owner}/{repo.name}
     </p>
     <p>{SETUP_BODY[state]}</p>
-    {!repo.canWrite && (
-      <p role="alert" className="text-destructive text-[14px]">
-        {READ_ONLY_WARNING}
-      </p>
-    )}
-    {failure && repo.canWrite && (
-      <p role="alert" className="text-destructive text-[14px]">
-        {SETUP_FAILURE[failure]}
-      </p>
-    )}
+    {!repo.canWrite && <Notice tone="danger">{READ_ONLY_WARNING}</Notice>}
+    {failure && repo.canWrite && <Notice tone="danger">{SETUP_FAILURE[failure]}</Notice>}
     {repo.canWrite ? (
-      <button type="button" className={PRIMARY_ACTION} onClick={onSetUp}>
+      <Button variant="primary" onClick={onSetUp}>
         {failure ? "Try again" : "Set up this repo"}
-      </button>
+      </Button>
     ) : (
       <>
-        <a
-          href={repo.installationUrl ?? INSTALLED_APPS}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={PRIMARY_ACTION}
-        >
+        <ButtonLink href={repo.installationUrl ?? INSTALLED_APPS} external variant="primary">
           Manage access on GitHub
-        </a>
-        <button type="button" className={SECONDARY_ACTION} onClick={onRetry}>
-          Check again
-        </button>
+        </ButtonLink>
+        <Button onClick={onRetry}>Check again</Button>
       </>
     )}
-    {canChoose && (
-      <button type="button" className={SECONDARY_ACTION} onClick={onBack}>
-        Choose another repository
-      </button>
-    )}
+    {canChoose && <Button onClick={onBack}>Choose another repository</Button>}
   </ScreenFrame>
 );

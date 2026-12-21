@@ -5,7 +5,8 @@
 
 import { FolderGit2 } from "lucide-react";
 
-import { SECONDARY_ACTION } from "@/features/repo-setup/action-classes";
+import { Button } from "@/components/ui/button/button";
+import { Chip } from "@/components/ui/chip/chip";
 import { CreateRepoLink } from "@/features/repo-setup/create-repo-link";
 import { ScreenFrame } from "@/features/repo-setup/screen-frame";
 import type { RepoRef } from "@/lib/content-repo/installed-repos";
@@ -28,18 +29,12 @@ export const ChooseScreen = ({
     <ul className="flex w-full flex-col gap-2">
       {repos.map((repo) => (
         <li key={`${repo.owner}/${repo.name}`}>
-          <button
-            type="button"
-            className={`${SECONDARY_ACTION} w-full justify-between gap-3`}
-            onClick={() => onPick(repo)}
-          >
+          <Button align="between" onClick={() => onPick(repo)}>
             <span className="truncate font-mono text-[14px]">
               {repo.owner}/{repo.name}
             </span>
-            <span className="text-muted-foreground text-[13px]">
-              {repo.isPrivate ? "Private" : "Public"}
-            </span>
-          </button>
+            <Chip>{repo.isPrivate ? "Private" : "Public"}</Chip>
+          </Button>
         </li>
       ))}
     </ul>

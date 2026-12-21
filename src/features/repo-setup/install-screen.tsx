@@ -5,7 +5,8 @@
 
 import { PackagePlus } from "lucide-react";
 
-import { PRIMARY_ACTION, SECONDARY_ACTION } from "@/features/repo-setup/action-classes";
+import { Button } from "@/components/ui/button/button";
+import { ButtonLink } from "@/components/ui/button/button-link";
 import { CreateRepoLink } from "@/features/repo-setup/create-repo-link";
 import { ScreenFrame } from "@/features/repo-setup/screen-frame";
 import { installUrl } from "@/lib/content-repo/install-url";
@@ -29,17 +30,10 @@ export const InstallScreen = ({
       Install the Mokaye GitHub App on the repository that will hold your notes, then come back and
       check again.
     </p>
-    <a
-      href={installUrl(appSlug)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={PRIMARY_ACTION}
-    >
+    <ButtonLink href={installUrl(appSlug)} external variant="primary">
       Install the app on GitHub
-    </a>
-    <button type="button" className={SECONDARY_ACTION} onClick={onRetry}>
-      Check again
-    </button>
+    </ButtonLink>
+    <Button onClick={onRetry}>Check again</Button>
     <CreateRepoLink next="install the app on it and check again" />
   </ScreenFrame>
 );

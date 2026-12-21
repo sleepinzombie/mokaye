@@ -97,6 +97,14 @@ body {
   outline-offset: 2px;
 }
 
+/* Tailwind's reset gives buttons the arrow cursor, so say that controls are clickable. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 @media (prefers-contrast: more) {
   :root {
     --grain: none !important;

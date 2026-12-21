@@ -61,6 +61,7 @@ export const SHOTS = [
   { name: "update-notice", width: 1440, height: 900 },
   { name: "offline", width: 1440, height: 900 },
   { name: "settings-unsent", width: 1440, height: 900 },
+  { name: "components", width: 1440, height: 1500 },
   { name: "editor", width: 1440, height: 900, focus: ".ProseMirror", ready: EDITOR_READY },
   { name: "sign-in-phone", file: "sign-in", width: 390, height: 844 },
   { name: "choose-phone", file: "choose", width: 390, height: 844 },
@@ -69,6 +70,7 @@ export const SHOTS = [
   { name: "offline-phone", file: "offline", width: 390, height: 844 },
   { name: "pull-phone", file: "pull", width: 390, height: 844 },
   { name: "settings-phone", file: "settings", width: 390, height: 844 },
+  { name: "components-phone", file: "components", width: 390, height: 2400 },
   {
     name: "editor-phone",
     file: "editor",

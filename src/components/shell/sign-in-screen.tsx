@@ -7,6 +7,8 @@
 
 import { usePathname } from "next/navigation";
 
+import { ButtonLink } from "@/components/ui/button/button-link";
+
 /**
  * Renders the sign-in screen.
  * @returns The screen.
@@ -22,12 +24,9 @@ export const SignInScreen = () => {
         Your notes, in your own GitHub repo, on every device, offline.
       </p>
       {/* A plain link, because sign-in is a server route that redirects to GitHub. */}
-      <a
-        href={href}
-        className="bg-primary text-primary-foreground hover:bg-primary-hover flex h-11 items-center rounded-md px-5 text-[15px] font-medium"
-      >
+      <ButtonLink href={href} variant="primary">
         Sign in with GitHub
-      </a>
+      </ButtonLink>
     </main>
   );
 };

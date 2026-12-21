@@ -67,7 +67,7 @@ const BUDGETS = path.join("scripts", "perf", "budgets.json");
 const PAGES = [
   { name: "sign-in", route: "/", signedIn: false, ready: "a[href^='/auth/login']" },
   { name: "editor", route: "/", signedIn: true, ready: ".ProseMirror", typing: true },
-  { name: "settings", route: "/settings", signedIn: true, ready: "#account-heading" },
+  { name: "settings", route: "/settings", signedIn: true, ready: "section h2" },
 ];
 
 /** How much slower than this machine the processor is made, like a mid-range phone. */

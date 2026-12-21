@@ -61,6 +61,7 @@ import { AuthContext } from "@/hooks/use-auth";
 import type { RepoSummary } from "@/lib/content-repo/summary";
 import { DEFAULT_ACCENT, THEMES, type ThemeName } from "@/lib/theme/appearance";
 
+import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
 
@@ -263,6 +264,7 @@ describe("screenshot pages", () => {
       "settings-confirm": inShell(settingsPage(REPO_SUMMARY, true), "/settings"),
       "settings-unsent": inShell(settingsPage(UNSENT_SUMMARY, false), "/settings"),
       "sign-in": signedOut(),
+      components: renderToStaticMarkup(createElement(ComponentsGallery)),
       editor: EDITOR_PAGE,
     };
     for (const [name, body] of Object.entries(pages)) {

@@ -4,11 +4,14 @@
  * the notes from this device. It only draws; the repository section supplies the data and the actions.
  */
 
+import { Button } from "@/components/ui/button/button";
+import { Notice } from "@/components/ui/notice/notice";
+import { Section } from "@/components/ui/section/section";
 import { RepoDetails } from "@/features/settings/repo-details";
 import type { RepoSummary } from "@/lib/content-repo/summary";
 
-const BUTTON =
-  "border-border hover:bg-accent flex h-11 w-full items-center justify-center rounded-md border px-4 text-[15px] disabled:opacity-50 sm:w-auto";
+/** Full width on a phone, where the buttons stack, and only as wide as the label beside each other. */
+const LAYOUT = "w-full sm:w-auto";
 
 /** What the panel needs: the facts, the state of the button, and what each button does. */
 export type RepositoryPanelProps = {
@@ -42,37 +45,29 @@ export const RepositoryPanel = ({
   onCancel,
   onDisconnect,
 }: RepositoryPanelProps) => (
-  <section aria-labelledby="repository-heading" className="flex flex-col gap-4">
-    <h2 id="repository-heading" className="text-[15px] font-semibold">
-      Repository
-    </h2>
+  <Section title="Repository">
     {summary ? (
       <>
         <RepoDetails summary={summary} />
         <div className="flex flex-col gap-2 sm:flex-row">
           {confirming ? (
             <>
-              <button
-                type="button"
-                className={`${BUTTON} text-destructive`}
+              <Button
+                variant="destructive"
+                className={LAYOUT}
                 disabled={busy || summary.unsentCount > 0}
                 onClick={onDisconnect}
               >
                 Confirm: disconnect this device
-              </button>
-              <button type="button" className={BUTTON} disabled={busy} onClick={onCancel}>
+              </Button>
+              <Button className={LAYOUT} disabled={busy} onClick={onCancel}>
                 Cancel
-              </button>
+              </Button>
             </>
           ) : (
-            <button
-              type="button"
-              className={BUTTON}
-              disabled={summary.unsentCount > 0}
-              onClick={onAskConfirm}
-            >
+            <Button className={LAYOUT} disabled={summary.unsentCount > 0} onClick={onAskConfirm}>
               Disconnect this device
-            </button>
+            </Button>
           )}
         </div>
         <p className="text-muted-foreground text-[13px]">
@@ -86,10 +81,6 @@ export const RepositoryPanel = ({
         No repository is connected on this device.
       </p>
     )}
-    {error && (
-      <p role="alert" className="text-destructive text-[13px]">
-        {error}
-      </p>
-    )}
-  </section>
+    {error && <Notice tone="danger">{error}</Notice>}
+  </Section>
 );
