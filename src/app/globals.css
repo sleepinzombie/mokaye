@@ -110,6 +110,13 @@ body {
   }
 }
 
+/* While the theme changes, every colour switches at once instead of fading one element at a time. */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 @media (prefers-contrast: more) {
   :root {
     --grain: none !important;
