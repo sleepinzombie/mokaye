@@ -136,6 +136,14 @@ reaches them. Nothing here touches the serializer, so an unedited page still com
 The formatting toolbar is the `Toolbar` component with an `IconButton` per action, and the actions in
 `features/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
 
+## The mark
+
+The favicon, the Apple touch icon and the three manifest icons are drawn by `src/app/mark-image.tsx`: a terracotta tile
+with an "M" in Paper's text-on-accent colour. The image renderer cannot read the stylesheet, so the two colours are
+written there, and `mark-image.test.ts` fails if they stop matching Paper's terracotta and `--primary-foreground`. The
+manifest's background and theme colours are Paper's light background, and the `theme-color` tags in the layout carry
+Paper's light and dark backgrounds until the script sets the ones for the chosen theme.
+
 ## The shell
 
 `components/shell` is the frame around every screen. It is as tall as the visible area and never scrolls itself; each
