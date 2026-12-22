@@ -176,8 +176,10 @@ test in the same pull request.
 - Private vulnerability reporting, which `SECURITY.md` points people to.
 - Dependabot security updates, plus version updates every week for Bun packages and GitHub Actions
   (`.github/dependabot.yml`). Minor and patch bumps arrive as one grouped pull request.
-- CodeQL default setup, scanning GitHub Actions workflows and JavaScript and TypeScript on pull requests and
-  pushes.
+- Code scanning with CodeQL, configured in `.github/workflows/codeql.yml` and not in the repository's code security
+  settings. It analyses GitHub Actions workflows and JavaScript and TypeScript with the default query suite, on
+  pull requests into `main`, on pushes to `main` and every week. The jobs are `Analyze (javascript-typescript)` and
+  `Analyze (actions)`. They are not required checks yet.
 
 ## Package registry
 
