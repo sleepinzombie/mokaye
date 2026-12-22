@@ -15,12 +15,18 @@ import { Section } from "@/components/ui/section/section";
 import { Swatch } from "@/components/ui/swatch/swatch";
 import { ThemePreview } from "@/features/settings/theme-preview";
 import type { AppearanceState } from "@/hooks/use-appearance";
-import { ACCENTS, THEMES, type Mode } from "@/lib/theme/appearance";
+import { ACCENTS, THEMES, type Mode, type Width } from "@/lib/theme/appearance";
 
 const MODES: readonly SegmentedOption<Mode>[] = [
   { value: "system", label: "System", icon: Monitor },
   { value: "light", label: "Light", icon: Sun },
   { value: "dark", label: "Dark", icon: Moon },
+];
+
+const WIDTHS: readonly SegmentedOption<Width>[] = [
+  { value: "comfortable", label: "Comfortable" },
+  { value: "wide", label: "Wide" },
+  { value: "full", label: "Full" },
 ];
 
 const THEME_TEXT: Record<(typeof THEMES)[number], { title: string; description: string }> = {
@@ -42,13 +48,19 @@ const title = (accent: string): string => accent.charAt(0).toUpperCase() + accen
  * @returns The section.
  */
 export const AppearancePanel = ({ appearance }: { appearance: AppearanceState }) => {
-  const { mode, theme, accent, dark, setMode, setTheme, setAccent } = appearance;
+  const { mode, theme, accent, dark, width, setMode, setTheme, setAccent, setWidth } = appearance;
   const themeName = useId();
   const accentName = useId();
   return (
     <Section title="Appearance" description="Saved on this device and applied straight away." card>
       <div className="flex flex-col gap-6">
         <SegmentedControl label="Mode" value={mode} options={MODES} onChange={setMode} />
+        <SegmentedControl
+          label="Content width"
+          value={width}
+          options={WIDTHS}
+          onChange={setWidth}
+        />
         <fieldset className="flex flex-col gap-3">
           <legend className="text-muted-foreground mb-3 text-[13px] font-medium">Theme</legend>
           <div className="grid gap-3 sm:grid-cols-2">

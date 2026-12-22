@@ -8,17 +8,21 @@ import {
   ACCENTS,
   ACCENT_KEY,
   DEFAULT_THEME,
+  DEFAULT_WIDTH,
   MODES,
   MODE_KEY,
   THEMES,
   THEME_KEY,
+  WIDTHS,
+  WIDTH_KEY,
   type Accent,
   type Mode,
   type ThemeName,
+  type Width,
 } from "@/lib/theme/appearance";
 
 /** What the owner has chosen. An accent of null means the theme's own accent. */
-export type Choices = { mode: Mode; theme: ThemeName; accent: Accent | null };
+export type Choices = { mode: Mode; theme: ThemeName; accent: Accent | null; width: Width };
 
 /** Which setting a choice is for. */
 export type ChoiceKind = keyof Choices;
@@ -26,10 +30,15 @@ export type ChoiceKind = keyof Choices;
 /** The event that tells this tab a choice changed, since the `storage` event only reaches other tabs. */
 export const CHANGE_EVENT = "mokaye:appearance-change";
 
-const KEYS: Record<ChoiceKind, string> = { mode: MODE_KEY, theme: THEME_KEY, accent: ACCENT_KEY };
+const KEYS: Record<ChoiceKind, string> = {
+  mode: MODE_KEY,
+  theme: THEME_KEY,
+  accent: ACCENT_KEY,
+  width: WIDTH_KEY,
+};
 
 /** The choices before anything is saved, written as a snapshot. */
-export const DEFAULT_SNAPSHOT = "system|paper|";
+export const DEFAULT_SNAPSHOT = `system|paper||${DEFAULT_WIDTH}`;
 
 /**
  * Picks the value if it is one of the allowed ones.
@@ -51,6 +60,7 @@ export const choicesFrom = (get: (key: string) => string | null): Choices => ({
   mode: known(MODES, get(MODE_KEY)) ?? "system",
   theme: known(THEMES, get(THEME_KEY)) ?? DEFAULT_THEME,
   accent: known(ACCENTS, get(ACCENT_KEY)),
+  width: known(WIDTHS, get(WIDTH_KEY)) ?? DEFAULT_WIDTH,
 });
 
 /**
@@ -59,7 +69,7 @@ export const choicesFrom = (get: (key: string) => string | null): Choices => ({
  * @returns The snapshot.
  */
 export const toSnapshot = (choices: Choices): string =>
-  `${choices.mode}|${choices.theme}|${choices.accent ?? ""}`;
+  `${choices.mode}|${choices.theme}|${choices.accent ?? ""}|${choices.width}`;
 
 /**
  * Reads choices back from a snapshot.
@@ -67,10 +77,14 @@ export const toSnapshot = (choices: Choices): string =>
  * @returns The choices.
  */
 export const fromSnapshot = (snapshot: string): Choices => {
-  const [mode = "", theme = "", accent = ""] = snapshot.split("|");
-  return choicesFrom(
-    (key) => ({ [MODE_KEY]: mode, [THEME_KEY]: theme, [ACCENT_KEY]: accent })[key] ?? null,
-  );
+  const [mode = "", theme = "", accent = "", width = ""] = snapshot.split("|");
+  const values: Record<string, string> = {
+    [MODE_KEY]: mode,
+    [THEME_KEY]: theme,
+    [ACCENT_KEY]: accent,
+    [WIDTH_KEY]: width,
+  };
+  return choicesFrom((key) => values[key] ?? null);
 };
 
 /**

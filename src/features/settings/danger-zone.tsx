@@ -22,30 +22,34 @@ const disconnectText = (summary: RepoSummary | null): string =>
 /**
  * Renders the danger zone.
  * @param props - The component props.
+ * @param props.loaded - Whether the repository details have been read. Until then the Disconnect row is
+ * shown switched off, so the rows below it do not move when it would otherwise appear.
  * @param props.summary - What is known about the repository, or null when none is connected.
  * @param props.disconnect - The state of disconnecting this device.
  * @param props.wipe - The state of signing out and wiping this device.
  * @returns The section.
  */
 export const DangerZone = ({
+  loaded,
   summary,
   disconnect,
   wipe,
 }: {
+  loaded: boolean;
   summary: RepoSummary | null;
   disconnect: Confirmable;
   wipe: Confirmable;
 }) => (
   <Section title="Danger zone" card danger>
     <ul className="divide-border divide-y">
-      {summary && (
+      {(summary || !loaded) && (
         <DangerAction
           title="Disconnect this device"
           description={disconnectText(summary)}
           ask="Disconnect"
           confirm="Confirm: disconnect"
           state={disconnect}
-          disabled={summary.unsentCount > 0}
+          disabled={!loaded || (summary?.unsentCount ?? 0) > 0}
         />
       )}
       <DangerAction

@@ -30,7 +30,7 @@
 /* A readable column that fills the screen on a phone. */
 .milkdown .ProseMirror {
   box-sizing: border-box;
-  max-width: 720px;
+  max-width: var(--content-max);
   min-height: 100%;
   margin: 0 auto;
   padding: 16px 16px 40vh;

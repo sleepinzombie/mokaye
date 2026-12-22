@@ -16,11 +16,17 @@ export const THEME_KEY = "mokaye:theme-name";
 /** The key the accent colour is stored under. */
 export const ACCENT_KEY = "mokaye:accent";
 
+/** The local storage key that holds the content width. */
+export const WIDTH_KEY = "mokaye:width";
+
 /** The colour modes. `system` follows the operating system. */
 export const MODES = ["system", "light", "dark"] as const;
 
 /** The themes: sets of neutrals, fonts, radii and texture. */
 export const THEMES = ["paper", "studio"] as const;
+
+/** How wide the content is: the readable column, a wider one, or the whole panel. */
+export const WIDTHS = ["comfortable", "wide", "full"] as const;
 
 /** The accent colours, each a scale named in `src/app/themes/accents.css`. */
 export const ACCENTS = ["terracotta", "indigo", "blue", "emerald", "graphite"] as const;
@@ -28,6 +34,10 @@ export const ACCENTS = ["terracotta", "indigo", "blue", "emerald", "graphite"] a
 export type Mode = (typeof MODES)[number];
 export type ThemeName = (typeof THEMES)[number];
 export type Accent = (typeof ACCENTS)[number];
+export type Width = (typeof WIDTHS)[number];
+
+/** The content width until one is chosen. */
+export const DEFAULT_WIDTH: Width = "comfortable";
 
 /** The theme a device uses until its owner picks another. */
 export const DEFAULT_THEME: ThemeName = "paper";
@@ -52,10 +62,11 @@ export type SavedAppearance = {
   mode?: string | null;
   theme?: string | null;
   accent?: string | null;
+  width?: string | null;
 };
 
 /** What is set on `<html>`: the theme, whether it is the dark version, and the accent. */
-export type Appearance = { theme: ThemeName; dark: boolean; accent: Accent };
+export type Appearance = { theme: ThemeName; dark: boolean; accent: Accent; width: Width };
 
 /**
  * Tells whether a stored value is one of the values the app knows.
@@ -73,16 +84,17 @@ const isOneOf = <T extends string>(
  * Works out what to show from what is saved.
  * @param saved - The stored choices; a missing or unknown one falls back to its default.
  * @param systemIsDark - Whether the operating system prefers a dark appearance.
- * @returns The theme, whether it is dark, and the accent (the theme's own until one is chosen).
+ * @returns The theme, whether it is dark, the accent (the theme's own until one is chosen) and the width.
  * @example
  * resolveAppearance({ mode: "system", theme: "studio" }, true);
- * // { theme: "studio", dark: true, accent: "indigo" }
+ * // { theme: "studio", dark: true, accent: "indigo", width: "comfortable" }
  */
 export const resolveAppearance = (saved: SavedAppearance, systemIsDark: boolean): Appearance => {
   const mode = isOneOf(MODES, saved.mode) ? saved.mode : "system";
   const theme = isOneOf(THEMES, saved.theme) ? saved.theme : DEFAULT_THEME;
   const accent = isOneOf(ACCENTS, saved.accent) ? saved.accent : DEFAULT_ACCENT[theme];
-  return { theme, dark: mode === "dark" || (mode === "system" && systemIsDark), accent };
+  const width = isOneOf(WIDTHS, saved.width) ? saved.width : DEFAULT_WIDTH;
+  return { theme, dark: mode === "dark" || (mode === "system" && systemIsDark), accent, width };
 };
 
 /**
@@ -102,6 +114,7 @@ export const applyAppearance = (
   root.classList.toggle("dark", appearance.dark);
   root.setAttribute("data-theme", appearance.theme);
   root.setAttribute("data-accent", appearance.accent);
+  root.setAttribute("data-width", appearance.width);
   const color = THEME_COLORS[appearance.theme][appearance.dark ? "dark" : "light"];
   for (const meta of doc.querySelectorAll('meta[name="theme-color"]')) {
     meta.setAttribute("content", color);

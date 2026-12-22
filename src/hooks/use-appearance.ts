@@ -15,6 +15,7 @@ import {
   type Accent,
   type Mode,
   type ThemeName,
+  type Width,
 } from "@/lib/theme/appearance";
 import {
   DEFAULT_SNAPSHOT,
@@ -34,12 +35,16 @@ export type AppearanceState = {
   accent: Accent;
   /** Whether the page is showing dark values now. */
   dark: boolean;
+  /** How wide the content is. */
+  width: Width;
   /** Saves a mode and applies it. */
   setMode: typeof setMode;
   /** Saves a theme and applies it. */
   setTheme: typeof setTheme;
   /** Saves an accent and applies it. */
   setAccent: typeof setAccent;
+  /** Saves a content width and applies it. */
+  setWidth: typeof setWidth;
 };
 
 /**
@@ -59,6 +64,12 @@ const setTheme = (theme: ThemeName): void => saveChoice("theme", theme);
  * @param accent - The accent's name.
  */
 const setAccent = (accent: Accent): void => saveChoice("accent", accent);
+
+/**
+ * Saves a content width.
+ * @param width - Comfortable, wide or full.
+ */
+const setWidth = (width: Width): void => saveChoice("width", width);
 
 /**
  * Stops transitions for the frames in which the theme changes, so colours switch together instead of
@@ -82,25 +93,28 @@ export const useAppearance = (): AppearanceState => {
   const snapshot = useSyncExternalStore(subscribeChoices, readSnapshot, () => DEFAULT_SNAPSHOT);
   const choices = fromSnapshot(snapshot);
   const dark = useSystemDark();
-  const { theme, accent, dark: isDark } = resolveAppearance(choices, dark);
+  const { theme, accent, dark: isDark, width } = resolveAppearance(choices, dark);
 
   useEffect(() => {
     const root = document.documentElement;
     const changed =
       root.getAttribute("data-theme") !== theme ||
       root.getAttribute("data-accent") !== accent ||
-      root.classList.contains("dark") !== isDark;
+      root.classList.contains("dark") !== isDark ||
+      root.getAttribute("data-width") !== width;
     if (changed) pauseTransitions(root);
-    applyAppearance(document, { theme, accent, dark: isDark });
-  }, [theme, accent, isDark]);
+    applyAppearance(document, { theme, accent, dark: isDark, width });
+  }, [theme, accent, isDark, width]);
 
   return {
     mode: choices.mode,
     theme,
     accent,
     dark: isDark,
+    width,
     setMode,
     setTheme,
     setAccent,
+    setWidth,
   };
 };
