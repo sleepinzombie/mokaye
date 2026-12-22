@@ -60,8 +60,8 @@ with fallbacks sized to match so a swap does not move the text.
 
 ## How a choice reaches the screen
 
-Three values are kept per device in local storage: `mokaye:theme` (the mode: `system`, `light` or `dark`),
-`mokaye:theme-name` (`paper` or `studio`) and `mokaye:accent`. The inline script in the document head reads them
+Four values are kept per device in local storage: `mokaye:theme` (the mode: `system`, `light` or `dark`),
+`mokaye:theme-name` (`paper` or `studio`), `mokaye:accent` and `mokaye:width` (`comfortable`, `wide` or `full`). The inline script in the document head reads them
 before the first paint, follows the system's setting in `system` mode, and sets the class and the two attributes. It
 also sets the colour of the `theme-color` tags, which the phone's status bar takes, to the theme's `--background`.
 
@@ -69,7 +69,8 @@ also sets the colour of the `theme-color` tags, which the phone's status bar tak
 values, including values the app does not know, so the two cannot drift apart. A value that is missing or not one the
 app knows falls back to its default.
 
-Settings changes the choices live. `useAppearance` (in `src/hooks`) reads the three keys through
+Settings changes the choices live, and `AppearanceSync` in the root layout keeps every screen in step with them, so a tab
+that is on the editor follows a change made in Settings or in another tab. `useAppearance` (in `src/hooks`) reads the four keys through
 `lib/theme/appearance-store.ts`, saves a choice, and calls `applyAppearance`, which sets the same class, attributes and
 `theme-color` tags as the script. It listens for the `storage` event so another open tab follows, and for the system's
 `prefers-color-scheme` so `system` mode follows the operating system while the app is open. A choice of accent is kept
@@ -143,6 +144,18 @@ with an "M" in Paper's text-on-accent colour. The image renderer cannot read the
 written there, and `mark-image.test.ts` fails if they stop matching Paper's terracotta and `--primary-foreground`. The
 manifest's background and theme colours are Paper's light background, and the `theme-color` tags in the layout carry
 Paper's light and dark backgrounds until the script sets the ones for the chosen theme.
+
+## Content width
+
+`data-width` on the root element (`comfortable`, `wide` or `full`) sets tokens in `globals.css`. `--content-max` is the
+column the editor's text sits in: 720px, 1040px or the whole panel, so Full simply lets the lines run. Settings is a
+form, which does not stretch the same way, because a label at one edge and its value a thousand pixels away on the
+other cannot be read across. It is one column below the `xl` breakpoint and two from there (Appearance on the left, then
+Repository, Account and the Danger zone), and `--form-col-max` sets how wide each column may be: 36rem, 44rem, or an
+equal share of the panel in Full. Screens read the tokens and never name a width. Comfortable is what the app looked
+like before the setting existed, apart from Settings using the two columns on a wide screen. A phone is one column as
+wide as its screen in all three. The setup, sign-in and error cards (`MessagePanel`) keep their own width, because a
+card stretched across a monitor is not easier to read.
 
 ## The shell
 

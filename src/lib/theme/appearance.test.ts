@@ -12,11 +12,13 @@ describe("resolveAppearance", () => {
       theme: "paper",
       dark: false,
       accent: "terracotta",
+      width: "comfortable",
     });
     expect(resolveAppearance({}, true)).toEqual({
       theme: "paper",
       dark: true,
       accent: "terracotta",
+      width: "comfortable",
     });
   });
 
@@ -37,8 +39,11 @@ describe("resolveAppearance", () => {
       theme: "paper",
       dark: true,
       accent: "terracotta",
+      width: "comfortable",
     });
     expect(resolveAppearance({ mode: null, theme: null, accent: null }, false).theme).toBe("paper");
+    expect(resolveAppearance({ width: "huge" }, false).width).toBe("comfortable");
+    expect(resolveAppearance({ width: "full" }, false).width).toBe("full");
   });
 });
 
@@ -51,10 +56,11 @@ describe("applyAppearance", () => {
       documentElement: { classList: { toggle }, setAttribute },
       querySelectorAll: vi.fn(() => [{ setAttribute: setMeta }, { setAttribute: setMeta }]),
     } as unknown as Document;
-    applyAppearance(doc, { theme: "studio", dark: true, accent: "blue" });
+    applyAppearance(doc, { theme: "studio", dark: true, accent: "blue", width: "wide" });
     expect(toggle).toHaveBeenCalledWith("dark", true);
     expect(setAttribute).toHaveBeenCalledWith("data-theme", "studio");
     expect(setAttribute).toHaveBeenCalledWith("data-accent", "blue");
+    expect(setAttribute).toHaveBeenCalledWith("data-width", "wide");
     expect(setMeta).toHaveBeenCalledTimes(2);
     expect(setMeta).toHaveBeenCalledWith("content", "#111113");
   });

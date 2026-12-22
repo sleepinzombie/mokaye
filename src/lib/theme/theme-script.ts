@@ -10,11 +10,14 @@ import {
   ACCENT_KEY,
   DEFAULT_ACCENT,
   DEFAULT_THEME,
+  DEFAULT_WIDTH,
   MODES,
   MODE_KEY,
   THEMES,
   THEME_COLORS,
   THEME_KEY,
+  WIDTHS,
+  WIDTH_KEY,
 } from "@/lib/theme/appearance";
 
 /** The characters that must not appear as they are in JSON inside an inline script, and their escapes. */
@@ -41,10 +44,12 @@ export const toScriptJson = (value: unknown): string =>
 
 /** What the script needs to know, written into it as JSON. */
 const CONFIG = toScriptJson({
-  keys: { mode: MODE_KEY, theme: THEME_KEY, accent: ACCENT_KEY },
+  keys: { mode: MODE_KEY, theme: THEME_KEY, accent: ACCENT_KEY, width: WIDTH_KEY },
   modes: MODES,
   themes: THEMES,
   accents: ACCENTS,
+  widths: WIDTHS,
+  defaultWidth: DEFAULT_WIDTH,
   defaultTheme: DEFAULT_THEME,
   defaultAccent: DEFAULT_ACCENT,
   colors: THEME_COLORS,
@@ -53,7 +58,7 @@ const CONFIG = toScriptJson({
 /**
  * Inline script source. It reads the saved choices (each read on its own, so storage that fails for
  * one still gives the defaults), follows the system setting in `system` mode, toggles the `dark`
- * class, sets `data-theme` and `data-accent` on the root element, and sets the colour of the
+ * class, sets `data-theme`, `data-accent` and `data-width` on the root element, and sets the colour of the
  * `theme-color` tags to the theme's background. Anything that throws leaves the page as it is.
  */
-export const THEME_SCRIPT = `(function(){try{var C=${CONFIG};function g(k){try{return localStorage.getItem(k)}catch(e){return null}}var m=g(C.keys.mode),t=g(C.keys.theme),a=g(C.keys.accent);if(C.modes.indexOf(m)<0)m="system";if(C.themes.indexOf(t)<0)t=C.defaultTheme;if(C.accents.indexOf(a)<0)a=C.defaultAccent[t];var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.setAttribute("data-theme",t);r.setAttribute("data-accent",a);var c=C.colors[t][d?"dark":"light"],s=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<s.length;i++)s[i].setAttribute("content",c)}catch(e){}})();`;
+export const THEME_SCRIPT = `(function(){try{var C=${CONFIG};function g(k){try{return localStorage.getItem(k)}catch(e){return null}}var m=g(C.keys.mode),t=g(C.keys.theme),a=g(C.keys.accent),w=g(C.keys.width);if(C.modes.indexOf(m)<0)m="system";if(C.themes.indexOf(t)<0)t=C.defaultTheme;if(C.accents.indexOf(a)<0)a=C.defaultAccent[t];if(C.widths.indexOf(w)<0)w=C.defaultWidth;var d=m==="dark"||(m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.setAttribute("data-theme",t);r.setAttribute("data-accent",a);r.setAttribute("data-width",w);var c=C.colors[t][d?"dark":"light"],s=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<s.length;i++)s[i].setAttribute("content",c)}catch(e){}})();`;

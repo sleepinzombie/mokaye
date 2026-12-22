@@ -58,7 +58,7 @@ import { SettingsView } from "@/features/settings/settings-view";
 import { accountProps, confirmable } from "@/features/settings/settings-state";
 import { AuthContext } from "@/hooks/use-auth";
 import type { RepoSummary } from "@/lib/content-repo/summary";
-import { DEFAULT_ACCENT, THEMES, type ThemeName } from "@/lib/theme/appearance";
+import { DEFAULT_ACCENT, THEMES, type ThemeName, type Width } from "@/lib/theme/appearance";
 
 import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
@@ -101,7 +101,7 @@ const EDITOR_PAGE =
   '<link rel="stylesheet" href="shot-editor.css"><div id="root"></div><script src="shot-editor.js"></script>';
 
 /** The theme and mode a page is drawn in. */
-type Variant = { theme: ThemeName; mode: "light" | "dark" };
+type Variant = { theme: ThemeName; mode: "light" | "dark"; width: Width };
 
 /**
  * Builds the state of an action that asks first, for a picture of it.
@@ -126,9 +126,11 @@ const settingsPage = (summary: RepoSummary, confirming: boolean, variant: Varian
       theme: variant.theme,
       accent: DEFAULT_ACCENT[variant.theme],
       dark: variant.mode === "dark",
+      width: variant.width,
       setMode: NOOP,
       setTheme: NOOP,
       setAccent: NOOP,
+      setWidth: NOOP,
     },
     loaded: true,
     summary,
@@ -184,6 +186,7 @@ const signedOut = (): string => {
  * @param variant - The theme and the colour mode.
  * @param variant.theme - `paper` or `studio`.
  * @param variant.mode - `light` or `dark`.
+ * @param width - The content width the page is drawn at.
  * @param assets - The built stylesheets and font classes.
  * @param assets.css - The stylesheets' file names.
  * @param assets.fonts - The classes that set the font variables.
@@ -192,9 +195,18 @@ const signedOut = (): string => {
 const pageDocument = (
   body: string,
   { theme, mode }: { theme: ThemeName; mode: "light" | "dark" },
+  width: Width,
   assets: { css: string[]; fonts: string },
 ): string =>
-  `<!doctype html><html lang="en" data-theme="${theme}" data-accent="${DEFAULT_ACCENT[theme]}" class="${assets.fonts}${mode === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><title>Mokaye</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
+  `<!doctype html><html lang="en" data-theme="${theme}" data-accent="${DEFAULT_ACCENT[theme]}" data-width="${width}" class="${assets.fonts}${mode === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><title>Mokaye</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
+
+/**
+ * Says which content width a view is drawn at: the views named for one, or comfortable.
+ * @param name - The view's name.
+ * @returns The width.
+ */
+const widthOf = (name: string): Width =>
+  name.endsWith("-wide") ? "wide" : name.endsWith("-full") ? "full" : "comfortable";
 
 /**
  * Renders every screen as HTML, as it looks in one theme and mode.
@@ -281,6 +293,16 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "sign-in": signedOut(),
   components: renderToStaticMarkup(createElement(ComponentsGallery)),
   editor: EDITOR_PAGE,
+  "editor-wide": EDITOR_PAGE,
+  "editor-full": EDITOR_PAGE,
+  "settings-wide": inShell(
+    settingsPage(REPO_SUMMARY, false, { ...variant, width: "wide" }),
+    "/settings",
+  ),
+  "settings-full": inShell(
+    settingsPage(REPO_SUMMARY, false, { ...variant, width: "full" }),
+    "/settings",
+  ),
 });
 
 describe("screenshot pages", () => {
@@ -288,10 +310,12 @@ describe("screenshot pages", () => {
     const assets = builtAssets();
     for (const theme of THEMES) {
       for (const mode of ["light", "dark"] as const) {
-        for (const [name, body] of Object.entries(pagesFor({ theme, mode }))) {
+        for (const [name, body] of Object.entries(
+          pagesFor({ theme, mode, width: "comfortable" }),
+        )) {
           writeFileSync(
             path.join(CHUNKS, `shot-${name}-${theme}-${mode}.html`),
-            pageDocument(body, { theme, mode }, assets),
+            pageDocument(body, { theme, mode }, widthOf(name), assets),
           );
         }
       }

@@ -36,9 +36,19 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("choicesFrom", () => {
   it("falls back to the defaults for anything missing or unknown", () => {
-    expect(choicesFrom(() => null)).toEqual({ mode: "system", theme: "paper", accent: null });
+    expect(choicesFrom(() => null)).toEqual({
+      mode: "system",
+      theme: "paper",
+      accent: null,
+      width: "comfortable",
+    });
     const unknown = choicesFrom(() => "purple");
-    expect(unknown).toEqual({ mode: "system", theme: "paper", accent: null });
+    expect(unknown).toEqual({
+      mode: "system",
+      theme: "paper",
+      accent: null,
+      width: "comfortable",
+    });
   });
 
   it("keeps the values it knows", () => {
@@ -46,18 +56,20 @@ describe("choicesFrom", () => {
       "mokaye:theme": "dark",
       "mokaye:theme-name": "studio",
       "mokaye:accent": "emerald",
+      "mokaye:width": "full",
     };
     expect(choicesFrom((key) => values[key] ?? null)).toEqual({
       mode: "dark",
       theme: "studio",
       accent: "emerald",
+      width: "full",
     });
   });
 });
 
 describe("snapshots", () => {
   it("read back as the choices they were made from", () => {
-    const choices = { mode: "light", theme: "studio", accent: null } as const;
+    const choices = { mode: "light", theme: "studio", accent: null, width: "wide" } as const;
     expect(fromSnapshot(toSnapshot(choices))).toEqual(choices);
   });
 });
@@ -70,7 +82,7 @@ describe("saveChoice", () => {
     saveChoice("theme", "studio");
     expect(stored["mokaye:theme-name"]).toBe("studio");
     expect(heard).toHaveBeenCalledTimes(1);
-    expect(readSnapshot()).toBe("system|studio|");
+    expect(readSnapshot()).toBe("system|studio||comfortable");
     stop();
     saveChoice("accent", "blue");
     expect(heard).toHaveBeenCalledTimes(1);

@@ -9,15 +9,21 @@ import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 
 import { resolveAppearance, THEME_COLORS } from "@/lib/theme/appearance";
-import { ACCENT_KEY, MODE_KEY, THEME_KEY } from "@/lib/theme/appearance";
+import { ACCENT_KEY, MODE_KEY, THEME_KEY, WIDTH_KEY } from "@/lib/theme/appearance";
 import { THEME_SCRIPT, toScriptJson } from "@/lib/theme/theme-script";
 
-type Saved = { mode: string | null; theme: string | null; accent: string | null };
+type Saved = {
+  mode: string | null;
+  theme: string | null;
+  accent: string | null;
+  width?: string | null;
+};
 
 /** Every value tried for each choice: unset, each known value and one the app does not know. */
 const MODES = [null, "system", "light", "dark", "sepia"];
 const THEMES = [null, "paper", "studio", "glass"];
 const ACCENTS = [null, "terracotta", "indigo", "blue", "emerald", "graphite", "pink"];
+const WIDTHS = [null, "comfortable", "wide", "full", "huge"];
 
 /**
  * Makes a made-up `theme-color` tag that remembers the colour set on it.
@@ -48,6 +54,7 @@ const run = (saved: Saved, systemIsDark: boolean, storageWorks = true) => {
     [MODE_KEY]: saved.mode,
     [THEME_KEY]: saved.theme,
     [ACCENT_KEY]: saved.accent,
+    [WIDTH_KEY]: saved.width ?? null,
   };
   const attributes: Record<string, string> = {};
   const classes = new Set<string>();
@@ -100,6 +107,7 @@ const run = (saved: Saved, systemIsDark: boolean, storageWorks = true) => {
     dark: classes.has("dark"),
     theme: attributes["data-theme"],
     accent: attributes["data-accent"],
+    width: attributes["data-width"],
     colors: colors.map((seen) => seen[0]),
   };
 };
@@ -110,15 +118,17 @@ describe("THEME_SCRIPT", () => {
     for (const mode of MODES)
       for (const theme of THEMES)
         for (const accent of ACCENTS)
-          for (const systemIsDark of [false, true]) {
-            const expected = resolveAppearance({ mode, theme, accent }, systemIsDark);
-            const seen = run({ mode, theme, accent }, systemIsDark);
-            expect(seen, JSON.stringify({ mode, theme, accent, systemIsDark })).toMatchObject(
-              expected,
-            );
-            combinations += 1;
-          }
-    expect(combinations).toBe(MODES.length * THEMES.length * ACCENTS.length * 2);
+          for (const width of WIDTHS)
+            for (const systemIsDark of [false, true]) {
+              const expected = resolveAppearance({ mode, theme, accent, width }, systemIsDark);
+              const seen = run({ mode, theme, accent, width }, systemIsDark);
+              expect(
+                seen,
+                JSON.stringify({ mode, theme, accent, width, systemIsDark }),
+              ).toMatchObject(expected);
+              combinations += 1;
+            }
+    expect(combinations).toBe(MODES.length * THEMES.length * ACCENTS.length * WIDTHS.length * 2);
   });
 
   it("sets every theme-color tag to the theme's background in the mode shown", () => {

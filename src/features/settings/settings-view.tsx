@@ -43,9 +43,13 @@ export const SettingsView = ({
   wipe,
 }: SettingsViewProps) => (
   <SettingsFrame>
-    <AppearancePanel appearance={appearance} />
-    <RepositoryPanel loaded={loaded} summary={summary} />
-    <AccountPanel {...account} />
-    <DangerZone summary={summary} disconnect={disconnect} wipe={wipe} />
+    <div className="flex min-w-0 flex-col gap-8">
+      <AppearancePanel appearance={appearance} />
+    </div>
+    <div className="flex min-w-0 flex-col gap-8">
+      <RepositoryPanel loaded={loaded} summary={summary} />
+      <AccountPanel {...account} />
+      <DangerZone loaded={loaded} summary={summary} disconnect={disconnect} wipe={wipe} />
+    </div>
   </SettingsFrame>
 );
