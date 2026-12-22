@@ -28,6 +28,8 @@ import { Avatar } from "@/components/ui/avatar/avatar";
 import { ChoiceCard } from "@/components/ui/choice-card/choice-card";
 import { SegmentedControl } from "@/components/ui/segmented-control/segmented-control";
 import { Swatch } from "@/components/ui/swatch/swatch";
+import { ProgressBar } from "@/components/ui/progress-bar/progress-bar";
+import { Steps } from "@/components/ui/steps/steps";
 import { Toolbar } from "@/components/ui/toolbar/toolbar";
 import { Chip } from "@/components/ui/chip/chip";
 import { IconButton } from "@/components/ui/icon-button/icon-button";
@@ -172,6 +174,11 @@ export const ComponentsGallery = () => (
             />
           ))}
         </div>
+      </Section>
+      <Section title="Steps and progress">
+        <Steps label="Example steps" steps={["Choose", "Set up", "Download"]} current={1} />
+        <ProgressBar label="Example progress" value={142} max={214} />
+        <ProgressBar label="Example waiting" />
       </Section>
       <Section title="Avatars">
         <Examples label="Sizes">
