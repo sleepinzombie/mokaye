@@ -116,6 +116,9 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `SegmentedControl` | A choice of one among a few short options, drawn as segments. A group of native radio buttons. |
 | `ChoiceCard` | A card that is one choice in a group, with a preview above its title. A native radio button. |
 | `Swatch`     | One colour in a group of colours to choose from. A native radio button, named in words. |
+| `MessagePanel` | The one card for a screen that fills the window: an icon, a title, words and stacked actions. Sign-in, every setup step, the errors and the offline page use it. |
+| `Steps`      | Numbered steps showing where someone is in a short sequence; the current one is marked for assistive technology. |
+| `ProgressBar` | A named progress bar, with a value when it is known and an indeterminate bar when it is not. |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 
