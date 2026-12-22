@@ -6,6 +6,7 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 
+import { AppearanceSync } from "@/components/shell/appearance-sync";
 import { AuthGate } from "@/components/shell/auth-gate";
 import { AppShell } from "@/components/shell/app-shell";
 import { FONT_CLASSES } from "@/app/fonts";
@@ -51,6 +52,7 @@ const RootLayout = async ({ children }: Readonly<{ children: React.ReactNode }>)
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        <AppearanceSync />
         <AuthGate>
           <AppShell>
             <RepoGate appSlug={process.env.GITHUB_APP_SLUG}>{children}</RepoGate>
