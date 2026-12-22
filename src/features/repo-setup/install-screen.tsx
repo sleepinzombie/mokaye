@@ -7,15 +7,16 @@ import { PackagePlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button/button";
 import { ButtonLink } from "@/components/ui/button/button-link";
+import { MessagePanel } from "@/components/ui/message-panel/message-panel";
 import { CreateRepoLink } from "@/features/repo-setup/create-repo-link";
-import { ScreenFrame } from "@/features/repo-setup/screen-frame";
+import { SetupSteps } from "@/features/repo-setup/setup-steps";
 import { installUrl } from "@/lib/content-repo/install-url";
 
 /**
- * Renders the install screen.
+ * Renders the screen that asks for the GitHub App to be installed on a repository.
  * @param props - The component props.
- * @param props.appSlug - The GitHub App's slug, when configured.
- * @param props.onRetry - Looks for the installation again.
+ * @param props.appSlug - The app's slug on GitHub, which builds the install link.
+ * @param props.onRetry - Called to check again once it is installed.
  * @returns The screen.
  */
 export const InstallScreen = ({
@@ -25,15 +26,23 @@ export const InstallScreen = ({
   appSlug: string | undefined;
   onRetry: () => void;
 }) => (
-  <ScreenFrame icon={PackagePlus} title="Mokaye is not installed on a repository yet">
+  <MessagePanel
+    icon={PackagePlus}
+    title="Mokaye is not installed on a repository yet"
+    before={<SetupSteps step="choose" />}
+    actions={
+      <>
+        <ButtonLink href={installUrl(appSlug)} external variant="primary">
+          Install the app on GitHub
+        </ButtonLink>
+        <Button onClick={onRetry}>Check again</Button>
+      </>
+    }
+  >
     <p>
       Install the Mokaye GitHub App on the repository that will hold your notes, then come back and
       check again.
     </p>
-    <ButtonLink href={installUrl(appSlug)} external variant="primary">
-      Install the app on GitHub
-    </ButtonLink>
-    <Button onClick={onRetry}>Check again</Button>
     <CreateRepoLink next="install the app on it and check again" />
-  </ScreenFrame>
+  </MessagePanel>
 );

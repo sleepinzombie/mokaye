@@ -8,13 +8,13 @@ import { CloudOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button/button";
 import { ButtonLink } from "@/components/ui/button/button-link";
-import { ScreenFrame } from "@/features/repo-setup/screen-frame";
+import { MessagePanel } from "@/components/ui/message-panel/message-panel";
 
 /**
- * Renders the error screen.
+ * Renders the screen shown when GitHub could not be reached, or the session has ended.
  * @param props - The component props.
- * @param props.signedOut - Whether the session ended, so the fix is to sign in again.
- * @param props.onRetry - Tries again.
+ * @param props.signedOut - Whether the session ended.
+ * @param props.onRetry - Called to try again.
  * @returns The screen.
  */
 export const ErrorScreen = ({
@@ -24,21 +24,26 @@ export const ErrorScreen = ({
   signedOut: boolean;
   onRetry: () => void;
 }) => (
-  <ScreenFrame
+  <MessagePanel
     icon={CloudOff}
+    tone="danger"
     title={signedOut ? "Your session has ended" : "Could not reach GitHub"}
+    actions={
+      signedOut ? (
+        <ButtonLink href="/auth/login" variant="primary">
+          Sign in with GitHub
+        </ButtonLink>
+      ) : (
+        <Button variant="primary" onClick={onRetry}>
+          Try again
+        </Button>
+      )
+    }
   >
     <p>
       {signedOut
         ? "Sign in again to choose the repository for your notes."
         : "Mokaye needs the network once to find your repository. Check the connection and try again."}
     </p>
-    {signedOut ? (
-      <ButtonLink href="/auth/login" variant="primary">
-        Sign in with GitHub
-      </ButtonLink>
-    ) : (
-      <Button onClick={onRetry}>Try again</Button>
-    )}
-  </ScreenFrame>
+  </MessagePanel>
 );

@@ -5,19 +5,21 @@
  */
 
 import { Button } from "@/components/ui/button/button";
+import { MessagePanel } from "@/components/ui/message-panel/message-panel";
 import type { Problem } from "@/features/repo-setup/phase";
 import { PROBLEM_COPY } from "@/features/repo-setup/problem-copy";
-import { ScreenFrame } from "@/features/repo-setup/screen-frame";
+import { RepoName } from "@/features/repo-setup/repo-name";
+import { SetupSteps } from "@/features/repo-setup/setup-steps";
 import type { RepoRef } from "@/lib/content-repo/installed-repos";
 
 /**
- * Renders the problem screen.
+ * Renders the screen shown when a repository cannot be used as it is.
  * @param props - The component props.
- * @param props.repo - The repository that was chosen.
- * @param props.state - Why it cannot be opened.
+ * @param props.repo - The repository.
+ * @param props.state - What is wrong with it.
  * @param props.canChoose - Whether there is another repository to choose instead.
- * @param props.onBack - Returns to the list.
- * @param props.onRetry - Looks at the repository again.
+ * @param props.onBack - Called to go back to the list of repositories.
+ * @param props.onRetry - Called to check the repository again.
  * @returns The screen.
  */
 export const ProblemScreen = ({
@@ -35,13 +37,22 @@ export const ProblemScreen = ({
 }) => {
   const copy = PROBLEM_COPY[state];
   return (
-    <ScreenFrame icon={copy.icon} title={copy.title}>
-      <p className="font-mono text-[14px]">
-        {repo.owner}/{repo.name}
-      </p>
+    <MessagePanel
+      icon={copy.icon}
+      tone="danger"
+      title={copy.title}
+      before={<SetupSteps step="set-up" />}
+      actions={
+        <>
+          <Button variant="primary" onClick={onRetry}>
+            Check again
+          </Button>
+          {canChoose && <Button onClick={onBack}>Choose another repository</Button>}
+        </>
+      }
+    >
+      <RepoName repo={repo} />
       <p>{copy.body}</p>
-      {canChoose && <Button onClick={onBack}>Choose another repository</Button>}
-      <Button onClick={onRetry}>Check again</Button>
-    </ScreenFrame>
+    </MessagePanel>
   );
 };

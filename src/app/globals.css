@@ -110,6 +110,16 @@ body {
   }
 }
 
+/* The bar that shows something is under way when how far it has got is not known. */
+@keyframes mokaye-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
 /* While the theme changes, every colour switches at once instead of fading one element at a time. */
 [data-theme-switching] *,
 [data-theme-switching] *::before,
