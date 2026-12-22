@@ -6,14 +6,17 @@
 
 import { CloudDownload } from "lucide-react";
 
-import { ScreenFrame } from "@/features/repo-setup/screen-frame";
+import { MessagePanel } from "@/components/ui/message-panel/message-panel";
+import { ProgressBar } from "@/components/ui/progress-bar/progress-bar";
+import { RepoName } from "@/features/repo-setup/repo-name";
+import { SetupSteps } from "@/features/repo-setup/setup-steps";
 import type { PullProgress, PullTarget } from "@/lib/content-repo/pull-repo";
 
 /**
- * Renders the download screen.
+ * Renders the screen shown while the notes are downloaded.
  * @param props - The component props.
  * @param props.target - The repository being downloaded.
- * @param props.progress - How many files are done of how many, or `null` before the count is known.
+ * @param props.progress - How far it has got, or null before the first count is known.
  * @returns The screen.
  */
 export const PullScreen = ({
@@ -22,30 +25,22 @@ export const PullScreen = ({
 }: {
   target: PullTarget;
   progress: PullProgress | null;
-}) => {
-  const percent =
-    progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
-
-  return (
-    <ScreenFrame icon={CloudDownload} title="Downloading your notes">
-      <p className="font-mono text-[14px]">
-        {target.owner}/{target.name}
-      </p>
-      <div
-        role="progressbar"
-        aria-label="Download progress"
-        aria-valuemin={0}
-        aria-valuemax={progress?.total}
-        aria-valuenow={progress?.done}
-        className="bg-muted h-2 w-full overflow-hidden rounded-full"
-      >
-        <div className="bg-primary h-full rounded-full" style={{ width: `${percent}%` }} />
-      </div>
-      <p aria-live="polite">
-        {progress
-          ? `${progress.done} of ${progress.total} ${progress.total === 1 ? "file" : "files"}`
-          : "Reading your repository…"}
-      </p>
-    </ScreenFrame>
-  );
-};
+}) => (
+  <MessagePanel
+    icon={CloudDownload}
+    title="Downloading your notes"
+    before={<SetupSteps step="download" />}
+  >
+    <RepoName repo={target} />
+    <ProgressBar
+      label="Download progress"
+      value={progress && progress.total > 0 ? progress.done : undefined}
+      max={progress && progress.total > 0 ? progress.total : undefined}
+    />
+    <p aria-live="polite">
+      {progress
+        ? `${progress.done} of ${progress.total} ${progress.total === 1 ? "file" : "files"}`
+        : "Reading your repository…"}
+    </p>
+  </MessagePanel>
+);

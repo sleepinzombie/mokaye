@@ -3,22 +3,29 @@
  * device. It is kept with the app, so it opens with no network.
  */
 
+import { WifiOff } from "lucide-react";
+
 import { ButtonLink } from "@/components/ui/button/button-link";
+import { MessagePanel } from "@/components/ui/message-panel/message-panel";
 
 /**
  * Renders the offline page.
  * @returns The page.
  */
 const Page = () => (
-  <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 py-10 text-center">
-    <h1 className="text-lg font-semibold">This page is not available offline</h1>
-    <p className="text-muted-foreground max-w-sm text-[15px]">
+  <MessagePanel
+    icon={WifiOff}
+    title="This page is not available offline"
+    actions={
+      <ButtonLink href="/" variant="primary">
+        Back to Today
+      </ButtonLink>
+    }
+  >
+    <p>
       It has not been opened on this device yet. Go back to Today, or try again when you are online.
     </p>
-    <ButtonLink href="/" variant="primary">
-      Back to Today
-    </ButtonLink>
-  </section>
+  </MessagePanel>
 );
 
 export default Page;
