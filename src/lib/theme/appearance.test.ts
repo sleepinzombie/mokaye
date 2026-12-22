@@ -2,9 +2,9 @@
  * @file Tests for how saved choices become the appearance on screen.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { resolveAppearance } from "@/lib/theme/appearance";
+import { applyAppearance, resolveAppearance } from "@/lib/theme/appearance";
 
 describe("resolveAppearance", () => {
   it("uses Paper, its accent and the system's mode when nothing is saved", () => {
@@ -39,5 +39,23 @@ describe("resolveAppearance", () => {
       accent: "terracotta",
     });
     expect(resolveAppearance({ mode: null, theme: null, accent: null }, false).theme).toBe("paper");
+  });
+});
+
+describe("applyAppearance", () => {
+  it("sets the class, the attributes and every theme-color tag", () => {
+    const toggle = vi.fn();
+    const setAttribute = vi.fn();
+    const setMeta = vi.fn();
+    const doc = {
+      documentElement: { classList: { toggle }, setAttribute },
+      querySelectorAll: vi.fn(() => [{ setAttribute: setMeta }, { setAttribute: setMeta }]),
+    } as unknown as Document;
+    applyAppearance(doc, { theme: "studio", dark: true, accent: "blue" });
+    expect(toggle).toHaveBeenCalledWith("dark", true);
+    expect(setAttribute).toHaveBeenCalledWith("data-theme", "studio");
+    expect(setAttribute).toHaveBeenCalledWith("data-accent", "blue");
+    expect(setMeta).toHaveBeenCalledTimes(2);
+    expect(setMeta).toHaveBeenCalledWith("content", "#111113");
   });
 });

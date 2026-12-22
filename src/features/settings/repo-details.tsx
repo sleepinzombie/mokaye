@@ -1,80 +1,61 @@
 /**
- * @file The facts about the followed repository, as a list: where it is, which branch, the commit the
- * copy was last downloaded at, how many files this device holds, and the format version, with a link to
- * manage the app's access on GitHub.
+ * @file The rows that describe the connected repository: where it is, which branch, what was last
+ * downloaded, how many files are on this device and the format, then a link to manage access.
  */
 
-import type { ReactNode } from "react";
-
+import { GitHubLink } from "@/features/settings/github-link";
+import { Row } from "@/components/ui/row/row";
 import { INSTALLED_APPS } from "@/lib/content-repo/install-url";
 import type { RepoSummary } from "@/lib/content-repo/summary";
 
-const LINK = "text-primary underline-offset-2 hover:underline";
-
 /**
- * Builds the rows of the list.
- * @param summary - The followed repository.
- * @returns The labels and values to show.
- */
-const rowsFor = (summary: RepoSummary): { label: string; value: ReactNode }[] => {
-  const base = `https://github.com/${encodeURIComponent(summary.owner)}/${encodeURIComponent(summary.name)}`;
-  const files = `${summary.fileCount} ${summary.fileCount === 1 ? "file" : "files"}`;
-  return [
-    {
-      label: "Repository",
-      value: (
-        <a href={base} target="_blank" rel="noopener noreferrer" className={LINK}>
-          {summary.owner}/{summary.name}
-        </a>
-      ),
-    },
-    { label: "Branch", value: summary.branch ?? "Not known" },
-    {
-      label: "Last downloaded",
-      value: summary.headOid ? (
-        <a
-          href={`${base}/commit/${encodeURIComponent(summary.headOid)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${LINK} font-mono`}
-        >
-          {summary.headOid.slice(0, 7)}
-        </a>
-      ) : (
-        "The first download has not finished"
-      ),
-    },
-    { label: "On this device", value: files },
-    {
-      label: "Format",
-      value: summary.formatVersion === null ? "Not known" : `Version ${summary.formatVersion}`,
-    },
-  ];
-};
-
-/**
- * Renders the list of facts and the link to manage the app's access.
+ * Renders the rows for a connected repository.
  * @param props - The component props.
- * @param props.summary - The followed repository and its local copy.
- * @returns The list.
+ * @param props.summary - What is known about the repository on this device.
+ * @returns The rows, to sit inside a list.
  */
-export const RepoDetails = ({ summary }: { summary: RepoSummary }) => (
-  <>
-    <dl className="grid grid-cols-[8.5rem_1fr] gap-x-4 gap-y-2 text-[14px]">
-      {rowsFor(summary).map((row) => (
-        <div key={row.label} className="contents">
-          <dt className="text-muted-foreground">{row.label}</dt>
-          <dd className="min-w-0 break-words">{row.value}</dd>
-        </div>
-      ))}
-    </dl>
-    <a
-      href={summary.installationUrl ?? INSTALLED_APPS}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${LINK} text-[14px]`}
-    >
-      Manage access on GitHub
-    </a>
-  </>
-);
+export const RepoDetails = ({ summary }: { summary: RepoSummary }) => {
+  const base = `https://github.com/${encodeURIComponent(summary.owner)}/${encodeURIComponent(summary.name)}`;
+  return (
+    <>
+      <Row
+        label="Repository"
+        trailing={
+          <GitHubLink href={base}>
+            {summary.owner}/{summary.name}
+          </GitHubLink>
+        }
+      />
+      <Row label="Branch" trailing={summary.branch ?? "Not known"} />
+      <Row
+        label="Last downloaded"
+        trailing={
+          summary.headOid ? (
+            <GitHubLink
+              href={`${base}/commit/${encodeURIComponent(summary.headOid)}`}
+              className="font-mono"
+            >
+              {summary.headOid.slice(0, 7)}
+            </GitHubLink>
+          ) : (
+            "Not finished yet"
+          )
+        }
+      />
+      <Row
+        label="On this device"
+        trailing={`${summary.fileCount} ${summary.fileCount === 1 ? "file" : "files"}`}
+      />
+      <Row
+        label="Format"
+        trailing={summary.formatVersion === null ? "Not known" : `Version ${summary.formatVersion}`}
+      />
+      <Row
+        label="Access"
+        trailing={
+          <GitHubLink href={summary.installationUrl ?? INSTALLED_APPS}>Manage on GitHub</GitHubLink>
+        }
+      />
+    </>
+  );
+};

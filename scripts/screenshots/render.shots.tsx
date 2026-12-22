@@ -54,9 +54,8 @@ import { ProblemScreen } from "@/features/repo-setup/problem-screen";
 import { PullFailedScreen } from "@/features/repo-setup/pull-failed-screen";
 import { PullScreen } from "@/features/repo-setup/pull-screen";
 import { SetupScreen } from "@/features/repo-setup/setup-screen";
-import { AccountSection } from "@/features/settings/account-section";
-import { RepositoryPanel } from "@/features/settings/repository-panel";
-import { SettingsFrame } from "@/features/settings/settings-frame";
+import { SettingsView } from "@/features/settings/settings-view";
+import { accountProps, confirmable } from "@/features/settings/settings-state";
 import { AuthContext } from "@/hooks/use-auth";
 import type { RepoSummary } from "@/lib/content-repo/summary";
 import { DEFAULT_ACCENT, THEMES, type ThemeName } from "@/lib/theme/appearance";
@@ -101,28 +100,42 @@ const builtAssets = (): { css: string[]; fonts: string } => {
 const EDITOR_PAGE =
   '<link rel="stylesheet" href="shot-editor.css"><div id="root"></div><script src="shot-editor.js"></script>';
 
+/** The theme and mode a page is drawn in. */
+type Variant = { theme: ThemeName; mode: "light" | "dark" };
+
+/**
+ * Builds the state of an action that asks first, for a picture of it.
+ * @param confirming - Whether it is asking.
+ * @returns The state, with buttons that do nothing.
+ */
+const asking = (confirming: boolean) => confirmable(confirming, false, null, NOOP, NOOP, NOOP);
+
 /**
  * Builds the Settings screen with the repository section filled in, because the real section reads
- * the local database, which the static render does not have.
+ * the local database, which the static render does not have. The appearance shows the theme and mode
+ * the page is drawn in, as the real screen would.
  * @param summary - The repository to show.
  * @param confirming - Whether the second click of Disconnect is being asked for.
+ * @param variant - The theme and mode the page is drawn in.
  * @returns The Settings screen.
  */
-const settingsPage = (summary: RepoSummary, confirming: boolean): ReactElement =>
-  createElement(
-    SettingsFrame,
-    null,
-    createElement(RepositoryPanel, {
-      summary,
-      confirming,
-      busy: false,
-      error: null,
-      onAskConfirm: NOOP,
-      onCancel: NOOP,
-      onDisconnect: NOOP,
-    }),
-    createElement(AccountSection),
-  );
+const settingsPage = (summary: RepoSummary, confirming: boolean, variant: Variant): ReactElement =>
+  createElement(SettingsView, {
+    appearance: {
+      mode: variant.mode,
+      theme: variant.theme,
+      accent: DEFAULT_ACCENT[variant.theme],
+      dark: variant.mode === "dark",
+      setMode: NOOP,
+      setTheme: NOOP,
+      setAccent: NOOP,
+    },
+    loaded: true,
+    summary,
+    account: accountProps(LOGIN, false, null, NOOP),
+    disconnect: asking(confirming),
+    wipe: asking(false),
+  });
 
 /**
  * Renders a screen with the update notice showing.
@@ -183,93 +196,99 @@ const pageDocument = (
 ): string =>
   `<!doctype html><html lang="en" data-theme="${theme}" data-accent="${DEFAULT_ACCENT[theme]}" class="${assets.fonts}${mode === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><title>Mokaye</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
 
+/**
+ * Renders every screen as HTML, as it looks in one theme and mode.
+ * @param variant - The theme and mode the screens are drawn in.
+ * @returns The HTML of each screen, by its name.
+ */
+const pagesFor = (variant: Variant): Record<string, string> => ({
+  choose: inShell(createElement(ChooseScreen, { repos: [...REPOS], onPick: NOOP }), "/"),
+  install: inShell(createElement(InstallScreen, { appSlug: "mokaye", onRetry: NOOP }), "/"),
+  setup: inShell(
+    createElement(SetupScreen, {
+      repo: REPOS[0]!,
+      state: "starter",
+      failure: null,
+      canChoose: true,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  "setup-readonly": inShell(
+    createElement(SetupScreen, {
+      repo: { ...REPOS[0]!, canWrite: false },
+      state: "empty",
+      failure: null,
+      canChoose: true,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  "setup-protected": inShell(
+    createElement(SetupScreen, {
+      repo: REPOS[0]!,
+      state: "starter",
+      failure: "protected",
+      canChoose: true,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  "setup-failed": inShell(
+    createElement(SetupScreen, {
+      repo: REPOS[0]!,
+      state: "empty",
+      failure: "forbidden",
+      canChoose: false,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  pull: inShell(
+    createElement(PullScreen, { target: PULL_TARGET, progress: { done: 142, total: 214 } }),
+    "/",
+  ),
+  "pull-failed": inShell(
+    createElement(PullFailedScreen, { target: PULL_TARGET, signedOut: false, onRetry: NOOP }),
+    "/",
+  ),
+  problem: inShell(
+    createElement(ProblemScreen, {
+      repo: REPOS[0]!,
+      state: "foreign",
+      canChoose: true,
+      onBack: NOOP,
+      onRetry: NOOP,
+    }),
+    "/",
+  ),
+  error: inShell(createElement(ErrorScreen, { signedOut: false, onRetry: NOOP }), "/"),
+  settings: inShell(settingsPage(REPO_SUMMARY, false, variant), "/settings"),
+  "update-notice": withUpdateNotice(() =>
+    inShell(settingsPage(REPO_SUMMARY, false, variant), "/settings"),
+  ),
+  offline: inShell(createElement(OfflinePage), "/offline"),
+  "settings-confirm": inShell(settingsPage(REPO_SUMMARY, true, variant), "/settings"),
+  "settings-unsent": inShell(settingsPage(UNSENT_SUMMARY, false, variant), "/settings"),
+  "sign-in": signedOut(),
+  components: renderToStaticMarkup(createElement(ComponentsGallery)),
+  editor: EDITOR_PAGE,
+});
+
 describe("screenshot pages", () => {
   it("renders every screen, in light and dark", () => {
     const assets = builtAssets();
-    const pages: Record<string, string> = {
-      choose: inShell(createElement(ChooseScreen, { repos: [...REPOS], onPick: NOOP }), "/"),
-      install: inShell(createElement(InstallScreen, { appSlug: "mokaye", onRetry: NOOP }), "/"),
-      setup: inShell(
-        createElement(SetupScreen, {
-          repo: REPOS[0]!,
-          state: "starter",
-          failure: null,
-          canChoose: true,
-          onSetUp: NOOP,
-          onRetry: NOOP,
-          onBack: NOOP,
-        }),
-        "/",
-      ),
-      "setup-readonly": inShell(
-        createElement(SetupScreen, {
-          repo: { ...REPOS[0]!, canWrite: false },
-          state: "empty",
-          failure: null,
-          canChoose: true,
-          onSetUp: NOOP,
-          onRetry: NOOP,
-          onBack: NOOP,
-        }),
-        "/",
-      ),
-      "setup-protected": inShell(
-        createElement(SetupScreen, {
-          repo: REPOS[0]!,
-          state: "starter",
-          failure: "protected",
-          canChoose: true,
-          onSetUp: NOOP,
-          onRetry: NOOP,
-          onBack: NOOP,
-        }),
-        "/",
-      ),
-      "setup-failed": inShell(
-        createElement(SetupScreen, {
-          repo: REPOS[0]!,
-          state: "empty",
-          failure: "forbidden",
-          canChoose: false,
-          onSetUp: NOOP,
-          onRetry: NOOP,
-          onBack: NOOP,
-        }),
-        "/",
-      ),
-      pull: inShell(
-        createElement(PullScreen, { target: PULL_TARGET, progress: { done: 142, total: 214 } }),
-        "/",
-      ),
-      "pull-failed": inShell(
-        createElement(PullFailedScreen, { target: PULL_TARGET, signedOut: false, onRetry: NOOP }),
-        "/",
-      ),
-      problem: inShell(
-        createElement(ProblemScreen, {
-          repo: REPOS[0]!,
-          state: "foreign",
-          canChoose: true,
-          onBack: NOOP,
-          onRetry: NOOP,
-        }),
-        "/",
-      ),
-      error: inShell(createElement(ErrorScreen, { signedOut: false, onRetry: NOOP }), "/"),
-      settings: inShell(settingsPage(REPO_SUMMARY, false), "/settings"),
-      "update-notice": withUpdateNotice(() =>
-        inShell(settingsPage(REPO_SUMMARY, false), "/settings"),
-      ),
-      offline: inShell(createElement(OfflinePage), "/offline"),
-      "settings-confirm": inShell(settingsPage(REPO_SUMMARY, true), "/settings"),
-      "settings-unsent": inShell(settingsPage(UNSENT_SUMMARY, false), "/settings"),
-      "sign-in": signedOut(),
-      components: renderToStaticMarkup(createElement(ComponentsGallery)),
-      editor: EDITOR_PAGE,
-    };
-    for (const [name, body] of Object.entries(pages)) {
-      for (const theme of THEMES) {
-        for (const mode of ["light", "dark"] as const) {
+    for (const theme of THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        for (const [name, body] of Object.entries(pagesFor({ theme, mode }))) {
           writeFileSync(
             path.join(CHUNKS, `shot-${name}-${theme}-${mode}.html`),
             pageDocument(body, { theme, mode }, assets),

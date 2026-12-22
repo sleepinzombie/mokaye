@@ -69,6 +69,14 @@ also sets the colour of the `theme-color` tags, which the phone's status bar tak
 values, including values the app does not know, so the two cannot drift apart. A value that is missing or not one the
 app knows falls back to its default.
 
+Settings changes the choices live. `useAppearance` (in `src/hooks`) reads the three keys through
+`lib/theme/appearance-store.ts`, saves a choice, and calls `applyAppearance`, which sets the same class, attributes and
+`theme-color` tags as the script. It listens for the `storage` event so another open tab follows, and for the system's
+`prefers-color-scheme` so `system` mode follows the operating system while the app is open. A choice of accent is kept
+as it is when the theme changes; until one is chosen the accent is the theme's own. Transitions are switched off for
+the frames in which the attributes change (`data-theme-switching` on the root), so every colour changes together.
+Signing out and wiping the device clears local storage, so the next load shows Paper with its own accent.
+
 ## Contrast
 
 Every text token must reach 4.5:1 against each surface it is drawn on, and the outlines that show a control (the
@@ -105,6 +113,9 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
+| `SegmentedControl` | A choice of one among a few short options, drawn as segments. A group of native radio buttons. |
+| `ChoiceCard` | A card that is one choice in a group, with a preview above its title. A native radio button. |
+| `Swatch`     | One colour in a group of colours to choose from. A native radio button, named in words. |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 

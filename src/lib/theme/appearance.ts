@@ -84,3 +84,26 @@ export const resolveAppearance = (saved: SavedAppearance, systemIsDark: boolean)
   const accent = isOneOf(ACCENTS, saved.accent) ? saved.accent : DEFAULT_ACCENT[theme];
   return { theme, dark: mode === "dark" || (mode === "system" && systemIsDark), accent };
 };
+
+/**
+ * Puts an appearance on the page: the `dark` class and the theme and accent attributes on the root
+ * element, and the colour of the `theme-color` tags, which is what the browser's title bar and an
+ * installed app's status bar take. The pre-paint script does the same before the first paint.
+ * @param doc - The document to change.
+ * @param appearance - What to show.
+ * @example
+ * applyAppearance(document, resolveAppearance({ theme: "studio" }, false));
+ */
+export const applyAppearance = (
+  doc: Pick<Document, "documentElement" | "querySelectorAll">,
+  appearance: Appearance,
+): void => {
+  const root = doc.documentElement;
+  root.classList.toggle("dark", appearance.dark);
+  root.setAttribute("data-theme", appearance.theme);
+  root.setAttribute("data-accent", appearance.accent);
+  const color = THEME_COLORS[appearance.theme][appearance.dark ? "dark" : "light"];
+  for (const meta of doc.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute("content", color);
+  }
+};

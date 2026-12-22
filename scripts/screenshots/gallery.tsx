@@ -5,7 +5,18 @@
  * accessibility run checks them too. Hover cannot be shown in a still picture, so it is not here.
  */
 
-import { Bold, CloudDownload, Italic, List, Plus, Star, Trash2 } from "lucide-react";
+import {
+  Bold,
+  CloudDownload,
+  Italic,
+  List,
+  Monitor,
+  Moon,
+  Plus,
+  Star,
+  Sun,
+  Trash2,
+} from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button/button";
@@ -14,6 +25,9 @@ import type { ButtonVariant } from "@/components/ui/button/button-classes";
 import { Card } from "@/components/ui/card/card";
 import { CardHeader } from "@/components/ui/card/card-header";
 import { Avatar } from "@/components/ui/avatar/avatar";
+import { ChoiceCard } from "@/components/ui/choice-card/choice-card";
+import { SegmentedControl } from "@/components/ui/segmented-control/segmented-control";
+import { Swatch } from "@/components/ui/swatch/swatch";
 import { Toolbar } from "@/components/ui/toolbar/toolbar";
 import { Chip } from "@/components/ui/chip/chip";
 import { IconButton } from "@/components/ui/icon-button/icon-button";
@@ -114,6 +128,50 @@ export const ComponentsGallery = () => (
           <IconButton icon={Italic} label="Italic" />
           <IconButton icon={List} label="Bullet list" />
         </Toolbar>
+      </Section>
+      <Section title="Choices">
+        <SegmentedControl
+          label="Mode"
+          value="light"
+          options={[
+            { value: "system", label: "System", icon: Monitor },
+            { value: "light", label: "Light", icon: Sun },
+            { value: "dark", label: "Dark", icon: Moon },
+          ]}
+          onChange={() => undefined}
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <ChoiceCard
+            name="gallery-choice"
+            value="one"
+            checked
+            onChange={() => undefined}
+            title="Chosen card"
+            description="The one that is on."
+            preview={<span className="bg-muted block h-16 rounded-lg" />}
+          />
+          <ChoiceCard
+            name="gallery-choice"
+            value="two"
+            checked={false}
+            onChange={() => undefined}
+            title="Other card"
+            description="One that is not."
+            preview={<span className="bg-muted block h-16 rounded-lg" />}
+          />
+        </div>
+        <div className="flex gap-3 p-1">
+          {["terracotta", "indigo", "blue", "emerald", "graphite"].map((accent) => (
+            <Swatch
+              key={accent}
+              name="gallery-accent"
+              accent={accent}
+              label={accent}
+              checked={accent === "indigo"}
+              onChange={() => undefined}
+            />
+          ))}
+        </div>
       </Section>
       <Section title="Avatars">
         <Examples label="Sizes">

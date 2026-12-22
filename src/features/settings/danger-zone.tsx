@@ -1,0 +1,65 @@
+/**
+ * @file The danger zone of Settings: the two actions that remove things from this device, each of which
+ * asks before it does anything.
+ */
+
+import { Notice } from "@/components/ui/notice/notice";
+import { Section } from "@/components/ui/section/section";
+import { DangerAction } from "@/features/settings/danger-action";
+import type { Confirmable } from "@/features/settings/settings-state";
+import type { RepoSummary } from "@/lib/content-repo/summary";
+
+/**
+ * Says what disconnecting does now, or why it cannot be done yet.
+ * @param summary - What is known about the repository, or null.
+ * @returns The sentence.
+ */
+const disconnectText = (summary: RepoSummary | null): string =>
+  summary && summary.unsentCount > 0
+    ? `${summary.unsentCount} ${summary.unsentCount === 1 ? "file has" : "files have"} changes that were not sent to GitHub, so this device cannot be disconnected yet.`
+    : "Removes the copy of your notes from this device and lets you choose a repository again. Your notes on GitHub are not changed.";
+
+/**
+ * Renders the danger zone.
+ * @param props - The component props.
+ * @param props.summary - What is known about the repository, or null when none is connected.
+ * @param props.disconnect - The state of disconnecting this device.
+ * @param props.wipe - The state of signing out and wiping this device.
+ * @returns The section.
+ */
+export const DangerZone = ({
+  summary,
+  disconnect,
+  wipe,
+}: {
+  summary: RepoSummary | null;
+  disconnect: Confirmable;
+  wipe: Confirmable;
+}) => (
+  <Section title="Danger zone" card danger>
+    <ul className="divide-border divide-y">
+      {summary && (
+        <DangerAction
+          title="Disconnect this device"
+          description={disconnectText(summary)}
+          ask="Disconnect"
+          confirm="Confirm: disconnect"
+          state={disconnect}
+          disabled={summary.unsentCount > 0}
+        />
+      )}
+      <DangerAction
+        title="Sign out and wipe this device"
+        description="Removes everything Mokaye keeps on this device, including your appearance choices, and signs you out. Your notes in the repository are not touched."
+        ask="Sign out and wipe"
+        confirm="Confirm: sign out and wipe"
+        state={wipe}
+      />
+    </ul>
+    {(disconnect.error ?? wipe.error) && (
+      <div className="mt-3">
+        <Notice tone="danger">{disconnect.error ?? wipe.error}</Notice>
+      </div>
+    )}
+  </Section>
+);
