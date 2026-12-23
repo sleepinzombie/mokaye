@@ -9,6 +9,7 @@
 import "@milkdown/crepe/theme/common/style.css";
 import "./editor.css";
 import "./block-menu.css";
+import "./popups.css";
 
 import { Crepe, CrepeFeature } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
