@@ -9,7 +9,7 @@
 import { createRoot } from "react-dom/client";
 
 import { MarkdownEditor } from "@/features/editor/markdown-editor";
-import { EDITOR_PAGE } from "./editor-page";
+import { EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
 
 /**
  * Ignores an edit, since nothing in a picture is saved.
@@ -23,6 +23,9 @@ if (!root) {
 
 createRoot(root).render(
   <div className="bg-background text-foreground fixed inset-0 flex flex-col">
-    <MarkdownEditor initialMarkdown={EDITOR_PAGE} onChange={IGNORE} />
+    <MarkdownEditor
+      initialMarkdown={root.dataset.page === "menu" ? EDITOR_MENU_PAGE : EDITOR_PAGE}
+      onChange={IGNORE}
+    />
   </div>,
 );

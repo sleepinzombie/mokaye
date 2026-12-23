@@ -41,6 +41,10 @@ const EDITOR_READY = "[role=toolbar]:not(.hidden)";
  * @property {string} [ready] - A selector that must match before the page is used, for a page that
  * builds itself in the browser. Opening fails with a message when it never does, so a picture or a
  * check of a loading screen never passes for the real one.
+ * @property {string} [click] - A selector for an element to click once the editor is ready, such as the
+ * code block's language button, to open what it opens.
+ * @property {string} [type] - Text to type at the end of the editor once it is ready, such as `/` to open
+ * the block menu. Opening fails when the menu never appears.
  */
 
 /** @type {Shot[]} */
@@ -65,6 +69,42 @@ export const SHOTS = [
   { name: "editor", width: 1440, height: 1500, focus: ".ProseMirror", ready: EDITOR_READY },
   { name: "editor-wide", width: 1920, height: 1100, focus: ".ProseMirror", ready: EDITOR_READY },
   { name: "editor-full", width: 1920, height: 1100, focus: ".ProseMirror", ready: EDITOR_READY },
+  {
+    name: "editor-menu",
+    file: "editor-menu",
+    width: 1440,
+    height: 800,
+    focus: ".ProseMirror",
+    ready: EDITOR_READY,
+    type: "/",
+  },
+  {
+    name: "editor-menu-filtered",
+    file: "editor-menu",
+    width: 1440,
+    height: 800,
+    focus: ".ProseMirror",
+    ready: EDITOR_READY,
+    type: "/he",
+  },
+  {
+    name: "editor-menu-phone",
+    file: "editor-menu",
+    width: 390,
+    height: 560,
+    focus: ".ProseMirror",
+    ready: EDITOR_READY,
+    type: "/",
+  },
+  {
+    name: "editor-language-picker",
+    file: "editor",
+    width: 1440,
+    height: 1500,
+    focus: ".ProseMirror",
+    ready: EDITOR_READY,
+    click: ".milkdown-code-block .language-button",
+  },
   { name: "settings-wide", width: 1920, height: 1800 },
   { name: "settings-full", width: 1920, height: 1800 },
   { name: "sign-in-phone", file: "sign-in", width: 390, height: 844 },
@@ -187,6 +227,86 @@ const settle = async (browser, sessionId, shot) => {
 };
 
 /**
+ * Clicks an element in the page and waits a moment for what it opens to draw.
+ * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
+ * @param {string} sessionId - The page.
+ * @param {Shot} shot - The view, with the selector to click.
+ * @returns {Promise<void>} Resolves once the click has been made and the page has drawn.
+ */
+const clickIn = async (browser, sessionId, shot) => {
+  const result = await browser.send(
+    "Runtime.evaluate",
+    {
+      expression: `(async () => {
+        const target = document.querySelector(${JSON.stringify(shot.click)});
+        if (!target) throw new Error(${JSON.stringify(`${shot.name}: nothing matched ${shot.click} to click.`)});
+        target.click();
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      })()`,
+      awaitPromise: true,
+    },
+    sessionId,
+  );
+  if (result.exceptionDetails) {
+    throw new Error(`${shot.name}: nothing matched ${shot.click} to click.`);
+  }
+};
+
+/**
+ * Starts a new line at the end of the editor, types some text on it and waits for the block menu it opens, so a picture or a
+ * check of the menu is of the real thing. The text goes in as the browser's own text input, as a
+ * keyboard would send it.
+ * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
+ * @param {string} sessionId - The page, showing the editor.
+ * @param {Shot} shot - The view, with the text to type.
+ * @returns {Promise<void>} Resolves when the menu is showing.
+ */
+const typeInEditor = async (browser, sessionId, shot) => {
+  await browser.send(
+    "Runtime.evaluate",
+    {
+      expression: `(() => {
+        const editor = document.querySelector(".ProseMirror");
+        editor.focus();
+        const range = document.createRange();
+        range.selectNodeContents(editor.lastElementChild);
+        range.collapse(false);
+        const selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      })()`,
+    },
+    sessionId,
+  );
+  const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" };
+  await browser.send("Input.dispatchKeyEvent", { type: "keyDown", ...enter }, sessionId);
+  await browser.send("Input.dispatchKeyEvent", { type: "keyUp", ...enter }, sessionId);
+  await browser.send("Input.insertText", { text: shot.type }, sessionId);
+  const result = await browser.send(
+    "Runtime.evaluate",
+    {
+      expression: `new Promise((resolve, reject) => {
+        const end = Date.now() + ${TIMEOUT};
+        const frame = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const tick = async () => {
+          if (document.querySelector('.milkdown-slash-menu[data-show="true"] [role=option]')) {
+            await frame();
+            resolve(true);
+          } else if (Date.now() > end) reject(new Error(${JSON.stringify(`${shot.name}: the block menu did not open.`)}));
+          else setTimeout(tick, 100);
+        };
+        tick();
+      })`,
+      awaitPromise: true,
+    },
+    sessionId,
+  );
+  if (result.exceptionDetails) {
+    throw new Error(`${shot.name}: the block menu did not open after typing ${shot.type}.`);
+  }
+};
+
+/**
  * Opens one view in one theme and mode in a new tab, at the view's size, and waits until it is ready.
  * @param {import("../lib/chrome.mjs").Connection} browser - The connection to Chrome.
  * @param {Shot} shot - The view.
@@ -209,5 +329,7 @@ export const openShot = async (browser, shot, { theme, mode }, scale) => {
   await browser.send("Page.navigate", { url: pathToFileURL(page).href }, sessionId);
   await loaded;
   await settle(browser, sessionId, shot);
+  if (shot.click) await clickIn(browser, sessionId, shot);
+  if (shot.type) await typeInEditor(browser, sessionId, shot);
   return { targetId, sessionId };
 };

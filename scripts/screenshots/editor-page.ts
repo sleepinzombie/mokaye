@@ -43,3 +43,10 @@ console.log(water * hours);
 | Saturday | Ridge walk | No |
 | Sunday | Lake and home | No |
 `;
+
+/** A short page for the block menu views, which end on a line the menu can open from. */
+export const EDITOR_MENU_PAGE = `# Weekend in the hills
+
+A short plan for the trip, with the things still to sort out.
+
+`;
