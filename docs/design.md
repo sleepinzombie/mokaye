@@ -145,6 +145,32 @@ written there, and `mark-image.test.ts` fails if they stop matching Paper's terr
 manifest's background and theme colours are Paper's light background, and the `theme-color` tags in the layout carry
 Paper's light and dark backgrounds until the script sets the ones for the chosen theme.
 
+## The block menu
+
+The menu that opens when `/` is typed on an empty line is drawn by our own component, through Crepe's `renderMenu`
+hook, so Crepe still decides when it opens, where it sits, which blocks match what was typed and what choosing one does.
+The blocks, the commands and the serializer are Crepe's and have not changed, apart from showing Heading 1 to 3 and
+leaving out Heading 4 to 6, Image and Math, which the app has no use for yet. The files are in
+`src/features/editor/block-menu`: `block-items.ts` says how each block is shown (a Lucide icon, a line about it, its
+Markdown shortcut, its section) and arranges Crepe's blocks into the Text, Lists and Advanced sections, `use-menu-keys.ts`
+handles the keyboard, and `slash-menu.tsx` and the small components beside it draw the filter row, the list, the section
+chips and the key hints.
+
+- Typing narrows the list: the text after the slash is in the page, and the filter row only shows it. Focus stays in the
+  editor, so a press on a row never takes it, and an open phone keyboard stays open.
+- The keys are the arrows (which wrap), Home, End, Return to insert and Escape to close. They are handled on the window
+  while the menu is open, before the editor sees them.
+- For assistive technology the editor is a `textbox`, and while the menu is open it names the list with `aria-controls`
+  and the selected block with `aria-activedescendant`. The list is a `listbox` of `option`s, and a status line says how
+  many blocks match.
+- From `lg` it is a popover next to the line, with the keyboard hints at the bottom. Below that it is a sheet along the
+  bottom of the editor's frame, above the toolbar and so above the keyboard, with chips that jump between sections.
+- The code block's language picker and Copy button and the link pop-ups take the same surface, fonts and focus ring in
+  `src/features/editor/popups.css`. The two small controls on a code block are always shown, because a phone has no hover.
+  Crepe marks the picker's rows as list items inside a listbox, so `accessibility.ts` marks them as options and names the
+  list.
+- `bun run screenshots editor-menu editor-menu-filtered editor-menu-phone editor-language-picker` opens each of them.
+
 ## Content width
 
 `data-width` on the root element (`comfortable`, `wide` or `full`) sets tokens in `globals.css`. `--content-max` is the

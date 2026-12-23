@@ -8,12 +8,15 @@
 
 import "@milkdown/crepe/theme/common/style.css";
 import "./editor.css";
+import "./block-menu.css";
+import "./popups.css";
 
 import { Crepe, CrepeFeature } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import { useEffect, useRef, useState } from "react";
 
 import { CODE_THEME } from "@/features/editor/code-theme";
+import { renderBlockMenu } from "@/features/editor/block-menu/block-menu-renderer";
 import { configureAccessibility } from "@/features/editor/accessibility";
 import { viewOf } from "@/features/editor/commands/cursor";
 import { configureSerializer } from "@/features/editor/serializer";
@@ -26,6 +29,8 @@ import { configureSerializer } from "@/features/editor/serializer";
  * @returns The editor, not yet created.
  */
 const buildEditor = (host: HTMLElement, initialMarkdown: string): Crepe => {
+  // The block menu is mounted in the editor's frame, so on a phone it can sit above the toolbar.
+  const frame = host.closest<HTMLElement>("[data-editor-frame]");
   const editor = new Crepe({
     root: host,
     defaultValue: initialMarkdown,
@@ -35,7 +40,20 @@ const buildEditor = (host: HTMLElement, initialMarkdown: string): Crepe => {
       [CrepeFeature.Latex]: false,
       [CrepeFeature.Toolbar]: false,
     },
-    featureConfigs: { [CrepeFeature.CodeMirror]: { theme: CODE_THEME } },
+    featureConfigs: {
+      [CrepeFeature.CodeMirror]: { theme: CODE_THEME },
+      [CrepeFeature.BlockEdit]: {
+        renderMenu: renderBlockMenu,
+        slashMenu: { root: frame ?? undefined },
+        textGroup: { h4: null, h5: null, h6: null },
+        listGroup: {
+          bulletList: { label: "Bullet list" },
+          orderedList: { label: "Numbered list" },
+          taskList: { label: "Checklist" },
+        },
+        advancedGroup: { image: null, math: null, codeBlock: { label: "Code block" } },
+      },
+    },
   });
   configureSerializer(editor);
   configureAccessibility(editor);

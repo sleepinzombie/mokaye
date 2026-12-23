@@ -73,9 +73,11 @@ with made-up content, and opens each one in Paper and Studio, each in light and 
 - **axe-core** runs with the WCAG 2.0, 2.1 and 2.2 rules at levels A and AA.
 - **A walk with the Tab key** starts at the top of the page and checks that every element that takes focus shows a
   focus ring and is not hidden behind something, such as the bottom bar, at the moment it has focus. A field that
-  takes typed text shows its caret instead, so it is not asked for a ring. The walk ends when focus leaves the page or
+  takes typed text shows its caret instead, so it is not asked for a ring, and the point that must stay visible is the
+  line the caret is on, not the middle of the field, because a menu may rightly cover the rest of a large editor. The walk ends when focus leaves the page or
   comes back to an element it already reached, and the run prints how many elements it reached, so a walk that never
-  started cannot pass unnoticed.
+  started cannot pass unnoticed. A view can open something first: the editor views type `/` to open the block menu, or
+  click the code block's language button, so what they open is checked too.
 
 Any problem fails the run. `bun run a11y <view...>` checks some views only. Four views are checked at a time, each in its own tab, which makes the run about a quarter faster than one view at a time with exactly the same findings; `--jobs <n>` changes that, and `--jobs 1` is the way to follow one view at a time. Each tab is given focus emulation, because a tab behind another would otherwise report that it has no focus.
 

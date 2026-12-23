@@ -21,7 +21,12 @@ import { $prose } from "@milkdown/kit/utils";
 export const EDITOR_LABEL = "Page text";
 
 /** The attributes the editing area gets on top of ProseMirror's own. */
-const EDITOR_ATTRIBUTES = { "aria-label": EDITOR_LABEL, tabindex: "0" };
+const EDITOR_ATTRIBUTES = {
+  role: "textbox",
+  "aria-multiline": "true",
+  "aria-label": EDITOR_LABEL,
+  tabindex: "0",
+};
 
 /**
  * Gives every list item block under an element the roles a list needs, leaving the ones that have them.
@@ -36,6 +41,20 @@ const fixListRoles = (root: HTMLElement): void => {
 };
 
 /**
+ * Names the code block's language list and marks its rows as options. Crepe marks the list as a listbox
+ * but its rows as list items, and gives the list no name, so a screen reader cannot use it.
+ * @param root - The editor's root element.
+ */
+const fixLanguagePicker = (root: HTMLElement): void => {
+  for (const list of root.querySelectorAll<HTMLElement>(".language-list")) {
+    if (!list.hasAttribute("aria-label")) list.setAttribute("aria-label", "Languages");
+    for (const row of list.querySelectorAll<HTMLElement>(':scope > [role="listitem"]')) {
+      row.setAttribute("role", "option");
+    }
+  }
+};
+
+/**
  * Fixes the list roles after a change, when a list item may have been added.
  * @param view - The editor view.
  */
@@ -44,13 +63,26 @@ const fixListRolesOf = (view: EditorView): void => {
 };
 
 /**
- * Builds the plugin's view, which fixes the list roles when the editor starts and after each change.
+ * Builds the plugin's view, which fixes the list roles when the editor starts and after each change, and
+ * the language picker when it opens, which is not a change to the editor's own state.
  * @param view - The editor view.
  * @returns The plugin view.
  */
 const pluginView = (view: EditorView) => {
   fixListRoles(view.dom);
-  return { update: fixListRolesOf };
+
+  /**
+   * Fixes the language picker after the editor's elements change.
+   */
+  const onMutation = (): void => fixLanguagePicker(view.dom);
+  const picker = new MutationObserver(onMutation);
+  picker.observe(view.dom, { childList: true, subtree: true });
+
+  /**
+   * Stops watching when the editor is destroyed.
+   */
+  const destroy = (): void => picker.disconnect();
+  return { update: fixListRolesOf, destroy };
 };
 
 /** The plugin, in the form Milkdown takes. */

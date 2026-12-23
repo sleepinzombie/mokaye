@@ -100,6 +100,10 @@ const builtAssets = (): { css: string[]; fonts: string } => {
 const EDITOR_PAGE =
   '<link rel="stylesheet" href="shot-editor.css"><div id="root"></div><script src="shot-editor.js"></script>';
 
+/** The editor page that opens on a short page, so the block menu has room below the line it opens from. */
+const EDITOR_MENU_PAGE =
+  '<link rel="stylesheet" href="shot-editor.css"><div id="root" data-page="menu"></div><script src="shot-editor.js"></script>';
+
 /** The theme and mode a page is drawn in. */
 type Variant = { theme: ThemeName; mode: "light" | "dark"; width: Width };
 
@@ -293,6 +297,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "sign-in": signedOut(),
   components: renderToStaticMarkup(createElement(ComponentsGallery)),
   editor: EDITOR_PAGE,
+  "editor-menu": EDITOR_MENU_PAGE,
   "editor-wide": EDITOR_PAGE,
   "editor-full": EDITOR_PAGE,
   "settings-wide": inShell(

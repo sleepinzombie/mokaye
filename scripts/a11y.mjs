@@ -69,7 +69,19 @@ const DESCRIBE_FOCUS = `(() => {
   const textEntry = element.isContentEditable || element.tagName === "TEXTAREA" ||
     (element.tagName === "INPUT" && !kinds.includes(element.type));
   const box = element.getBoundingClientRect();
-  const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  let x = box.left + box.width / 2;
+  let y = box.top + box.height / 2;
+  // The focus indicator of a text field is its caret, so that is the point that must stay visible.
+  if (element.isContentEditable) {
+    const anchor = getSelection()?.anchorNode;
+    const line = anchor?.nodeType === 1 ? anchor : anchor?.parentElement;
+    if (line && element.contains(line)) {
+      const at = line.getBoundingClientRect();
+      x = at.left + Math.min(8, at.width / 2);
+      y = at.top + at.height / 2;
+    }
+  }
+  const hit = document.elementFromPoint(x, y);
   const obscured = box.width > 0 && box.height > 0 && hit !== null && !element.contains(hit) && !hit.contains(element);
   const name = (element.getAttribute("aria-label") || element.innerText || element.getAttribute("title") || "")
     .trim().replace(/\\s+/g, " ").slice(0, 40);

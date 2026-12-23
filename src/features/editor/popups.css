@@ -1,0 +1,107 @@
+/* The other pop-ups that share Crepe's styles take the block menu's surface, fonts and focus ring: the
+   code block's language picker and Copy button, and the link preview and editor. The two small controls on a
+   code block are always shown, because on a phone there is no hover to reveal them. */
+.milkdown .milkdown-code-block .tools .language-button,
+.milkdown .milkdown-code-block .tools .tools-button-group button {
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 1;
+}
+
+.milkdown .milkdown-code-block .tools .language-button {
+  margin-bottom: 8px;
+}
+
+.milkdown .milkdown-code-block .tools .language-button:hover,
+.milkdown .milkdown-code-block .tools .tools-button-group button:hover {
+  background: color-mix(in oklch, var(--foreground) 14%, transparent);
+}
+
+.milkdown .milkdown-code-block .tools .language-button:focus-visible,
+.milkdown .milkdown-code-block .tools .tools-button-group button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.milkdown .milkdown-code-block .tools .tools-button-group button svg,
+.milkdown .milkdown-code-block .tools .language-button .expand-icon svg {
+  fill: currentColor;
+  color: currentColor;
+}
+
+.milkdown .milkdown-code-block .list-wrapper {
+  width: 15rem;
+  padding-top: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--popover);
+  box-shadow: 0 18px 44px -12px color-mix(in oklch, #000 32%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.milkdown .milkdown-code-block .language-list {
+  height: min(20rem, 50dvh);
+  padding: 0 6px 6px;
+}
+
+.milkdown .milkdown-code-block .language-list-item {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.milkdown .milkdown-code-block .language-list-item:hover,
+.milkdown .milkdown-code-block .language-list-item:focus-visible {
+  background: var(--accent);
+}
+
+.milkdown .milkdown-code-block .language-list-item:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.milkdown .milkdown-code-block .search-box {
+  border-radius: 8px;
+  outline: 1px solid var(--control-border);
+}
+
+.milkdown .milkdown-code-block .search-box .search-input {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 14px;
+}
+
+.milkdown .milkdown-code-block .search-box:has(input:focus) {
+  outline: 2px solid var(--ring);
+}
+
+.milkdown .milkdown-link-preview > .link-preview,
+.milkdown .milkdown-link-edit > .link-edit {
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--popover);
+  box-shadow: 0 12px 32px -10px color-mix(in oklch, #000 32%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.milkdown .milkdown-link-preview > .link-preview > .link-icon > svg,
+.milkdown .milkdown-link-preview > .link-preview > .button > svg,
+.milkdown .milkdown-link-edit svg {
+  color: var(--muted-foreground);
+  fill: var(--muted-foreground);
+}
+
+.milkdown .milkdown-link-preview > .link-preview > .link-icon:hover,
+.milkdown .milkdown-link-preview > .link-preview > .button:hover {
+  background: var(--accent);
+}
