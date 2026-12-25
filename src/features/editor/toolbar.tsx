@@ -7,7 +7,7 @@
 
 "use client";
 
-import type { Crepe } from "@milkdown/crepe";
+import type { CrepeBuilder } from "@milkdown/crepe/builder";
 import type { EditorState } from "@milkdown/kit/prose/state";
 
 import { IconButton } from "@/components/ui/icon-button/icon-button";
@@ -30,7 +30,7 @@ export const Toolbar = ({
   state,
   visible,
 }: {
-  crepe: Crepe | null;
+  crepe: CrepeBuilder | null;
   state: EditorState | null;
   visible: boolean;
 }) => {

@@ -11,7 +11,7 @@
  *   ProseMirror ignores those, so editing and the Markdown it writes are untouched.
  */
 
-import type { Crepe } from "@milkdown/crepe";
+import type { CrepeBuilder } from "@milkdown/crepe/builder";
 import { indentPlugin } from "@milkdown/kit/plugin/indent";
 import { Plugin } from "@milkdown/kit/prose/state";
 import type { EditorView } from "@milkdown/kit/prose/view";
@@ -97,7 +97,7 @@ const accessibility = $prose(
  * effect at once, so the promise it returns has nothing left to wait for.
  * @param crepe - The editor, before `create()` is called.
  */
-export const configureAccessibility = (crepe: Crepe): void => {
+export const configureAccessibility = (crepe: CrepeBuilder): void => {
   crepe.editor.use(accessibility);
   void crepe.editor.remove(indentPlugin);
 };

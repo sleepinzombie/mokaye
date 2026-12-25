@@ -4,7 +4,7 @@
  * uses the answers to show which buttons are pressed and which are relevant.
  */
 
-import type { Crepe } from "@milkdown/crepe";
+import type { CrepeBuilder } from "@milkdown/crepe/builder";
 import { editorViewCtx } from "@milkdown/kit/core";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import type { EditorView } from "@milkdown/kit/prose/view";
@@ -16,7 +16,7 @@ import type { ListName } from "@/features/editor/commands/types";
  * @param crepe - The editor.
  * @returns Its view.
  */
-export const viewOf = (crepe: Crepe): EditorView => crepe.editor.ctx.get(editorViewCtx);
+export const viewOf = (crepe: CrepeBuilder): EditorView => crepe.editor.ctx.get(editorViewCtx);
 
 /**
  * Tells whether a mark applies at the cursor, or to the whole selection.
