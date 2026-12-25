@@ -4,6 +4,29 @@ The look of the app is a set of CSS custom properties (tokens) on the `<html>` e
 accent each set their own tokens and nothing else, so any combination works. Components use only the tokens, through
 Tailwind utilities such as `bg-background`, `text-muted-foreground` and `bg-primary`, and never name a colour.
 
+## Principles
+
+These are what the rest of this guide follows, and what a new screen is checked against.
+
+1. **The page is the interface.** Chrome is quiet and steps back while someone writes. Paper sets the
+   writing in a reading serif and keeps every control in the sans ([Fonts](#fonts), [The editor](#the-editor)).
+2. **One accent, used sparingly.** The accent marks only what can be used or is current: primary buttons, links, the focus
+   ring, the selection, checked boxes and the active destination. Everything else is neutral. Any accent works with any
+   theme ([The three layers](#the-three-layers)).
+3. **Hierarchy through type and space, not boxes.** Size, weight and spacing say what matters before a border or a shadow
+   does. Where a box is needed it is a hairline or a soft panel, and it comes from a shared component
+   ([Shared components](#shared-components)).
+4. **The phone is first-class.** Touch targets are at least 44px on a phone, the toolbar and the block menu sit above the
+   keyboard, the shell never scrolls the page, and nothing relies on hover ([The shell](#the-shell),
+   [The block menu](#the-block-menu)).
+5. **Calm motion.** Movement explains a change and is short, 120ms for a press, 180ms for a menu, 260ms for a sheet, on one
+   easing. It stops for anyone who asks for less. The durations are tokens in `src/app/globals.css`.
+6. **Instant.** Screens read the copy on the device and never wait for the network, so there is nothing to show a spinner
+   for after the first download. A control that does work shows it without moving the page.
+7. **Accessible and fast, by measurement.** Text meets 4.5:1 and controls 3:1 in every theme, mode and accent, every screen
+   is checked with axe-core and the Tab key, and every page has a size budget
+   ([Contrast](#contrast), [performance-and-accessibility.md](performance-and-accessibility.md)).
+
 ## The three layers
 
 | Layer | Set by | Sets | Values |
