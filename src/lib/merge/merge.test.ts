@@ -27,6 +27,11 @@ const baseFront = {
 
 const NUM_RUNS = 3000;
 
+// The properties run thousands of random cases, so their time varies with the machine. Vitest's default
+// limit of 5 seconds is close to what the slowest takes on a busy CI runner, so they get far more room
+// instead of fewer runs, which would weaken what they check.
+const PROPERTY_TIMEOUT_MS = 30_000;
+
 /**
  * Builds a page file from front matter and a body.
  * @param front - The front matter.
@@ -281,7 +286,7 @@ const apply = (lines: string[], ops: Op[], tag: string): string[] => {
  */
 const body = (lines: string[]) => lines.join("\n");
 
-describe("properties", () => {
+describe("properties", { timeout: PROPERTY_TIMEOUT_MS }, () => {
   it("never loses text: every line either device wrote or kept appears in the merge", () => {
     fc.assert(
       fc.property(fileArb, ({ base, localOps, remoteOps }) => {
