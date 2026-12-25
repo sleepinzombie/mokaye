@@ -4,6 +4,7 @@
  * own handler.
  */
 
+import type { LucideIcon } from "lucide-react";
 import type { callCommand } from "@milkdown/kit/utils";
 
 /**
@@ -30,8 +31,8 @@ export type Behaviour =
 export type ToolbarAction = {
   /** Stable key, also used for tests. */
   id: string;
-  /** Text on the button. */
-  label: string;
+  /** The icon on the button. */
+  icon: LucideIcon;
   /** Spoken name and tooltip. */
   title: string;
   /** What pressing the button does. */

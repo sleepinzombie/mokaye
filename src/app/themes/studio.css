@@ -1,0 +1,60 @@
+/*
+ * Studio, the alternative theme: neutral and precise, Geist Sans throughout, a calm raised panel with
+ * a soft shadow and no texture. It sets the same tokens as Paper (and so must set every one of them,
+ * because Paper's values apply underneath), and takes its brand colour from the accent scale.
+ */
+
+[data-theme="studio"] {
+  --background: #ffffff;
+  --surface: #f3f3f1;
+  --canvas: #f3f3f1;
+  --foreground: #18181b;
+  --muted: #ececea;
+  --muted-foreground: #66666d;
+  --accent: #ececea;
+  --accent-foreground: #18181b;
+  --border: color-mix(in oklch, #18181b 9%, transparent);
+  --input: color-mix(in oklch, #18181b 12%, transparent);
+  --control-border: #82828b;
+  --primary: var(--accent-600);
+  --primary-hover: var(--accent-700);
+  --primary-foreground: #ffffff;
+  --primary-subtle: var(--accent-50);
+  --ring: var(--accent-500);
+  --destructive: #c62828;
+  --success: #146c33;
+  --warning: #92400e;
+  --popover: #ffffff;
+  --theme-display: var(--font-geist-sans), system-ui, sans-serif;
+  --theme-body: var(--font-geist-sans), system-ui, sans-serif;
+  --theme-body-size: 16px;
+  --theme-body-leading: 1.7;
+  --theme-heading-weight: 600;
+  --shadow-panel: 0 1px 2px rgb(24 24 27 / 0.04), 0 4px 16px -6px rgb(24 24 27 / 0.06);
+  --grain: none;
+}
+
+[data-theme="studio"].dark {
+  --background: #111113;
+  --surface: #09090b;
+  --canvas: #09090b;
+  --foreground: #ececef;
+  --muted: #1c1c1f;
+  --muted-foreground: #8a8a93;
+  --accent: #1f1f23;
+  --accent-foreground: #fafafa;
+  --border: color-mix(in oklch, #ffffff 9%, transparent);
+  --input: color-mix(in oklch, #ffffff 12%, transparent);
+  --control-border: #70707a;
+  --primary: var(--accent-400);
+  --primary-hover: var(--accent-300);
+  --primary-foreground: #09090b;
+  --primary-subtle: color-mix(in oklch, var(--accent-500) 16%, transparent);
+  --ring: var(--accent-400);
+  --destructive: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --popover: #19191c;
+  --shadow-panel: 0 0 0 1px rgb(0 0 0 / 0.5), 0 8px 30px -10px rgb(0 0 0 / 0.6);
+  --grain: none;
+}

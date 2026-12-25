@@ -1,0 +1,329 @@
+/**
+ * @file Renders the screens for the screenshots to static HTML files, using the app's own components
+ * and the made-up content in `fixtures.ts`. It runs under Vitest, which gives it the app's import
+ * alias, and is started by `scripts/screenshots/run.mjs`, which needs a built app first because the
+ * pages link the built stylesheet and fonts.
+ *
+ * The pages are written into the build's chunk folder, so the stylesheet's relative font addresses
+ * resolve and the pictures use the same typeface as the app.
+ */
+
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, it, vi } from "vitest";
+
+// The page the render pretends to be on, read by the components that follow the address.
+const where = vi.hoisted(() => ({ path: "/" }));
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  /**
+   * The address of the page being rendered.
+   * @returns The path.
+   */
+  usePathname: () => where.path,
+}));
+
+// Whether the update notice shows, which the real hook decides from the service worker.
+const worker = vi.hoisted(() => ({
+  updateReady: false,
+  /**
+   * Does nothing, because nobody clicks in a picture.
+   */
+  applyUpdate: () => {},
+}));
+
+vi.mock("@/hooks/use-service-worker", () => ({
+  /**
+   * Reports whether a new version is waiting.
+   * @returns The state the notice reads.
+   */
+  useServiceWorker: () => worker,
+}));
+
+import OfflinePage from "@/app/offline/page";
+import { AppShell } from "@/components/shell/app-shell";
+import { SignInScreen } from "@/components/shell/sign-in-screen";
+import { ChooseScreen } from "@/features/repo-setup/choose-screen";
+import { ErrorScreen } from "@/features/repo-setup/error-screen";
+import { InstallScreen } from "@/features/repo-setup/install-screen";
+import { ProblemScreen } from "@/features/repo-setup/problem-screen";
+import { PullFailedScreen } from "@/features/repo-setup/pull-failed-screen";
+import { PullScreen } from "@/features/repo-setup/pull-screen";
+import { SetupScreen } from "@/features/repo-setup/setup-screen";
+import { SettingsView } from "@/features/settings/settings-view";
+import { accountProps, confirmable } from "@/features/settings/settings-state";
+import { AuthContext } from "@/hooks/use-auth";
+import type { RepoSummary } from "@/lib/content-repo/summary";
+import { DEFAULT_ACCENT, THEMES, type ThemeName, type Width } from "@/lib/theme/appearance";
+
+import { ComponentsGallery } from "./gallery";
+import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
+import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
+
+const CHUNKS = path.join(".next", "static", "chunks");
+
+/**
+ * Does nothing, for the buttons of a picture that nobody clicks.
+ */
+const NOOP = (): void => {};
+
+/** The custom properties the fonts are given, one class each, which the page's root element needs. */
+const FONT_VARIABLES = [
+  "--font-geist-sans",
+  "--font-geist-serif",
+  "--font-newsreader",
+  "--font-geist-mono",
+];
+
+/**
+ * Finds the built stylesheets and the classes that set the font variables. The build splits the styles
+ * over several files, and the page needs all of them.
+ * @returns The stylesheets' file names, and the class names for the fonts.
+ */
+const builtAssets = (): { css: string[]; fonts: string } => {
+  const css = readdirSync(CHUNKS).filter((name) => name.endsWith(".css"));
+  const text = css.map((name) => readFileSync(path.join(CHUNKS, name), "utf8")).join("\n");
+  const classes = FONT_VARIABLES.map(
+    (variable) => new RegExp(`\\.([\\w-]+)\\{${variable}:`).exec(text)?.[1],
+  );
+  if (css.length === 0 || classes.some((name) => !name)) {
+    throw new Error("Build the app first: the stylesheets or their font classes were not found.");
+  }
+  return { css, fonts: classes.join(" ") };
+};
+
+/** The editor page: it loads the bundle that `run.mjs` builds from `editor-entry.tsx` and its styles. */
+const EDITOR_PAGE =
+  '<link rel="stylesheet" href="shot-editor.css"><div id="root"></div><script src="shot-editor.js"></script>';
+
+/** The editor page that opens on a short page, so the block menu has room below the line it opens from. */
+const EDITOR_MENU_PAGE =
+  '<link rel="stylesheet" href="shot-editor.css"><div id="root" data-page="menu"></div><script src="shot-editor.js"></script>';
+
+/** The theme and mode a page is drawn in. */
+type Variant = { theme: ThemeName; mode: "light" | "dark"; width: Width };
+
+/**
+ * Builds the state of an action that asks first, for a picture of it.
+ * @param confirming - Whether it is asking.
+ * @returns The state, with buttons that do nothing.
+ */
+const asking = (confirming: boolean) => confirmable(confirming, false, null, NOOP, NOOP, NOOP);
+
+/**
+ * Builds the Settings screen with the repository section filled in, because the real section reads
+ * the local database, which the static render does not have. The appearance shows the theme and mode
+ * the page is drawn in, as the real screen would.
+ * @param summary - The repository to show.
+ * @param confirming - Whether the second click of Disconnect is being asked for.
+ * @param variant - The theme and mode the page is drawn in.
+ * @returns The Settings screen.
+ */
+const settingsPage = (summary: RepoSummary, confirming: boolean, variant: Variant): ReactElement =>
+  createElement(SettingsView, {
+    appearance: {
+      mode: variant.mode,
+      theme: variant.theme,
+      accent: DEFAULT_ACCENT[variant.theme],
+      dark: variant.mode === "dark",
+      width: variant.width,
+      setMode: NOOP,
+      setTheme: NOOP,
+      setAccent: NOOP,
+      setWidth: NOOP,
+    },
+    loaded: true,
+    summary,
+    account: accountProps(LOGIN, false, null, NOOP),
+    disconnect: asking(confirming),
+    wipe: asking(false),
+  });
+
+/**
+ * Renders a screen with the update notice showing.
+ * @param render - Renders the screen.
+ * @returns The HTML.
+ */
+const withUpdateNotice = (render: () => string): string => {
+  worker.updateReady = true;
+  try {
+    return render();
+  } finally {
+    worker.updateReady = false;
+  }
+};
+
+/**
+ * Renders a screen inside the app's shell, as it is when someone is signed in.
+ * @param screen - The screen's content.
+ * @param pathname - The address the screen is shown at.
+ * @returns The HTML of the shell and the screen.
+ */
+const inShell = (screen: ReactElement, pathname: string): string => {
+  where.path = pathname;
+  return renderToStaticMarkup(
+    createElement(
+      AuthContext.Provider,
+      { value: { status: "signed-in", login: LOGIN } },
+      createElement(AppShell, null, screen),
+    ),
+  );
+};
+
+/**
+ * Renders the screen a stranger sees, which fills the window and has no shell around it.
+ * @returns The HTML of the screen.
+ */
+const signedOut = (): string => {
+  where.path = "/";
+  return renderToStaticMarkup(createElement(SignInScreen));
+};
+
+/**
+ * Wraps a screen in a complete document, in one theme and colour mode, with the attributes the app's
+ * own script sets before the first paint.
+ * @param body - The HTML of the screen.
+ * @param variant - The theme and the colour mode.
+ * @param variant.theme - `paper` or `studio`.
+ * @param variant.mode - `light` or `dark`.
+ * @param width - The content width the page is drawn at.
+ * @param assets - The built stylesheets and font classes.
+ * @param assets.css - The stylesheets' file names.
+ * @param assets.fonts - The classes that set the font variables.
+ * @returns The document.
+ */
+const pageDocument = (
+  body: string,
+  { theme, mode }: { theme: ThemeName; mode: "light" | "dark" },
+  width: Width,
+  assets: { css: string[]; fonts: string },
+): string =>
+  `<!doctype html><html lang="en" data-theme="${theme}" data-accent="${DEFAULT_ACCENT[theme]}" data-width="${width}" class="${assets.fonts}${mode === "dark" ? " dark" : ""}"><head><meta charset="utf-8"><title>Mokaye</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">${assets.css.map((name) => `<link rel="stylesheet" href="${name}">`).join("")}</head><body>${body}</body></html>`;
+
+/**
+ * Says which content width a view is drawn at: the views named for one, or comfortable.
+ * @param name - The view's name.
+ * @returns The width.
+ */
+const widthOf = (name: string): Width =>
+  name.endsWith("-wide") ? "wide" : name.endsWith("-full") ? "full" : "comfortable";
+
+/**
+ * Renders every screen as HTML, as it looks in one theme and mode.
+ * @param variant - The theme and mode the screens are drawn in.
+ * @returns The HTML of each screen, by its name.
+ */
+const pagesFor = (variant: Variant): Record<string, string> => ({
+  choose: inShell(createElement(ChooseScreen, { repos: [...REPOS], onPick: NOOP }), "/"),
+  install: inShell(createElement(InstallScreen, { appSlug: "mokaye", onRetry: NOOP }), "/"),
+  setup: inShell(
+    createElement(SetupScreen, {
+      repo: REPOS[0]!,
+      state: "starter",
+      failure: null,
+      canChoose: true,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  "setup-readonly": inShell(
+    createElement(SetupScreen, {
+      repo: { ...REPOS[0]!, canWrite: false },
+      state: "empty",
+      failure: null,
+      canChoose: true,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  "setup-protected": inShell(
+    createElement(SetupScreen, {
+      repo: REPOS[0]!,
+      state: "starter",
+      failure: "protected",
+      canChoose: true,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  "setup-failed": inShell(
+    createElement(SetupScreen, {
+      repo: REPOS[0]!,
+      state: "empty",
+      failure: "forbidden",
+      canChoose: false,
+      onSetUp: NOOP,
+      onRetry: NOOP,
+      onBack: NOOP,
+    }),
+    "/",
+  ),
+  pull: inShell(
+    createElement(PullScreen, { target: PULL_TARGET, progress: { done: 142, total: 214 } }),
+    "/",
+  ),
+  "pull-failed": inShell(
+    createElement(PullFailedScreen, { target: PULL_TARGET, signedOut: false, onRetry: NOOP }),
+    "/",
+  ),
+  problem: inShell(
+    createElement(ProblemScreen, {
+      repo: REPOS[0]!,
+      state: "foreign",
+      canChoose: true,
+      onBack: NOOP,
+      onRetry: NOOP,
+    }),
+    "/",
+  ),
+  error: inShell(createElement(ErrorScreen, { signedOut: false, onRetry: NOOP }), "/"),
+  settings: inShell(settingsPage(REPO_SUMMARY, false, variant), "/settings"),
+  "update-notice": withUpdateNotice(() =>
+    inShell(settingsPage(REPO_SUMMARY, false, variant), "/settings"),
+  ),
+  offline: inShell(createElement(OfflinePage), "/offline"),
+  "settings-confirm": inShell(settingsPage(REPO_SUMMARY, true, variant), "/settings"),
+  "settings-unsent": inShell(settingsPage(UNSENT_SUMMARY, false, variant), "/settings"),
+  "sign-in": signedOut(),
+  components: renderToStaticMarkup(createElement(ComponentsGallery)),
+  editor: EDITOR_PAGE,
+  "editor-menu": EDITOR_MENU_PAGE,
+  "editor-wide": EDITOR_PAGE,
+  "editor-full": EDITOR_PAGE,
+  "settings-wide": inShell(
+    settingsPage(REPO_SUMMARY, false, { ...variant, width: "wide" }),
+    "/settings",
+  ),
+  "settings-full": inShell(
+    settingsPage(REPO_SUMMARY, false, { ...variant, width: "full" }),
+    "/settings",
+  ),
+});
+
+describe("screenshot pages", () => {
+  it("renders every screen, in light and dark", () => {
+    const assets = builtAssets();
+    for (const theme of THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        for (const [name, body] of Object.entries(
+          pagesFor({ theme, mode, width: "comfortable" }),
+        )) {
+          writeFileSync(
+            path.join(CHUNKS, `shot-${name}-${theme}-${mode}.html`),
+            pageDocument(body, { theme, mode }, widthOf(name), assets),
+          );
+        }
+      }
+    }
+  });
+});

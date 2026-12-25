@@ -1,21 +1,67 @@
 /**
- * @file The Settings screen. It holds the Account section for now; the other sections arrive with
- * the features they control.
+ * @file The Settings screen with its state: the saved appearance, what is on this device, and the
+ * actions that sign out or disconnect.
  */
 
 "use client";
 
-import { AccountSection } from "@/features/settings/account-section";
+import { useState } from "react";
+
+import { accountProps, confirmable } from "@/features/settings/settings-state";
+import { SettingsView } from "@/features/settings/settings-view";
+import { useDisconnect } from "@/features/settings/use-disconnect";
+import { useRepoSummary } from "@/features/settings/use-repo-summary";
+import { useSignOut } from "@/features/settings/use-sign-out";
+import { useAppearance } from "@/hooks/use-appearance";
+import { useAuth } from "@/hooks/use-auth";
 
 /**
- * Renders the Settings screen, scrolling inside the shell.
+ * Renders the Settings screen.
  * @returns The screen.
  */
-export const SettingsPage = () => (
-  <div className="flex-1 overflow-y-auto px-4 py-6 lg:px-10">
-    <div className="mx-auto flex max-w-xl flex-col gap-8">
-      <h1 className="text-xl font-semibold tracking-tight">Settings</h1>
-      <AccountSection />
-    </div>
-  </div>
-);
+export const SettingsPage = () => {
+  const appearance = useAppearance();
+  const auth = useAuth();
+  const { summary, loaded } = useRepoSummary();
+  const disconnect = useDisconnect();
+  const signOut = useSignOut();
+  const [askDisconnect, setAskDisconnect] = useState(false);
+  const [askWipe, setAskWipe] = useState(false);
+  const [wiping, setWiping] = useState(false);
+
+  return (
+    <SettingsView
+      appearance={appearance}
+      loaded={loaded}
+      summary={summary}
+      account={accountProps(
+        auth.status === "signed-in" ? auth.login : null,
+        signOut.busy,
+        wiping ? null : signOut.error,
+        () => {
+          setWiping(false);
+          void signOut.signOut(false);
+        },
+      )}
+      disconnect={confirmable(
+        askDisconnect,
+        disconnect.busy,
+        disconnect.error,
+        () => setAskDisconnect(true),
+        () => setAskDisconnect(false),
+        () => void disconnect.disconnect(),
+      )}
+      wipe={confirmable(
+        askWipe,
+        signOut.busy,
+        wiping ? signOut.error : null,
+        () => setAskWipe(true),
+        () => setAskWipe(false),
+        () => {
+          setWiping(true);
+          void signOut.signOut(true);
+        },
+      )}
+    />
+  );
+};

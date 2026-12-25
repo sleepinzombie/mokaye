@@ -22,7 +22,9 @@ jobs:
   checks:
     name: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The performance and accessibility runs open the built app in Chrome many times, a minute or two
+    # each on a runner, on top of the build and the other checks.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,6 +60,26 @@ jobs:
         run: |
           bun run start &
           bun run smoke http://localhost:3000 --wait 60
+
+      # Opens the built app in headless Chrome, takes the whole network away and reloads. It starts
+      # and stops its own server on a free port, with made-up settings, and fakes the sign-in and
+      # GitHub in the browser, so it needs no secret and does not touch the server above.
+      - name: Offline check
+        run: bun run offline-check
+
+      # Opens the built app as a first visit on a slowed processor and a slow mobile network, and
+      # fails when a page downloads more than its budget in scripts/perf/budgets.json. The times go
+      # into the job summary beside the recorded baseline but never fail the job, because they vary
+      # from run to run. A size is the same on every run, so one run per page is enough here and
+      # saves a minute; locally the default is three runs, for steadier times. Like the offline
+      # check, it starts its own server with made-up settings.
+      - name: Performance budgets
+        run: bun run perf --runs 1
+
+      # Runs axe-core on every screen the screenshot tool renders, in light and dark, and walks each
+      # one with the Tab key, failing on any accessibility problem.
+      - name: Accessibility check
+        run: bun run a11y
 
   leak-check:
     name: leak-check

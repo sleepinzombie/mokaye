@@ -1,15 +1,14 @@
 /**
- * @file Draws the Mokaye mark, an indigo tile with a white "M", as a PNG. The favicon, the Apple touch
+ * @file Draws the Mokaye mark, a terracotta tile with a paper-coloured "M", as a PNG. The favicon, the Apple touch
  * icon and the icons in the web app manifest all call it, so the mark is defined in one place.
  */
 
 import { ImageResponse } from "next/og";
 
-// These images are rendered on the server without any stylesheet, so the design tokens in
-// `globals.css` are out of reach here. The values match the light theme's `--primary` (indigo 600)
-// and `--primary-foreground`.
-const TILE_COLOR = "#4f46e5";
-const GLYPH_COLOR = "#ffffff";
+// These images are rendered on the server without any stylesheet, so the design tokens are out of
+// reach here. The values are Paper's: terracotta 600, which is its `--primary` in light mode, and its
+// `--primary-foreground`. `mark-image.test.ts` fails if they drift from the CSS.
+export const MARK_COLORS = { tile: "#a14420", glyph: "#fff9f2" } as const;
 
 /** How the mark is cropped, which depends on where the image is shown. */
 export type MarkShape = "rounded" | "full-bleed" | "maskable";
@@ -41,7 +40,7 @@ export const renderMark = (size: number, shape: MarkShape) =>
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: TILE_COLOR,
+        background: MARK_COLORS.tile,
         borderRadius: shape === "rounded" ? "22%" : 0,
       }}
     >
@@ -49,7 +48,7 @@ export const renderMark = (size: number, shape: MarkShape) =>
         <polyline
           points="27,71 27,30 50,56 73,30 73,71"
           fill="none"
-          stroke={GLYPH_COLOR}
+          stroke={MARK_COLORS.glyph}
           strokeWidth="10"
           strokeLinecap="round"
           strokeLinejoin="round"

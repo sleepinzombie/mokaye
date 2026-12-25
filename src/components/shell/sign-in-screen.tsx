@@ -5,10 +5,14 @@
 
 "use client";
 
+import { NotebookPen } from "lucide-react";
 import { usePathname } from "next/navigation";
 
+import { ButtonLink } from "@/components/ui/button/button-link";
+import { MessagePanel } from "@/components/ui/message-panel/message-panel";
+
 /**
- * Renders the sign-in screen.
+ * Renders the sign-in screen: the app's name, one line about it and the button that starts sign-in.
  * @returns The screen.
  */
 export const SignInScreen = () => {
@@ -16,18 +20,19 @@ export const SignInScreen = () => {
   const href = `/auth/login?returnTo=${encodeURIComponent(pathname)}`;
 
   return (
-    <main className="bg-background text-foreground fixed inset-0 flex flex-col items-center justify-center gap-6 px-6 text-center">
-      <h1 className="text-2xl font-semibold tracking-tight">Mokaye</h1>
-      <p className="text-muted-foreground max-w-xs text-[15px]">
-        Your notes, in your own GitHub repo, on every device, offline.
-      </p>
-      {/* A plain link, because sign-in is a server route that redirects to GitHub. */}
-      <a
-        href={href}
-        className="bg-primary text-primary-foreground hover:bg-primary-hover flex h-11 items-center rounded-md px-5 text-[15px] font-medium"
+    <main className="bg-surface text-foreground fixed inset-0 flex flex-col">
+      <MessagePanel
+        icon={NotebookPen}
+        title="Mokaye"
+        actions={
+          // A plain link, because sign-in is a server route that redirects to GitHub.
+          <ButtonLink href={href} variant="primary">
+            Sign in with GitHub
+          </ButtonLink>
+        }
       >
-        Sign in with GitHub
-      </a>
+        <p>Your notes, in your own GitHub repo, on every device, offline.</p>
+      </MessagePanel>
     </main>
   );
 };

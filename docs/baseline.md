@@ -40,7 +40,7 @@ All of them live in `.github/workflows/ci.yml`, which runs on every pull request
 
 | Job               | What it does                                                                                                                                                                                  |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `checks`          | Installs with a frozen lockfile, then runs `format:check`, `lint`, `typecheck`, `test` and `build`.                                                                                           |
+| `checks`          | Installs with a frozen lockfile, then runs `format:check`, `lint`, `typecheck`, `test` and `build`, the smoke test, the offline check, the performance budgets and the accessibility check.   |
 | `leak-check`      | Fails when a commit message, the pull request text or the files mention the private repositories.                                                                                             |
 | `linked-issue`    | Fails when a pull request description has no `Closes #<number>`. Skipped for Dependabot, for release pull requests into `release` and for bump pull requests from `chore/release-v*` branches. |
 | `release-version` | On pull requests into `release` only: fails unless `package.json` holds a plain `major.minor.patch` version whose tag does not exist yet and which is not lower than the latest release.      |
@@ -79,6 +79,36 @@ never means that any account may sign in.
 | `OWNER_GITHUB_LOGIN`       | The one GitHub username allowed to sign in.                                                                                           |
 | `APP_ORIGIN`               | Origin the app is served from, HTTPS or `http://localhost`, with no path. It builds the callback URL, `<origin>/auth/callback`.      |
 
+One more variable is optional: `GITHUB_APP_SLUG`, the app's slug, which is the last part of its public link,
+`https://github.com/apps/<slug>`. The screen shown when the app is installed on no repository uses it to link to the
+app's install page; without it the link opens GitHub's list of installed apps. The code reads it when a page is
+served, so it needs no rebuild, but Vercel applies a changed variable only to new deployments, so redeploy after
+changing it.
+
+## GitHub App settings
+
+These are set on the GitHub App itself, under Settings, Developer settings, GitHub Apps, not in this repository.
+
+- **Repository permissions:** Contents, read and write. Setting up an empty repository writes its first files, and the
+  app reads the repository with the same permission. If it is missing, the setup screen says GitHub refused the
+  write.
+- **Setup URL:** the address of the app, with no path, for example `https://mokaye-preview.vercel.app/`. After the app
+  is installed, GitHub sends the browser there with `installation_id` and `setup_action` added to the address. The app
+  ignores them and looks for the repository again, so nobody has to press "Check again".
+- **Redirect on update:** tick it, so that adding or removing a repository on the installation sends the browser back
+  to the Setup URL too.
+- **Request user authorization (OAuth) during installation:** leave it unticked. When it is ticked, GitHub disables
+  the Setup URL and sends the browser to the sign-in callback instead, which refuses a visit it did not start.
+
+An app has one Setup URL, so only one of the two addresses is brought back to after an install. Use the one that is
+in use: the Preview address while the newest screens are only there, and the Production address once a release has
+them. The other address shows "Check again" after an install. A Preview address asks for Vercel's sign-in first if the
+browser has no Vercel session, and the Production address does not.
+
+Checked on the Preview address: after the repositories on the installation were changed, GitHub returned the browser
+to it with `installation_id` and `setup_action=update`, and the app opened. A first install goes to the same address
+with `setup_action=install`, which was not exercised.
+
 ## Signing in and out
 
 - A signed-out visitor sees only the sign-in screen, on any route. The shell asks `/auth/refresh` for an access token
@@ -88,6 +118,17 @@ never means that any account may sign in.
   Account has **Sign out** and **Sign out and wipe this device**. The wipe first empties local and session storage,
   every IndexedDB database, Cache Storage and service workers on that device, then signs out. If the server cannot be
   reached afterwards, the device is wiped but the session cookie stays until a later sign-out succeeds.
+
+## The connected repository
+
+- Settings, Repository shows which repository this device follows: its address, the branch, the commit the copy was
+  last downloaded at, how many files the device holds and the content format version, with a link to manage the app's
+  access on GitHub. The link uses the installation's address from GitHub, and opens GitHub's list of installed apps for
+  a device that was connected before the address was stored.
+- **Disconnect this device** asks for a second click, then removes the copy of the notes and the remembered choice from
+  this device and reloads. The next start lists the repositories and asks for a choice, even when there is only one,
+  instead of connecting to it again. It changes nothing on GitHub: uninstalling the app or changing which repositories
+  it reaches is done on GitHub. It refuses while any file has changes that were not sent to GitHub.
 
 ## Rate limiting and the smoke test
 
@@ -100,6 +141,17 @@ never means that any account may sign in.
   app, and after a release it can be run against production with `bun run smoke https://<production host>`. The
   server under test must have been started with `APP_ORIGIN` equal to that address, because the refresh check posts
   with it as `Origin`.
+- `scripts/offline-check.mjs` opens the built app in headless Chrome, takes the whole network away and reloads, and
+  checks that the service worker still opens the app and shows the offline page for an unvisited address. It starts
+  its own server on a free port and fakes the sign-in in the browser, so it needs no secret. CI runs it after the
+  smoke test, and `docs/offline.md` describes it. A deployment never swaps files under an open page: a new service
+  worker waits until the owner presses Reload in the notice.
+- `scripts/perf.mjs` opens the sign-in screen, the editor and Settings as a first visit on a slowed processor and a
+  slow network, and fails when a page downloads more than its budget in `scripts/perf/budgets.json`. Its timings are
+  reported beside `scripts/perf/baseline.json` and never fail the job. `scripts/a11y.mjs` runs axe-core and a walk
+  with the Tab key on every screenshot view, in both themes and both modes, and fails on any problem. Both start what they need
+  with made-up settings, so they need no secret, and CI runs them after the offline check.
+  [performance-and-accessibility.md](performance-and-accessibility.md) describes them.
 
 ## Content security policy
 
@@ -124,8 +176,10 @@ test in the same pull request.
 - Private vulnerability reporting, which `SECURITY.md` points people to.
 - Dependabot security updates, plus version updates every week for Bun packages and GitHub Actions
   (`.github/dependabot.yml`). Minor and patch bumps arrive as one grouped pull request.
-- CodeQL default setup, scanning GitHub Actions workflows and JavaScript and TypeScript on pull requests and
-  pushes.
+- Code scanning with CodeQL, configured in `.github/workflows/codeql.yml` and not in the repository's code security
+  settings. It analyses GitHub Actions workflows and JavaScript and TypeScript with the default query suite, on
+  pull requests into `main`, on pushes to `main` and every week. The jobs are `Analyze (javascript-typescript)` and
+  `Analyze (actions)`. They are not required checks yet.
 
 ## Package registry
 
@@ -141,8 +195,4 @@ whenever the lockfile changes.
 | Preview                | `main` is served at `mokaye-preview.vercel.app`, a Preview domain tied to the `main` branch. Other branches get only Vercel's generated preview URLs.                                              |
 | Build                  | Vercel detects `bun.lock`, runs `bun install` and then `bun run build`, with the Next.js preset and the default output. Node.js 24.x, set in the project and pinned by `engines` in `package.json`. |
 | Deployment Protection  | Vercel Authentication with Standard Protection: every deployment except the production domain asks for Vercel sign-in.                                                                            |
-| Environment variables  | None.                                                                                                                                                                                              |
-
-## Not set up yet
-
-The service worker for offline use and sign-in with GitHub are not in place. This page should grow with them.
+| Environment variables  | The sign-in variables above, set for Production and Preview in the project's Environment Variables. `GITHUB_APP_SLUG` is optional. A changed variable reaches only new deployments, so redeploy after changing one. |

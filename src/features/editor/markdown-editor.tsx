@@ -30,7 +30,13 @@ export const MarkdownEditor = ({
   const { ref, focused, onFocus, onBlur } = useFocusWithin<HTMLDivElement>();
 
   return (
-    <div ref={ref} className="flex min-h-0 flex-1 flex-col" onFocus={onFocus} onBlur={onBlur}>
+    <div
+      ref={ref}
+      data-editor-frame
+      className="relative flex min-h-0 flex-1 flex-col"
+      onFocus={onFocus}
+      onBlur={onBlur}
+    >
       <div ref={rootRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" />
       <Toolbar crepe={crepe} state={state} visible={focused} />
     </div>

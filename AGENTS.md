@@ -44,11 +44,23 @@ bun run typecheck    # next typegen, then tsc
 bun run test         # Vitest, Node environment
 bun run build
 bun run check:leaks  # needs PLANS_REPO_OWNER and PLANS_REPO_NAME; CI runs it with secrets
+bun run screenshots <view...> --out <folder>  # PNGs of made-up screens in Paper and Studio, light and dark; needs a build and Chrome (`CHROME_PATH`)
+bun run perf         # bytes and timings of the built app on a slow phone; fails over a budget; needs a build and Chrome
+bun run a11y         # axe-core and a Tab-key walk on every screenshot view; fails on any problem; needs a build and Chrome
 ```
 
 Run `bun run format` and then all five checks (`format:check`, `lint`, `typecheck`, `test` and `build`) before
 saying a change is done. Prettier decides how code is laid out (`.prettierrc.json`), and ESLint leaves formatting
 to it. Markdown is not formatted, so its hand-wrapped prose and wide tables stay as written.
+
+A change to what a person sees, or to what the app downloads, also runs `bun run perf` and `bun run a11y` after the
+build, and its pull request carries the table `bun run perf` prints. CI runs both. A budget in
+`scripts/perf/budgets.json` or the baseline (`bun run perf --write-baseline`) changes only on purpose, in a commit
+that says why. [docs/performance-and-accessibility.md](docs/performance-and-accessibility.md) describes both runs.
+
+VS Code's own CSS checker does not know Tailwind 4's at-rules (`@theme`, `@custom-variant`), so `.vscode/settings.json`
+switches that warning off and `.vscode/extensions.json` recommends the Tailwind CSS IntelliSense extension, which
+does understand them.
 
 Do not run `eslint --fix` blindly: it inserts empty JSDoc blocks. Write the documentation instead.
 
@@ -62,22 +74,25 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 
 ```text
 src/
-├─ app/                 routes only: a page puts components together
+├─ app/                 routes only: a page puts components together; the theme CSS and fonts live here too
 ├─ features/            one folder per area of the app, with its UI and its own logic
 │  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
 ├─ components/          UI shared by several features
-│  ├─ shell/            the frame around every screen: sidebar, bottom bar, app shell
-│  └─ ui/               small building blocks
+│  ├─ shell/            the frame around every screen: sidebar, top bar, bottom bar, app shell
+│  └─ ui/               the shared controls (Button, Card, Chip and so on), one folder each, with their tests
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
 │  ├─ merge/            three-way merge of front matter and Markdown, with its property tests
-│  └─ theme/            the script that applies the saved theme before first paint
+│  └─ theme/            the saved appearance, the script that applies it before first paint, contrast maths
 └─ test/                helpers and made-up fixtures that tests share
 ```
 
 - `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature.
   `components` import `hooks` and `lib`, and `components/ui` imports nothing else from `components`. `lib` imports
   only `lib` and no React. Hooks import `lib` and other hooks.
+- Screens use the controls in `components/ui` and never style their own; a raw `<button>` outside it fails lint. A
+  new control goes there, in its own folder, takes its colours from the tokens, and is added to the catalogue in
+  `docs/design.md` and to the `components` screenshot view.
 - When a second feature, or the shell, needs something, it moves down into `components`, `hooks` or `lib`.
 - Keep pieces small. ESLint fails a file over 150 lines of code (blank lines and comments do not count), a
   function over 60, and a file that declares more than one React component. Test files are exempt from the two
@@ -106,8 +121,9 @@ src/
   top-level `await` where it fits.
 - Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
   documents that live outside this repository.
-- Colours come from the semantic tokens in `src/app/globals.css` (`bg-background`, `text-muted-foreground`,
+- Colours come from the semantic tokens in `src/app/themes` (`bg-background`, `text-muted-foreground`,
   `bg-primary`). A component never names a raw colour, so the accent and themes can change in one place.
+  [docs/design.md](docs/design.md) describes the tokens, and a test fails when a text colour drops below AA contrast.
 
 ## Editor rules
 
@@ -117,6 +133,8 @@ src/
 - Crepe's floating toolbar and its block and table handles stay off. They are anchored to the page and end up in
   the wrong place when a phone keyboard scrolls the visible area. The app's own toolbar sits in the editor's column,
   above the keyboard.
+- Tab moves focus out of the editor, so a keyboard user is never trapped in it. Crepe's indent plugin, which made Tab
+  insert spaces, stays removed (`features/editor/accessibility.ts`); lists are indented with the toolbar.
 - A Milkdown command's `key` is only assigned once the editor has started. Read it when a button is pressed, never
   when a module loads.
 - The shell is as tall as the visible area and never scrolls itself; each screen scrolls inside it
@@ -145,6 +163,13 @@ src/
 - Give every issue an issue type (`Feature`, `Bug` or `Task`) and a milestone. Every major piece of work has its own
   milestone, so create it first when none fits. Record relationships on GitHub itself: make a piece of a larger
   issue a sub-issue of it, and mark an issue that must wait for another as blocked by it.
+- A pull request gets the milestone of the issue it closes, set when it is opened, so the milestone's progress and
+  its list of work show the pull requests as well as the issues. Release and version bump pull requests take the
+  milestone of the work they ship, or the latest open one.
+- Keep a pull request's title and description true to its commits. After each push that changes what the branch
+  contains, reread both against `git log main..HEAD` and update them, including the checklist and the explanation
+  of the commit split. The title becomes the squash commit on `main`, so a stale one ends up in the history and in
+  the version a release suggests.
 - Each work item is one pull request. When a piece of work is too big for one pull request, break it into
   sub-issues of a parent issue, one per pull request, and let each pull request close its own sub-issue. The
   parent closes when its last sub-issue does.
@@ -155,7 +180,24 @@ src/
   moves it to Done. Move an issue the moment its state changes, never several steps at once.
 - Every pull request targets `main` and merges only with green `checks`, `leak-check` and `linked-issue` jobs.
   Do not stack pull requests.
-- Split work into several focused commits, each of which passes the five checks by itself.
+- Split work into several focused commits, each of which passes the five checks by itself. A branch that does
+  more than one independent thing reaches review as several commits, and a one-commit branch says why in its
+  description. Follow these steps, because a rule that is only read at the end gets skipped:
+  1. Before asking for the go-ahead to commit, list the independent slices (each one a step that can stand on its
+     own, such as a refactor, then the feature that uses it, then its tests and documentation) and show the
+     proposed split. The owner's go-ahead covers that split.
+  2. Stage one slice at a time, by path or with `git add -p`. Run the five checks on what is staged, with the rest
+     set aside (`git stash push --keep-index --include-untracked`, then `git stash pop` afterwards), and commit
+     only when they pass.
+  3. Before the pull request opens, read `git log main..HEAD --oneline` and compare it with the agreed split.
+     When the branch is one commit, the description says why.
+- A pull request that changes anything a person can see shows it. Build, then run
+  `bun run screenshots <view...> --out <folder outside the repository>` for each changed view, which saves light and
+  dark PNGs from made-up fixtures, at a phone's exact size where the view says so. Add a view, or fixtures for a
+  new state, to `scripts/screenshots/` when none fits. Attach the images in the `## Screenshots` section with
+  `gh pr create --attach` or `gh pr edit --attach` (needs `gh` 2.99 or later), giving each alt text. Never commit
+  them, and never take them from a running app with a session, because that shows real content and `leak-check`
+  cannot read images. A change with nothing visible writes "N/A, nothing visible changes" there.
 - Never commit, push, open, merge or force-push without the repository owner's explicit go-ahead, as described
   above.
 - Use the repository owner's personal GitHub account for every `gh` command and push. Confirm with

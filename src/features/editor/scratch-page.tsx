@@ -7,6 +7,8 @@
 
 import { useRef, useState } from "react";
 
+import { TopBar } from "@/components/shell/top-bar";
+import { Button } from "@/components/ui/button/button";
 import { LazyMarkdownEditor } from "@/features/editor/lazy-markdown-editor";
 import { STARTER_MARKDOWN } from "@/features/editor/starter";
 
@@ -66,19 +68,15 @@ export const ScratchPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="border-border flex h-11 shrink-0 items-center justify-between border-b px-4">
-        <div className="flex items-baseline gap-2">
-          <h1 className="text-[15px] font-semibold tracking-tight">Scratch page</h1>
-          <span className="text-muted-foreground text-xs">Saved on this device</span>
-        </div>
-        <button
-          type="button"
-          onClick={toggleMode}
-          className="hover:bg-accent text-muted-foreground h-8 rounded-md px-2.5 text-[13px]"
-        >
-          {mode === "rich" ? "Source" : "Rich editor"}
-        </button>
-      </header>
+      <TopBar
+        breadcrumb={["Scratch page"]}
+        status="Saved on this device"
+        actions={
+          <Button variant="ghost" size="sm" onClick={toggleMode}>
+            {mode === "rich" ? "Source" : "Rich editor"}
+          </Button>
+        }
+      />
       {mode === "rich" ? (
         <LazyMarkdownEditor initialMarkdown={text} onChange={handleChange} />
       ) : (

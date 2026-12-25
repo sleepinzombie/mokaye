@@ -5,6 +5,8 @@
 
 import type { MetadataRoute } from "next";
 
+import { THEME_COLORS } from "@/lib/theme/appearance";
+
 /**
  * Describes the installed app.
  * @returns The manifest, which Next.js serves as `/manifest.webmanifest`.
@@ -18,10 +20,11 @@ const manifest = (): MetadataRoute.Manifest => ({
   start_url: "/",
   scope: "/",
   display: "standalone",
-  // The splash screen and title bar use one colour. White matches the light theme, and a dark
-  // theme still gets its own colour from the `theme-color` tags in the layout once the page loads.
-  background_color: "#ffffff",
-  theme_color: "#ffffff",
+  // The splash screen and title bar use one colour. Paper's light background matches its default
+  // theme, and a dark or Studio theme still gets its own colour from the `theme-color` tags in the
+  // layout once the page loads.
+  background_color: THEME_COLORS.paper.light,
+  theme_color: THEME_COLORS.paper.light,
   icons: [
     { src: "/icons/192", sizes: "192x192", type: "image/png", purpose: "any" },
     { src: "/icons/512", sizes: "512x512", type: "image/png", purpose: "any" },

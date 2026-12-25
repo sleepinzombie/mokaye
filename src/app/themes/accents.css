@@ -1,0 +1,53 @@
+/*
+ * The accent scales. The brand colour is `--primary`, fed by whichever scale `data-accent` selects on
+ * <html>. A scale sets only `--accent-*`, never a neutral, so every accent works with every theme and
+ * every mode. Adding an accent is one more block here and one name in `src/lib/theme/appearance.ts`.
+ */
+
+/* Terracotta is Paper's accent, and the one used until another is chosen. */
+:root,
+[data-accent="terracotta"] {
+  --accent-50: #f6e3d8;
+  --accent-300: #e9b69e;
+  --accent-400: #e38c60;
+  --accent-500: #cf6a3f;
+  --accent-600: #a14420;
+  --accent-700: #8c3b19;
+}
+
+/* Indigo is Studio's accent. */
+[data-accent="indigo"] {
+  --accent-50: var(--color-indigo-50);
+  --accent-300: var(--color-indigo-300);
+  --accent-400: var(--color-indigo-400);
+  --accent-500: var(--color-indigo-500);
+  --accent-600: var(--color-indigo-600);
+  --accent-700: var(--color-indigo-700);
+}
+
+[data-accent="blue"] {
+  --accent-50: var(--color-blue-50);
+  --accent-300: var(--color-blue-300);
+  --accent-400: var(--color-blue-400);
+  --accent-500: var(--color-blue-600);
+  --accent-600: var(--color-blue-700);
+  --accent-700: var(--color-blue-800);
+}
+
+[data-accent="emerald"] {
+  --accent-50: var(--color-emerald-50);
+  --accent-300: var(--color-emerald-300);
+  --accent-400: var(--color-emerald-400);
+  --accent-500: var(--color-emerald-600);
+  --accent-600: var(--color-emerald-800);
+  --accent-700: var(--color-emerald-900);
+}
+
+[data-accent="graphite"] {
+  --accent-50: var(--color-zinc-100);
+  --accent-300: var(--color-zinc-300);
+  --accent-400: var(--color-zinc-400);
+  --accent-500: var(--color-zinc-500);
+  --accent-600: var(--color-zinc-800);
+  --accent-700: var(--color-zinc-900);
+}

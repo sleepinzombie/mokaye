@@ -10,6 +10,8 @@
 import type { Crepe } from "@milkdown/crepe";
 import type { EditorState } from "@milkdown/kit/prose/state";
 
+import { IconButton } from "@/components/ui/icon-button/icon-button";
+import { Toolbar as UiToolbar } from "@/components/ui/toolbar/toolbar";
 import { TOOLBAR_ACTIONS } from "@/features/editor/commands/actions";
 import { isActive, isToggle } from "@/features/editor/commands/active";
 import { inTable } from "@/features/editor/commands/cursor";
@@ -36,34 +38,21 @@ export const Toolbar = ({
   const table = inTable(state);
 
   return (
-    <div
-      role="toolbar"
-      aria-label="Formatting"
-      className={`border-border bg-background shrink-0 gap-1 overflow-x-auto border-t px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] ${
-        visible ? "flex" : "hidden"
-      }`}
+    <UiToolbar
+      label="Formatting"
+      keepFocus
+      hidden={!visible}
+      className="border-border bg-background shrink-0 border-t px-2 py-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
     >
-      {TOOLBAR_ACTIONS.filter((action) => !action.tableOnly || table).map((action) => {
-        const pressed = isActive(state, action);
-        return (
-          <button
-            key={action.id}
-            type="button"
-            title={action.title}
-            aria-label={action.title}
-            aria-pressed={isToggle(action) ? pressed : undefined}
-            // A tap must not take focus from the editor, or the keyboard would close.
-            onPointerDown={(event) => event.preventDefault()}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => runAction(crepe, action)}
-            className={`h-11 min-w-11 shrink-0 rounded-md px-2.5 text-[15px] ${
-              pressed ? "bg-primary text-primary-foreground" : "hover:bg-accent"
-            }`}
-          >
-            {action.label}
-          </button>
-        );
-      })}
-    </div>
+      {TOOLBAR_ACTIONS.filter((action) => !action.tableOnly || table).map((action) => (
+        <IconButton
+          key={action.id}
+          icon={action.icon}
+          label={action.title}
+          pressed={isToggle(action) ? isActive(state, action) : undefined}
+          onClick={() => runAction(crepe, action)}
+        />
+      ))}
+    </UiToolbar>
   );
 };
