@@ -8,7 +8,7 @@
  * being escaped, because escaping them breaks the alert on GitHub and clutters the file.
  */
 
-import type { Crepe } from "@milkdown/crepe";
+import type { CrepeBuilder } from "@milkdown/crepe/builder";
 import { preserveSourceCtx, remarkStringifyOptionsCtx } from "@milkdown/kit/core";
 
 /** Matches an alert marker such as `[!NOTE]` at the start of a text node after the serializer escaped its bracket. */
@@ -37,7 +37,7 @@ const wrapTextHandler =
  * @param crepe - The editor, before `create()` is called.
  * @param preserve - Whether to keep unedited Markdown byte for byte. Only tests turn this off.
  */
-export const configureSerializer = (crepe: Crepe, preserve = true): void => {
+export const configureSerializer = (crepe: CrepeBuilder, preserve = true): void => {
   crepe.editor.config((ctx) => {
     ctx.set(preserveSourceCtx, preserve);
     ctx.update(remarkStringifyOptionsCtx, (previous) => {

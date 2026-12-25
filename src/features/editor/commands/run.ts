@@ -3,7 +3,7 @@
  * block move. This is the one function that interprets a button's description.
  */
 
-import type { Crepe } from "@milkdown/crepe";
+import type { CrepeBuilder } from "@milkdown/crepe/builder";
 import {
   liftListItemCommand,
   turnIntoTextCommand,
@@ -21,7 +21,7 @@ import type { CommandPlugin, ListName, ToolbarAction } from "@/features/editor/c
  * @param plugin - The command to run.
  * @param payload - The command's argument, for the commands that take one.
  */
-const execute = (crepe: Crepe, plugin: CommandPlugin, payload?: unknown): void => {
+const execute = (crepe: CrepeBuilder, plugin: CommandPlugin, payload?: unknown): void => {
   crepe.editor.action(callCommand(plugin.key, payload as never));
 };
 
@@ -33,7 +33,7 @@ const execute = (crepe: Crepe, plugin: CommandPlugin, payload?: unknown): void =
  * @param listName - The list node this button is for.
  * @param wrap - The command that wraps the block in that kind of list.
  */
-const toggleList = (crepe: Crepe, listName: ListName, wrap: CommandPlugin): void => {
+const toggleList = (crepe: CrepeBuilder, listName: ListName, wrap: CommandPlugin): void => {
   const other: ListName = listName === "bullet_list" ? "ordered_list" : "bullet_list";
   const wasSame = inList(viewOf(crepe).state, listName);
   for (let i = 0; i < 12; i++) {
@@ -49,7 +49,7 @@ const toggleList = (crepe: Crepe, listName: ListName, wrap: CommandPlugin): void
  * @param crepe - The editor.
  * @param action - The button that was pressed.
  */
-export const runAction = (crepe: Crepe, action: ToolbarAction): void => {
+export const runAction = (crepe: CrepeBuilder, action: ToolbarAction): void => {
   const { behaviour } = action;
   switch (behaviour.type) {
     case "command":

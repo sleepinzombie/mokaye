@@ -130,6 +130,9 @@ src/
 - Milkdown's source preservation stays on (`features/editor/serializer.ts`): an unedited page comes back byte for
   byte and an edit rewrites only the blocks that changed. Changing the serializer settings needs a round-trip check
   against realistic pages.
+- The editor is built from `@milkdown/crepe/builder` and one import per feature (`features/editor/create-editor.ts`),
+  with each feature's stylesheet in `crepe.css`. Never import `@milkdown/crepe` itself: it brings in every feature,
+  KaTeX included, whether it is on or off.
 - Crepe's floating toolbar and its block and table handles stay off. They are anchored to the page and end up in
   the wrong place when a phone keyboard scrolls the visible area. The app's own toolbar sits in the editor's column,
   above the keyboard.

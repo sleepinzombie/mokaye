@@ -57,6 +57,10 @@ on the editor, whose own chunk is part of its number; CSS under 15 KB, or its ba
 Milkdown's stylesheet is about 11 KB; and fonts under 220 KB, or 300 KB on the editor, which can also fetch italic
 and monospace faces.
 
+The editor's budgets were lowered to 617 KB of JavaScript and 24 KB of CSS, and the baseline recorded again, when the
+editor stopped loading the Crepe features it does not use (`src/features/editor/create-editor.ts`). That took 96 KB of
+JavaScript and 6 KB of CSS off the page. The room to grow is the same as before.
+
 What the first baseline showed:
 
 - Both Geist faces are preloaded on every page, through `Link` headers, though Geist Mono (70 KB) is only drawn for
