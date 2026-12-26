@@ -11,17 +11,25 @@ import Dexie, { type EntityTable } from "dexie";
 export const DB_NAME = "mokaye";
 
 /**
- * One file of the repository. `base` is the text as last seen on GitHub, which a later three-way
- * merge needs, and `content` is the text on this device. After a download they are the same text and
- * `dirty` is false.
+ * One file of the repository. After a download `content` and `base` are the same text and `dirty` is
+ * false.
  */
 export type FileRecord = {
   path: string;
-  content: string;
-  base: string;
+  /** The text on this device, or `null` when it was deleted here and GitHub still has it. */
+  content: string | null;
+  /** The text as last seen on GitHub, which a three-way merge needs, or `null` when it was never there. */
+  base: string | null;
+  /** Whether `content` differs from `base`, so there is something to send. */
   dirty: boolean;
-  /** The Git blob id the text came from, to tell later whether GitHub's copy changed. */
-  blobId: string;
+  /** The Git blob id of `base`, to tell whether GitHub's copy changed, or `null` when there is none. */
+  blobId: string | null;
+  /**
+   * Every version sent to GitHub whose outcome is not known, `null` standing for a delete. A reply can be
+   * lost, or come before the commit lands, so one of these may turn up on GitHub later. Recognising it
+   * keeps the text from being merged with itself.
+   */
+  sent: (string | null)[];
 };
 
 /** What the device remembers about the repository it follows. */
@@ -57,6 +65,16 @@ export type MokayeDatabase = Dexie & {
 export const createDatabase = (name: string = DB_NAME): MokayeDatabase => {
   const db = new Dexie(name) as MokayeDatabase;
   db.version(1).stores({ files: "path", meta: "key" });
+  // Version 2 lets a file be new or deleted and remembers what was sent. The rows of version 1 only
+  // lack the list of what was sent, so nothing else in them changes.
+  db.version(2).upgrade((upgrade) =>
+    upgrade
+      .table<FileRecord>("files")
+      .toCollection()
+      .modify((file) => {
+        file.sent = [];
+      }),
+  );
   return db;
 };
 

@@ -5,15 +5,15 @@
  *
  * Sign-in is faked in the browser, not in the app: the token refresh and GitHub's API are answered from
  * here. The followed repository is written straight into the browser's storage, in the shape the app's
- * local store (`src/lib/store/db.ts`, schema version 1) keeps it, so the app opens on its first screen
+ * local store (`src/lib/store/db.ts`, schema version 2) keeps it, so the app opens on its first screen
  * instead of the repository setup. If that shape changes, the page stops reaching the editor and the
  * scripts that need it say so.
  */
 
 import { evaluate } from "./chrome.mjs";
 
-/** The IndexedDB database the app keeps its copy in, and the version Dexie gives schema version 1. */
-const DATABASE = { name: "mokaye", version: 10 };
+/** The IndexedDB database the app keeps its copy in, and the version Dexie gives schema version 2. */
+const DATABASE = { name: "mokaye", version: 20 };
 
 /** The made-up repository the device follows. */
 const FOLLOWED = [

@@ -1,16 +1,17 @@
 /**
  * @file Tests for the local store, on a fake IndexedDB: a saved file reads back unchanged, a download
- * keeps unsent edits, settings round-trip, and the device wipe removes the database.
+ * keeps unsent edits, a file can be new or deleted, a version 1 database upgrades with nothing lost, settings round-trip, and the device wipe removes the database.
  */
 
 import "fake-indexeddb/auto";
 
+import Dexie from "dexie";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { wipeDevice } from "@/lib/auth/wipe-device";
 
 import { createDatabase, type MokayeDatabase } from "./db";
-import { countFiles, getFile, saveDownloadedBatch } from "./files";
+import { addFile, countFiles, deleteFile, getFile, saveDownloadedBatch } from "./files";
 import { clearRepository, getMeta, setMeta } from "./meta";
 
 let db: MokayeDatabase;
@@ -33,6 +34,7 @@ describe("files", () => {
       base: text,
       dirty: false,
       blobId: "abc",
+      sent: [],
     });
   });
 
@@ -52,6 +54,52 @@ describe("files", () => {
     await saveDownloadedBatch(db, [{ path: "a.md", text: "old", blobId: "1" }]);
     await saveDownloadedBatch(db, [{ path: "a.md", text: "new", blobId: "2" }]);
     expect(await getFile(db, "a.md")).toMatchObject({ content: "new", base: "new", blobId: "2" });
+  });
+});
+
+describe("new and deleted files", () => {
+  it("never replaces a file with a new one at the same path", async () => {
+    await saveDownloadedBatch(db, [{ path: "a.md", text: "old", blobId: "1" }]);
+    await expect(addFile(db, "a.md", "new")).rejects.toThrow();
+    expect((await getFile(db, "a.md"))?.content).toBe("old");
+  });
+
+  it("remembers the delete of a file GitHub has, and a later download does not bring it back", async () => {
+    await saveDownloadedBatch(db, [{ path: "a.md", text: "old", blobId: "1" }]);
+    await deleteFile(db, "a.md");
+    await saveDownloadedBatch(db, [{ path: "a.md", text: "new", blobId: "2" }]);
+    expect(await getFile(db, "a.md")).toMatchObject({ content: null, base: "old", dirty: true });
+    expect(await countFiles(db)).toBe(0);
+  });
+
+  it("removes a file GitHub never had, unless it may have been sent", async () => {
+    await addFile(db, "new.md", "a");
+    await addFile(db, "sent.md", "a");
+    await db.files.update("sent.md", { sent: ["a"] });
+    await deleteFile(db, "new.md");
+    await deleteFile(db, "sent.md");
+    expect(await getFile(db, "new.md")).toBeUndefined();
+    expect(await getFile(db, "sent.md")).toMatchObject({ content: null, sent: ["a"] });
+  });
+});
+
+describe("upgrade from version 1", () => {
+  it("keeps every file and setting, unsent edits included", async () => {
+    const name = `upgrade-${Math.random()}`;
+    const files = [
+      { path: "clean.md", content: "a", base: "a", dirty: false, blobId: "1" },
+      { path: "edited.md", content: "b2", base: "b", dirty: true, blobId: "2" },
+    ];
+    const old = new Dexie(name);
+    old.version(1).stores({ files: "path", meta: "key" });
+    await old.table("files").bulkAdd(files);
+    await old.table("meta").add({ key: "headOid", value: "deadbeef" });
+    old.close();
+
+    const upgraded = createDatabase(name);
+    expect(await upgraded.files.toArray()).toEqual(files.map((file) => ({ ...file, sent: [] })));
+    expect(await getMeta(upgraded, "headOid")).toBe("deadbeef");
+    await upgraded.delete();
   });
 });
 
