@@ -27,6 +27,51 @@ know and keep them when they rewrite the file.
 
 The current version is `CURRENT_FORMAT` in `src/lib/content-format/content-format.ts`.
 
+## Pages
+
+A page is a Markdown file under `pages/`, with its details in YAML front matter:
+
+```markdown
+---
+id: k3f9x2a7qd
+title: Launch plan
+icon: 🚀
+created: 2026-12-12T09:14:02+04:00
+updated: 2026-12-12T10:02:45+04:00
+---
+
+The page's text, in GitHub-flavoured Markdown.
+```
+
+| Key | Holds |
+| --- | --- |
+| `id` | Ten random lowercase letters and digits. It identifies the page and never changes. |
+| `title` | The title. |
+| `icon` | An emoji, when the page has one. |
+| `created`, `updated` | Local time with its offset from UTC. |
+
+The file is named `<words of the title>--<id>.md` when the page is created. It is never renamed after that, so a new
+title changes one line of the file and cannot break a link or clash with an edit on another device. A title with no
+letter or digit gives `untitled`.
+
+### Files written by hand
+
+Every key is optional, and a file that is missing some, or has mistakes, still lists and opens:
+
+| The file | What the app does |
+| --- | --- |
+| has no `title` | shows the heading the text starts with, or else the words of the file name |
+| has no `id` | works one out from the path, the same on every device, and does not write it into the file |
+| has the same `id` as another | gives it to the file named after that id, or else to the first by path; the others get one from their path |
+| has front matter that is not valid YAML, or repeats a key | reads none of its keys, so it is listed as if it had none, and leaves it as it is until it is fixed |
+| has text between two `---` lines that is not a set of keys | treats it as part of the text |
+
+### What saving changes
+
+An edit changes only what was edited. In the front matter only the value that changed is replaced, so comments, quotes,
+the order of the keys and keys the app does not know stay as they are. `updated` is set on each edit when the file already
+has it. A page without front matter gets some only when a key such as its title is set.
+
 ## Starter files
 
 Setup writes these into an empty repository, or one whose only file is a README, and never changes a file that is

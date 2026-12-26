@@ -83,6 +83,7 @@ src/
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
 │  ├─ merge/            three-way merge of front matter and Markdown, with its property tests
+│  ├─ pages/            the page model: ids, paths, front matter and listing
 │  └─ theme/            the saved appearance, the script that applies it before first paint, contrast maths
 └─ test/                helpers and made-up fixtures that tests share
 ```
@@ -142,6 +143,11 @@ src/
   when a module loads.
 - The shell is as tall as the visible area and never scrolls itself; each screen scrolls inside it
   (`hooks/use-visual-viewport.ts`). Keep new screens inside that frame.
+
+## Page rules
+
+- Front matter is changed one key at a time with `setFrontMatter` (`lib/pages/front-matter.ts`), never by writing the
+  whole block out again, so what a person wrote by hand stays as it was.
 
 ## Merge rules
 
