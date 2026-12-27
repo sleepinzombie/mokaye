@@ -69,7 +69,7 @@ export const deleteFile = (db: MokayeDatabase, path: string): Promise<void> =>
   db.transaction("rw", db.files, async () => {
     const file = await db.files.get(path);
     if (!file) return;
-    if (file.base === null && file.sent.length === 0) await db.files.delete(path);
+    if (file.base === null && !file.sent?.length) await db.files.delete(path);
     else await db.files.put({ ...file, content: null, dirty: true });
   });
 

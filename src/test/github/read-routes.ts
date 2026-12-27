@@ -40,6 +40,18 @@ export const readBranch = (repo: FakeRepository, branch: string): Response => {
 };
 
 /**
+ * Answers the call for one commit.
+ * @param repo - The repository.
+ * @param sha - The commit's id.
+ * @returns The commit and its tree.
+ */
+export const readCommit = (repo: FakeRepository, sha: string): Response => {
+  const commit = repo.commits.get(sha);
+  if (!commit) return restError(404, "Not Found");
+  return json({ sha, message: commit.message, tree: { sha: commit.tree } });
+};
+
+/**
  * Lists a tree.
  * @param repo - The repository.
  * @param sha - The tree's id.
