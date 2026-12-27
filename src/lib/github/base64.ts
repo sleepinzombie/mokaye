@@ -20,6 +20,7 @@ export const toBase64 = (text: string): string =>
  * @throws {TypeError} When the bytes are not valid UTF-8, which is how a binary file shows itself.
  */
 export const fromBase64 = (encoded: string): string =>
-  new TextDecoder("utf-8", { fatal: true }).decode(
+  // A byte order mark is part of the file, so it is kept; dropping it would change the text on the next publish.
+  new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
     Uint8Array.from(atob(encoded.replace(/\s/g, "")), (char) => char.charCodeAt(0)),
   );
