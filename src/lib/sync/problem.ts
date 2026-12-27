@@ -1,0 +1,57 @@
+/**
+ * @file Why a publish did not happen, and what to tell the person about it. Every message says that the edits
+ * are safe, because they are: a publish never changes the text on the device.
+ */
+
+import { isGitHubError, type GitHubErrorKind } from "@/lib/github/errors";
+
+export type PublishFailure =
+  | "behind"
+  | "offline"
+  | "unclear"
+  | "signed-out"
+  | "busy"
+  | "forbidden"
+  | "protected"
+  | "missing"
+  | "failed";
+
+const REASONS: Partial<Record<GitHubErrorKind, PublishFailure>> = {
+  network: "offline",
+  server: "unclear",
+  graphql: "unclear",
+  "signed-out": "signed-out",
+  unauthorized: "signed-out",
+  "rate-limited": "busy",
+  forbidden: "forbidden",
+  "protected-branch": "protected",
+  "not-found": "missing",
+};
+
+const MESSAGES: Record<PublishFailure, string> = {
+  behind: "GitHub has changes that are not on this device yet, so publishing stopped.",
+  offline: "GitHub could not be reached. Publish again when you are connected.",
+  unclear: "GitHub did not confirm the publish. Publish again in a moment.",
+  "signed-out": "Sign in again to publish.",
+  busy: "GitHub is busy. Publish again in a few minutes.",
+  forbidden: "Mokaye is not allowed to write to the repository. Check the app's access on GitHub.",
+  protected: "The branch is protected, so GitHub refused the publish.",
+  missing: "The repository or its branch could not be found. Check the app's access on GitHub.",
+  failed: "Publishing failed. Try again.",
+};
+
+/**
+ * Names the reason behind a thrown value.
+ * @param error - What was thrown.
+ * @returns The reason.
+ */
+export const failureOf = (error: unknown): PublishFailure =>
+  (isGitHubError(error) ? REASONS[error.kind] : undefined) ?? "failed";
+
+/**
+ * Says what happened and what is safe.
+ * @param failure - The reason.
+ * @returns The sentences.
+ */
+export const publishProblem = (failure: PublishFailure): string =>
+  `${MESSAGES[failure]} Your edits are safe here.`;

@@ -11,6 +11,7 @@ import { PageView } from "@/features/pages/page-view";
 import { SourceView } from "@/features/pages/source-view";
 import type { FoundPage } from "@/features/pages/use-found-page";
 import { useOpenPage } from "@/features/pages/use-open-page";
+import { usePagePublish } from "@/features/pages/use-page-publish";
 import { splitPage } from "@/lib/pages/front-matter";
 
 /**
@@ -20,11 +21,19 @@ import { splitPage } from "@/lib/pages/front-matter";
  * @returns The screen.
  */
 export const OpenPage = ({ page }: { page: FoundPage }) => {
-  const { frame, text, title, readable, source, status, ...on } = useOpenPage(page);
+  const { frame, session, text, title, readable, source, saveFailed, ...on } = useOpenPage(page);
+  const { status, publish, problem } = usePagePublish(session, page.path);
 
   return (
     <div ref={frame} className="flex min-h-0 flex-1 flex-col">
-      <PageView title={title} status={status} source={source} onToggleSource={on.toggleSource}>
+      <PageView
+        title={title}
+        status={saveFailed ? "Could not save on this device" : status}
+        source={source}
+        onToggleSource={on.toggleSource}
+        publish={publish}
+        problem={problem}
+      >
         {source ? (
           <SourceView text={text} onChange={on.editSource} />
         ) : (

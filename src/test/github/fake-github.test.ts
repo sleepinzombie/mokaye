@@ -177,7 +177,6 @@ describe("two devices", () => {
     expect(onGitHub(github, PAGE)).toBe("First.\n\nSecond.\n");
 
     commitElsewhere(github.repo, { "a.md": null, "b.md": "b" });
-    github.now += 60_000;
     await download(laptop);
     await download(phone);
     for (const device of [phone, laptop]) {

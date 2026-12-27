@@ -126,8 +126,9 @@ export const browserFetch = (github: FakeGitHub): typeof fetch => {
         ? blobs
           ? "blobs"
           : "classify"
-        : ((/\/(branches|trees|blobs|contents|repositories)(?=\/|$)/.exec(url.pathname)?.[1] as
-            CallName | undefined) ?? "installations");
+        : ((/\/(branches|commits|trees|blobs|contents|repositories)(?=\/|$)/.exec(
+            url.pathname,
+          )?.[1] as CallName | undefined) ?? "installations");
     const call = { name, url, body, commit, variables: parsed?.variables };
     const response = await answer(github, call);
     if (name === "branches" && response.ok) {

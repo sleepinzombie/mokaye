@@ -51,3 +51,9 @@ created: 2026-12-12T09:14:02+04:00
 updated: 2026-12-26T14:05:45+04:00
 ---
 ${PAGE_BODY}`;
+
+/** The pages with two that have changes to publish. */
+export const UNPUBLISHED_ROWS: readonly PageRow[] = PAGE_ROWS.map((row, index) => ({
+  ...row,
+  unpublished: index < 2,
+}));

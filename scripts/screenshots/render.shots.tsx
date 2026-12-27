@@ -48,6 +48,7 @@ import OfflinePage from "@/app/offline/page";
 import { AppShell } from "@/components/shell/app-shell";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { MissingPage } from "@/features/pages/missing-page";
+import { publishProblem } from "@/lib/sync/problem";
 import { PageView } from "@/features/pages/page-view";
 import { PagesView } from "@/features/pages/pages-view";
 import { SourceView } from "@/features/pages/source-view";
@@ -66,7 +67,7 @@ import { DEFAULT_ACCENT, THEMES, type ThemeName, type Width } from "@/lib/theme/
 
 import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
-import { PAGE_FILE, PAGE_ROWS, PAGE_TITLE } from "./page-fixtures";
+import { PAGE_FILE, PAGE_ROWS, PAGE_TITLE, UNPUBLISHED_ROWS } from "./page-fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
@@ -305,6 +306,37 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   pages: inShell(createElement(PagesView, { pages: PAGE_ROWS, onNew: NOOP, onOpen: NOOP }), "/"),
   "pages-empty": inShell(createElement(PagesView, { pages: [], onNew: NOOP, onOpen: NOOP }), "/"),
   page: bundled("page"),
+  "pages-unpublished": inShell(
+    <PagesView
+      pages={UNPUBLISHED_ROWS}
+      onNew={NOOP}
+      onOpen={NOOP}
+      publish={{ count: 2, busy: false, onPublishAll: NOOP }}
+    />,
+    "/",
+  ),
+  "pages-behind": inShell(
+    <PagesView
+      pages={UNPUBLISHED_ROWS}
+      onNew={NOOP}
+      onOpen={NOOP}
+      publish={{ count: 2, busy: false, onPublishAll: NOOP }}
+      problem={publishProblem("behind")}
+    />,
+    "/",
+  ),
+  "page-unpublished": inShell(
+    <PageView
+      title={PAGE_TITLE}
+      status="Not published"
+      source
+      onToggleSource={NOOP}
+      publish={{ busy: false, onPublish: NOOP }}
+    >
+      <SourceView text={PAGE_FILE} onChange={NOOP} />
+    </PageView>,
+    "/page",
+  ),
   "page-missing": inShell(createElement(MissingPage), "/page"),
   "page-source": inShell(
     <PageView title={PAGE_TITLE} status="Saved on this device" source onToggleSource={NOOP}>

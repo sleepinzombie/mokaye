@@ -86,6 +86,7 @@ src/
 │  ├─ merge/            three-way merge of front matter and Markdown, with its property tests
 │  ├─ pages/            the page model: ids, paths, front matter, listing, and saving an edit
 │  ├─ store/            the local copy in IndexedDB, with a versioned schema
+│  ├─ sync/             publishing: what waits, the commits, and what to make of a branch that moved
 │  └─ theme/            the saved appearance, the script that applies it before first paint, contrast maths
 └─ test/                helpers and made-up fixtures that tests share, among them a GitHub that lives in memory
 ```
@@ -163,6 +164,15 @@ src/
 - Anything that talks to GitHub to sync is tested against `src/test/github`, which runs the real client over a
   simulated `fetch`, with failures on request and one device per `createDevice`. Its replies are the ones recorded on
   issue 125; when GitHub is checked again and answers differently, change it there.
+
+## Publishing rules
+
+- Nothing reaches GitHub unless the owner asks. `publish` (`lib/sync/publish.ts`) knows nothing of buttons or timers.
+- A commit names the head the copy matches as its expected head, never one just read, so it cannot overwrite a change the
+  device has not seen.
+- What is sent is stored on the row before the request. After any failure the branch is read again; GitHub's error types
+  cannot tell a moved branch from lost access, and a commit can land after a timeout.
+- A screen never imports the publishing code directly: it is loaded when Publish is pressed.
 
 ## Merge rules
 

@@ -10,6 +10,7 @@ import { startDraft } from "@/features/pages/draft";
 import { loadPageScreen } from "@/features/pages/load-page-screen";
 import { PagesView } from "@/features/pages/pages-view";
 import { usePages } from "@/features/pages/use-pages";
+import { usePublish } from "@/features/pages/use-publish";
 import { goTo, pageAddress } from "@/lib/pages/address";
 
 /**
@@ -18,6 +19,11 @@ import { goTo, pageAddress } from "@/lib/pages/address";
  */
 export const PageList = () => {
   const pages = usePages();
+  const { busy, problem, publish } = usePublish();
+  /**
+   * Publishes everything that waits.
+   */
+  const onPublishAll = (): void => void publish();
   useEffect(() => {
     // Offline the code comes from the service worker; without it, opening a page tries again.
     loadPageScreen().catch(() => {});
@@ -25,7 +31,9 @@ export const PageList = () => {
   if (pages === null) return null;
   return (
     <PagesView
-      pages={pages}
+      pages={pages.rows}
+      publish={{ count: pages.waiting, busy, onPublishAll }}
+      problem={problem}
       onNew={() => goTo(pageAddress(startDraft()))}
       onOpen={(id) => goTo(pageAddress(id))}
     />
