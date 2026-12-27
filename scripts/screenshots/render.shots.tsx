@@ -47,6 +47,10 @@ vi.mock("@/hooks/use-service-worker", () => ({
 import OfflinePage from "@/app/offline/page";
 import { AppShell } from "@/components/shell/app-shell";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
+import { MissingPage } from "@/features/pages/missing-page";
+import { PageView } from "@/features/pages/page-view";
+import { PagesView } from "@/features/pages/pages-view";
+import { SourceView } from "@/features/pages/source-view";
 import { ChooseScreen } from "@/features/repo-setup/choose-screen";
 import { ErrorScreen } from "@/features/repo-setup/error-screen";
 import { InstallScreen } from "@/features/repo-setup/install-screen";
@@ -62,6 +66,7 @@ import { DEFAULT_ACCENT, THEMES, type ThemeName, type Width } from "@/lib/theme/
 
 import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
+import { PAGE_FILE, PAGE_ROWS, PAGE_TITLE } from "./page-fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
@@ -96,13 +101,14 @@ const builtAssets = (): { css: string[]; fonts: string } => {
   return { css, fonts: classes.join(" ") };
 };
 
-/** The editor page: it loads the bundle that `run.mjs` builds from `editor-entry.tsx` and its styles. */
-const EDITOR_PAGE =
-  '<link rel="stylesheet" href="shot-editor.css"><div id="root"></div><script src="shot-editor.js"></script>';
-
-/** The editor page that opens on a short page, so the block menu has room below the line it opens from. */
-const EDITOR_MENU_PAGE =
-  '<link rel="stylesheet" href="shot-editor.css"><div id="root" data-page="menu"></div><script src="shot-editor.js"></script>';
+/**
+ * Builds a page that loads the bundle `run.mjs` makes from `editor-entry.tsx`, and its styles. Next.js's own components
+ * read settings from `process.env`, which the app's build fills in and this bundle does not, so it is given an empty one.
+ * @param show - What the bundle shows: the editor alone, the editor on a short page, or a page with its title.
+ * @returns The HTML.
+ */
+const bundled = (show: "editor" | "menu" | "page"): string =>
+  `<link rel="stylesheet" href="shot-editor.css"><div id="root" data-page="${show}"></div><script>window.process = { env: {} }</script><script src="shot-editor.js"></script>`;
 
 /** The theme and mode a page is drawn in. */
 type Variant = { theme: ThemeName; mode: "light" | "dark"; width: Width };
@@ -296,10 +302,20 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "settings-unsent": inShell(settingsPage(UNSENT_SUMMARY, false, variant), "/settings"),
   "sign-in": signedOut(),
   components: renderToStaticMarkup(createElement(ComponentsGallery)),
-  editor: EDITOR_PAGE,
-  "editor-menu": EDITOR_MENU_PAGE,
-  "editor-wide": EDITOR_PAGE,
-  "editor-full": EDITOR_PAGE,
+  pages: inShell(createElement(PagesView, { pages: PAGE_ROWS, onNew: NOOP, onOpen: NOOP }), "/"),
+  "pages-empty": inShell(createElement(PagesView, { pages: [], onNew: NOOP, onOpen: NOOP }), "/"),
+  page: bundled("page"),
+  "page-missing": inShell(createElement(MissingPage), "/page"),
+  "page-source": inShell(
+    <PageView title={PAGE_TITLE} status="Saved on this device" source onToggleSource={NOOP}>
+      <SourceView text={PAGE_FILE} onChange={NOOP} />
+    </PageView>,
+    "/page",
+  ),
+  editor: bundled("editor"),
+  "editor-menu": bundled("menu"),
+  "editor-wide": bundled("editor"),
+  "editor-full": bundled("editor"),
   "settings-wide": inShell(
     settingsPage(REPO_SUMMARY, false, { ...variant, width: "wide" }),
     "/settings",

@@ -23,9 +23,6 @@ const FOLLOWED = [
   { key: "headOid", value: "3f9c2ab41d0e7c5a8b6e2f1d9a4c7b0e5d3a1f28" },
 ];
 
-/** Where the scratch page keeps its text in the browser. */
-const SCRATCH_KEY = "mokaye:scratch-page";
-
 /**
  * Builds the answer the fake network gives to a request the app makes.
  * @param {string} url - The address requested.
@@ -92,21 +89,28 @@ export const fakeSignIn = async (browser, sessionId) => {
 };
 
 /**
- * Writes a followed repository whose first download has finished into the page's storage, and the
- * scratch page's text when one is given, so the app opens on its first screen. The page must already
+ * Writes a followed repository whose first download has finished into the page's storage, with the files
+ * given, so the app opens on its first screen. The page must already
  * be on the app's origin; a document that runs none of the app's code, such as the web app manifest,
  * keeps the visit from registering the service worker or warming any cache.
  * @param {import("./chrome.mjs").Connection} browser - The connection to Chrome.
  * @param {string} sessionId - The page, on the app's origin.
- * @param {string} [scratch] - The Markdown the scratch page opens with.
+ * @param {{ path: string, text: string }[]} [files] - The files the repository holds.
  * @returns {Promise<void>} Resolves when the storage is written.
  */
-export const seedDevice = async (browser, sessionId, scratch) => {
+export const seedDevice = async (browser, sessionId, files = []) => {
+  const rows = files.map(({ path, text }) => ({
+    path,
+    content: text,
+    base: text,
+    dirty: false,
+    blobId: "0",
+    sent: [],
+  }));
   await evaluate(
     browser,
     sessionId,
     `new Promise((resolve, reject) => {
-      ${scratch === undefined ? "" : `localStorage.setItem(${JSON.stringify(SCRATCH_KEY)}, ${JSON.stringify(scratch)});`}
       const request = indexedDB.open(${JSON.stringify(DATABASE.name)}, ${DATABASE.version});
       request.onupgradeneeded = () => {
         request.result.createObjectStore("files", { keyPath: "path" });
@@ -115,8 +119,9 @@ export const seedDevice = async (browser, sessionId, scratch) => {
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const db = request.result;
-        const transaction = db.transaction("meta", "readwrite");
+        const transaction = db.transaction(["meta", "files"], "readwrite");
         for (const row of ${JSON.stringify(FOLLOWED)}) transaction.objectStore("meta").put(row);
+        for (const row of ${JSON.stringify(rows)}) transaction.objectStore("files").put(row);
         transaction.oncomplete = () => { db.close(); resolve(true); };
         transaction.onerror = () => reject(transaction.error);
       };

@@ -20,21 +20,20 @@ import { runAction } from "@/components/editor/commands/run";
 /**
  * Renders the toolbar.
  * @param props - The component props.
- * @param props.crepe - The created editor, or null while it is loading.
+ * @param props.crepe - The editor.
  * @param props.state - The editor's latest state, so the buttons can show what is active.
  * @param props.visible - Whether the editor has focus.
- * @returns The toolbar, or nothing before the editor exists.
+ * @returns The toolbar.
  */
 export const Toolbar = ({
   crepe,
   state,
   visible,
 }: {
-  crepe: CrepeBuilder | null;
-  state: EditorState | null;
+  crepe: CrepeBuilder;
+  state: EditorState;
   visible: boolean;
 }) => {
-  if (!crepe || !state) return null;
   const table = inTable(state);
 
   return (

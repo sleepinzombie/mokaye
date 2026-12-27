@@ -5,6 +5,11 @@
  * `@milkdown/crepe/feature/...`, never from `@milkdown/crepe` itself, or they all come back.
  */
 
+import "./crepe.css";
+import "./editor.css";
+import "./block-menu.css";
+import "./popups.css";
+
 import { languages } from "@codemirror/language-data";
 import { CrepeBuilder } from "@milkdown/crepe/builder";
 import { blockEdit } from "@milkdown/crepe/feature/block-edit";

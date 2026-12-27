@@ -135,6 +135,8 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Card`       | A raised panel; `CardHeader` adds a title and an optional action.                                           |
 | `Section`    | A headed group of content, flat or inside a card, labelled by its heading.                                  |
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
+| `RowLink`    | One line of a list that opens something: an icon or emoji, a label and a quiet value at the end.            |
+| `TitleField` | The large field that holds a page's title. It wraps, and Enter moves on to the text.                        |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
 | `SegmentedControl` | A choice of one among a few short options, drawn as segments. A group of native radio buttons. |
@@ -149,6 +151,13 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 A raw `<button>` outside `src/components/ui` fails lint, so new controls start from `Button` or `IconButton`. The
 ten data colours for database tags are left out until databases exist. `bun run screenshots components` renders
 every component and state in all four variants.
+
+## A page
+
+The title sits above the text in the same column and scrolls with it (`TitleField`, in the editor's `header`). It is there
+before the editor has loaded, so a new page can be named at once. The formatting toolbar shows only while the cursor is in
+the text. **Source** shows the whole file, front matter included, which is also where broken front matter is fixed: until
+then the title is read only and a notice says why.
 
 ## The editor
 
@@ -215,7 +224,9 @@ in a raised panel (`--radius-panel`, `--shadow-panel`) on the darker `--canvas`,
 - Only destinations that have a route appear in `nav-items.ts`, so neither bar shows something that cannot be opened.
   Add a destination there when its route exists. The capture button joins the bottom bar with capture.
 - `TopBar` has three slots: a breadcrumb whose last item is the page's one `h1`, a status, and actions. A screen renders
-  its own, because what fills the slots belongs to the screen.
+  its own, because what fills the slots belongs to the screen. With `back`, the place above is a link, and a phone shows
+  only that link and keeps the title for screen readers, because the screen shows it in full right below.
+- `AppLink` links between screens. Between the page list and a page it only changes the address.
 - A "Skip to content" link comes first in the tab order, and a focused control keeps `4rem` of scroll margin so it is
   never hidden behind a bar.
 

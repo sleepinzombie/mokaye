@@ -9,7 +9,10 @@
 import { createRoot } from "react-dom/client";
 
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
+import { TitleField } from "@/components/ui/title-field/title-field";
+import { PageView } from "@/features/pages/page-view";
 import { EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
+import { PAGE_BODY, PAGE_TITLE } from "./page-fixtures";
 
 /**
  * Ignores an edit, since nothing in a picture is saved.
@@ -21,11 +24,28 @@ if (!root) {
   throw new Error("The page has no #root element to mount the editor in.");
 }
 
+/** A page with its title above the text, as the app shows it. */
+const PAGE = (
+  <PageView title={PAGE_TITLE} status="Saved on this device" source={false} onToggleSource={IGNORE}>
+    <MarkdownEditor
+      initialMarkdown={PAGE_BODY}
+      onChange={IGNORE}
+      header={
+        <TitleField value={PAGE_TITLE} placeholder="Untitled" onChange={IGNORE} onEnter={IGNORE} />
+      }
+    />
+  </PageView>
+);
+
 createRoot(root).render(
   <div className="bg-background text-foreground fixed inset-0 flex flex-col">
-    <MarkdownEditor
-      initialMarkdown={root.dataset.page === "menu" ? EDITOR_MENU_PAGE : EDITOR_PAGE}
-      onChange={IGNORE}
-    />
+    {root.dataset.page === "page" ? (
+      PAGE
+    ) : (
+      <MarkdownEditor
+        initialMarkdown={root.dataset.page === "menu" ? EDITOR_MENU_PAGE : EDITOR_PAGE}
+        onChange={IGNORE}
+      />
+    )}
   </div>,
 );

@@ -1,0 +1,45 @@
+/* The column around the text. It is loaded with the page, before the editor itself, so the title does not move. */
+/* The text fills what the header leaves, so a tap anywhere below it lands in the text. */
+.editor-root {
+  flex: 1 0 auto;
+  display: grid;
+}
+
+/* The header is the same column as the text, and takes over the room above it. */
+.editor-header {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 20px 16px 0;
+}
+
+.editor-header + .editor-root .milkdown .ProseMirror {
+  padding-top: 16px;
+}
+
+/* Shown only when the editor takes a moment to load, which is the first time on a slow connection. */
+.editor-loading {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 16px;
+  animation: editor-loading 0s 400ms both;
+}
+
+@keyframes editor-loading {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 1024px) {
+  .editor-loading {
+    padding: 16px 24px;
+  }
+
+  .editor-header {
+    padding: 48px 24px 0;
+  }
+}

@@ -14,7 +14,7 @@ export const PAGES_CACHE = "pages";
 export const SHELL_CACHE = "shell";
 
 /** The routes fetched when the worker installs, so they open offline on a device that never visited them. */
-export const WARM_ROUTES: readonly string[] = ["/", "/settings"];
+export const WARM_ROUTES: readonly string[] = ["/", "/page", "/settings"];
 
 // Sign-in routes carry the session cookie and redirects, and the worker's own address must be left to the browser.
 const NEVER_KEPT = ["/auth", "/serwist"];
@@ -31,6 +31,19 @@ const SHELL_FOLDERS = ["/icons/"];
  */
 export const isKeepable = (pathname: string): boolean =>
   !NEVER_KEPT.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
+/**
+ * Gives the address a page is kept under. The part after the question mark only tells the browser which page of
+ * notes to show, and the document is the same for all of them, so one kept copy opens every page.
+ * @param address - The full address of the request.
+ * @returns The address without its query.
+ * @example
+ * pageCacheKey("https://example.com/page?id=k3f9x2a7qd"); // "https://example.com/page"
+ */
+export const pageCacheKey = (address: string): string => {
+  const { origin, pathname } = new URL(address);
+  return origin + pathname;
+};
 
 /**
  * Tells whether a request is a page navigation the worker should answer from its cache when the network fails.

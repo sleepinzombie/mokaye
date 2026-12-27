@@ -76,7 +76,7 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 src/
 ├─ app/                 routes only: a page puts components together; the theme CSS and fonts live here too
 ├─ features/            one folder per area of the app, with its UI and its own logic
-│  └─ pages/            the scratch page
+│  └─ pages/            the list of pages, and one page open for editing
 ├─ components/          UI shared by several features
 │  ├─ editor/           the Markdown editor, its toolbar and serializer settings
 │  ├─ shell/            the frame around every screen: sidebar, top bar, bottom bar, app shell
@@ -150,6 +150,11 @@ src/
 
 - Front matter is changed one key at a time with `setFrontMatter` (`lib/pages/front-matter.ts`), never by writing the
   whole block out again, so what a person wrote by hand stays as it was.
+- An open page is a session (`lib/pages/page-session.ts`), which reads the editor itself before it saves or replaces
+  anything, because the editor reports an edit a moment late. A session that is left or hidden is stored at once
+  (`features/pages/use-keep-edits.ts`).
+- The page list and an open page are one screen, and moving between them only changes the address (`lib/pages/address.ts`),
+  so it waits for nothing and works offline. Link to them with `AppLink`. An address holds a page's id, never its title.
 - An edit is saved with `savePage`, which compares the stored page with the one the editor loaded in the transaction that
   writes. Never write a page's text to the store another way.
 - A change to a stored row's shape is a new schema version in `lib/store/db.ts` with an upgrade that keeps every row, a

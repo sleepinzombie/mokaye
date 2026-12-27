@@ -69,7 +69,8 @@ For scale, the build's static files are 198 files and 5.2 MB, and the largest ch
 
 - `src/app/sw.ts` is the worker. It caches pages network first (4 second timeout) in the `pages` cache, icons and the
   manifest in the `shell` cache, and falls back to `/offline` for a page that was never opened. On install it warms
-  `/` and `/settings`. `src/lib/offline/rules.ts` decides what is kept and never keeps `/auth/` or the worker's own
+  `/`, `/page` and `/settings`. A page is kept without the part of its address after the question mark, so the one copy of
+  `/page` opens every page of notes, including one never opened on this device. `src/lib/offline/rules.ts` decides what is kept and never keeps `/auth/` or the worker's own
   route.
 - `src/app/serwist/[path]/route.ts` generates the worker and its precache manifest at build time (161 entries, about
   4 MB). It is served at `/serwist/sw.js` with the normal policy header.

@@ -6,14 +6,15 @@ Chrome (`CHROME_PATH` when it is not in a usual place), need no secret, and run 
 
 ## `bun run perf`
 
-It starts the built app with made-up settings and opens three pages as a first visit, each in a fresh browser
+It starts the built app with made-up settings and opens four pages as a first visit, each in a fresh browser
 profile with nothing cached, with the processor slowed four times and a slow mobile network (150 ms round trips,
 1.6 Mbit/s down, 750 kbit/s up):
 
 | Page | How it is reached | What shows it is ready |
 | --- | --- | --- |
 | `sign-in` | Signed out, at `/`. | The sign-in link. |
-| `editor` | Signed in, at `/`, with a long made-up page in the scratch page. | The editor. |
+| `pages` | Signed in, at `/`, with 201 made-up pages on the device. | A page in the list. |
+| `editor` | Signed in, at `/page?id=…`, with a long made-up page. | The editor. |
 | `settings` | Signed in, at `/settings`. | The Account heading. |
 
 The signed-in pages need no GitHub: sign-in is faked in the browser and the device is given a followed repository
@@ -60,6 +61,11 @@ and monospace faces.
 The editor's budgets were lowered to 617 KB of JavaScript and 24 KB of CSS, and the baseline recorded again, when the
 editor stopped loading the Crepe features it does not use (`src/components/editor/create-editor.ts`). That took 96 KB of
 JavaScript and 6 KB of CSS off the page. The room to grow is the same as before.
+
+They changed again when the scratch page became real pages. The `pages` screen was added with 5 KB to grow. The editor's
+JavaScript went from 607 to 623 KB, for the title, saving and merging, and its budget to 632 KB. Sign-in and Settings went up
+by 1 to 4 KB, for the list at the same address and the links in the shell, and their budgets to 232 KB. What only an open page
+needs is loaded separately, so the other screens do not carry it.
 
 What the first baseline showed:
 

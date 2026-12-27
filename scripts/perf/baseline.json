@@ -5,42 +5,54 @@
   "pages": {
     "sign-in": {
       "bytes": {
-        "js": 229551,
-        "css": 8503,
+        "js": 233195,
+        "css": 8651,
         "font": 118800
       },
-      "lcp": 2336,
+      "lcp": 2404,
       "cls": 0,
       "longTasks": 0,
       "blocking": 0,
       "typing": null
     },
+    "pages": {
+      "bytes": {
+        "js": 239655,
+        "css": 8916,
+        "font": 118800
+      },
+      "lcp": 2436,
+      "cls": 0,
+      "longTasks": 2,
+      "blocking": 38,
+      "typing": null
+    },
     "editor": {
       "bytes": {
-        "js": 621434,
-        "css": 14619,
+        "js": 637573,
+        "css": 15032,
         "font": 241404
       },
-      "lcp": 5160,
-      "cls": 0,
+      "lcp": 3460,
+      "cls": 0.0399,
       "longTasks": 3,
-      "blocking": 666,
+      "blocking": 753,
       "typing": {
-        "p50": 20.7,
-        "p95": 30.3,
-        "max": 100.5
+        "p50": 23.1,
+        "p95": 30.8,
+        "max": 108.5
       }
     },
     "settings": {
       "bytes": {
-        "js": 231718,
-        "css": 8503,
+        "js": 232754,
+        "css": 8651,
         "font": 189996
       },
-      "lcp": 2236,
+      "lcp": 2240,
       "cls": 0,
-      "longTasks": 0,
-      "blocking": 0,
+      "longTasks": 1,
+      "blocking": 1,
       "typing": null
     }
   }

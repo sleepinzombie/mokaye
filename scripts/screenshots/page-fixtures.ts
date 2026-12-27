@@ -1,0 +1,53 @@
+/**
+ * @file Made-up pages for the pictures of the page list and of one page.
+ */
+
+import type { PageRow } from "@/features/pages/pages-view";
+
+/** The pages the list shows, with the odd ones: no icon, no title, a long title and no known date. */
+export const PAGE_ROWS: readonly PageRow[] = [
+  { id: "a1b2c3d4e5", title: "Weekend in the hills", icon: "🏔️", edited: "14:05" },
+  { id: "b1b2c3d4e5", title: "Reading list", icon: null, edited: "09:30" },
+  { id: "c1b2c3d4e5", title: "", icon: null, edited: "Yesterday" },
+  { id: "d1b2c3d4e5", title: "Recipes to try this winter", icon: "🍲", edited: "Tuesday" },
+  {
+    id: "e1b2c3d4e5",
+    title: "Everything to sort out before the move, room by room, with who does what",
+    icon: null,
+    edited: "3 Dec",
+  },
+  { id: "f1b2c3d4e5", title: "Bike repairs", icon: "🚲", edited: "18 Nov 2025" },
+  { id: "g1b2c3d4e5", title: "notes from an old folder", icon: null, edited: "" },
+];
+
+/** The title of the page the page views open. */
+export const PAGE_TITLE = "Weekend in the hills";
+
+/** The text of the page the page views open. */
+export const PAGE_BODY = `
+A short plan for the trip, with the things still to sort out.
+
+## Before we leave
+
+- [x] Book the cabin
+- [ ] Buy food for two days
+- [ ] Charge the camera
+
+## Route
+
+1. Drive to the lake car park
+2. Walk the ridge path
+3. Come back down before dark
+
+> Start early. The path is easy, but the light goes by six.
+`;
+
+/** The same page as its whole file. */
+export const PAGE_FILE = `---
+id: a1b2c3d4e5
+title: ${PAGE_TITLE}
+icon: 🏔️
+created: 2026-12-12T09:14:02+04:00
+updated: 2026-12-26T14:05:45+04:00
+---
+${PAGE_BODY}`;

@@ -21,6 +21,7 @@ import {
   isCacheableNavigation,
   isShellFile,
   OFFLINE_PAGE,
+  pageCacheKey,
   PAGES_CACHE,
   SHELL_CACHE,
   WARM_ROUTES,
@@ -87,6 +88,15 @@ const onInstall = (event: ExtendableEvent): void => {
   event.waitUntil(warmPages());
 };
 
+/**
+ * Gives the key a page is kept under, for the page strategy.
+ * @param options - What the strategy passes.
+ * @param options.request - The navigation.
+ * @returns The key.
+ */
+const keyOfPage = ({ request }: { request: Request }): Promise<string> =>
+  Promise.resolve(pageCacheKey(request.url));
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
   skipWaiting: false,
@@ -98,6 +108,7 @@ const serwist = new Serwist({
       handler: new NetworkFirst({
         cacheName: PAGES_CACHE,
         networkTimeoutSeconds: NETWORK_TIMEOUT_SECONDS,
+        plugins: [{ cacheKeyWillBeUsed: keyOfPage }],
       }),
     },
     { matcher: matchShellFile, handler: new StaleWhileRevalidate({ cacheName: SHELL_CACHE }) },

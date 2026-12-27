@@ -7,7 +7,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
+import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
 import { SidebarLink } from "@/components/shell/sidebar-link";
 import { Avatar } from "@/components/ui/avatar/avatar";
 import { useAuth } from "@/hooks/use-auth";
@@ -25,10 +25,10 @@ export const Sidebar = () => {
       <div className="px-2 pb-3 text-[15px] font-semibold tracking-tight">Mokaye</div>
       <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
         {NAV_ITEMS.map((item) => (
-          <SidebarLink key={item.id} item={item} active={pathname === item.href} />
+          <SidebarLink key={item.id} item={item} active={isCurrent(item, pathname)} />
         ))}
         <div className="mt-auto">
-          <SidebarLink item={SETTINGS_ITEM} active={pathname === SETTINGS_ITEM.href} />
+          <SidebarLink item={SETTINGS_ITEM} active={isCurrent(SETTINGS_ITEM, pathname)} />
         </div>
       </nav>
       {auth.status === "signed-in" && (

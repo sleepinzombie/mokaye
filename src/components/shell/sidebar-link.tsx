@@ -2,8 +2,7 @@
  * @file One destination in the sidebar: an icon and a label, drawn as a link.
  */
 
-import Link from "next/link";
-
+import { AppLink } from "@/components/shell/app-link";
 import type { NavItem } from "@/components/shell/nav-items";
 
 /**
@@ -16,7 +15,7 @@ import type { NavItem } from "@/components/shell/nav-items";
 export const SidebarLink = ({ item, active }: { item: NavItem; active: boolean }) => {
   const { label, href, icon: Icon } = item;
   return (
-    <Link
+    <AppLink
       href={href}
       aria-current={active ? "page" : undefined}
       className={`flex h-8 items-center gap-2.5 rounded-md px-2 text-[14px] transition-colors duration-(--duration-fast) ${
@@ -27,6 +26,6 @@ export const SidebarLink = ({ item, active }: { item: NavItem; active: boolean }
     >
       <Icon size={16} strokeWidth={1.75} aria-hidden />
       {label}
-    </Link>
+    </AppLink>
   );
 };

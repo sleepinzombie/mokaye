@@ -1,22 +1,15 @@
 /**
- * @file The hook that owns a Milkdown Crepe editor's lifecycle: it creates the editor in a host
- * element, reports every edit, keeps the latest editor state for the toolbar, and destroys the
- * editor when it is no longer wanted. The editor component only lays the result out.
+ * @file The hook that owns an editor's lifecycle: it loads the editor's code, starts an editor in a host element, reports
+ * every edit, keeps the latest editor state for the toolbar, and stops the editor when it is no longer wanted. The
+ * component around it only lays the result out, and can be used before the editor has loaded.
  */
 
 "use client";
 
-import "./crepe.css";
-import "./editor.css";
-import "./block-menu.css";
-import "./popups.css";
-
-import type { CrepeBuilder } from "@milkdown/crepe/builder";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import { useEffect, useRef, useState } from "react";
 
-import { viewOf } from "@/components/editor/commands/cursor";
-import { createEditor } from "@/components/editor/create-editor";
+import type { RunningEditor } from "@/components/editor/start-editor";
 
 /**
  * Creates an editor in a host element and tells the caller about its edits and its state.
@@ -28,13 +21,13 @@ import { createEditor } from "@/components/editor/create-editor";
  * @returns The ref for the element that holds the editor, the editor once it is ready, and its
  * latest ProseMirror state, both null until then.
  * @example
- * const { rootRef, crepe, state } = useCrepeEditor(markdown, setMarkdown);
- * // <div ref={rootRef} />, with a toolbar that takes crepe and state.
+ * const { rootRef, editor, state } = useCrepeEditor(markdown, setMarkdown);
+ * // <div ref={rootRef} />, with a toolbar that takes editor.crepe and state.
  */
 export const useCrepeEditor = (initialMarkdown: string, onChange: (markdown: string) => void) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
-  const [crepe, setCrepe] = useState<CrepeBuilder | null>(null);
+  const [editor, setEditor] = useState<RunningEditor | null>(null);
   const [state, setState] = useState<EditorState | null>(null);
 
   useEffect(() => {
@@ -45,53 +38,34 @@ export const useCrepeEditor = (initialMarkdown: string, onChange: (markdown: str
     const root = rootRef.current;
     if (!root) return;
 
-    // Each editor gets its own host element, so a React development re-run cannot leave two
-    // editors writing into one container.
-    const host = document.createElement("div");
-    root.appendChild(host);
-    const editor = createEditor(host, initialMarkdown);
-    editor.on((listen) => {
-      listen.markdownUpdated((_ctx, markdown) => onChangeRef.current(markdown));
-      listen.updated(() => setState(viewOf(editor).state));
-      listen.selectionUpdated(() => setState(viewOf(editor).state));
-    });
-
     let active = true;
-    const created = editor.create().then(() => {
-      if (!active) return;
-      setCrepe(editor);
-      setState(viewOf(editor).state);
+    /**
+     * Reports an edit, unless the component is gone.
+     * @param markdown - The full Markdown.
+     */
+    const onEdit = (markdown: string): void => {
+      if (active) onChangeRef.current(markdown);
+    };
+    /**
+     * Keeps the editor's state, unless the component is gone.
+     * @param next - The state.
+     */
+    const onState = (next: EditorState): void => {
+      if (active) setState(next);
+    };
+    const started = import("@/components/editor/start-editor").then(async ({ startEditor }) => {
+      if (!active) return null;
+      const running = await startEditor(root, initialMarkdown, { onEdit, onState });
+      if (active) setEditor(running);
+      return running;
     });
     return () => {
       active = false;
-      setCrepe(null);
+      setEditor(null);
       setState(null);
-      void created.then(async () => {
-        await editor.destroy();
-        host.remove();
-      });
+      void started.then((running) => running?.stop());
     };
   }, [initialMarkdown]);
 
-  useEffect(() => {
-    if (!crepe) return;
-    // The editor's own events miss some selection moves (a tap or a drag of the selection handles
-    // on a phone), so the state is also read after the browser reports a selection change. The
-    // read waits a frame so ProseMirror has handled the same event first.
-    let frame = 0;
-    /**
-     * Schedules a read of the editor state for the next frame, replacing any read still waiting.
-     */
-    const refresh = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => setState(viewOf(crepe).state));
-    };
-    document.addEventListener("selectionchange", refresh);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("selectionchange", refresh);
-    };
-  }, [crepe]);
-
-  return { rootRef, crepe, state };
+  return { rootRef, editor, state };
 };

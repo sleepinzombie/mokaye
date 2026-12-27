@@ -8,6 +8,7 @@
 import {
   Bold,
   CloudDownload,
+  FileText,
   Italic,
   List,
   Monitor,
@@ -35,9 +36,16 @@ import { Chip } from "@/components/ui/chip/chip";
 import { IconButton } from "@/components/ui/icon-button/icon-button";
 import { Notice } from "@/components/ui/notice/notice";
 import { Row } from "@/components/ui/row/row";
+import { RowLink } from "@/components/ui/row/row-link";
+import { TitleField } from "@/components/ui/title-field/title-field";
 import { Section } from "@/components/ui/section/section";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "destructive"];
+
+/**
+ * Does nothing, because nobody types in a picture.
+ */
+const NOOP = (): void => {};
 
 /**
  * Lays out a group of examples in a row.
@@ -179,6 +187,13 @@ export const ComponentsGallery = () => (
         <Steps label="Example steps" steps={["Choose", "Set up", "Download"]} current={1} />
         <ProgressBar label="Example progress" value={142} max={214} />
         <ProgressBar label="Example waiting" />
+      </Section>
+      <Section title="Page title and rows that open">
+        <TitleField value="" placeholder="Untitled" onChange={NOOP} onEnter={NOOP} />
+        <ul aria-label="Pages">
+          <RowLink href="#" icon={FileText} emoji="🚲" label="Bike repairs" trailing="14:05" />
+          <RowLink href="#" icon={FileText} label="Untitled" quiet trailing="Yesterday" />
+        </ul>
       </Section>
       <Section title="Avatars">
         <Examples label="Sizes">

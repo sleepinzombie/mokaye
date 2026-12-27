@@ -1,0 +1,46 @@
+/**
+ * @file The screen of one page: its title and text in the editor, or the whole file as plain Markdown. It only
+ * draws what it is given; `use-page.ts` loads the page and saves its edits.
+ */
+
+import { TopBar } from "@/components/shell/top-bar";
+import { Button } from "@/components/ui/button/button";
+import { LIST_ADDRESS } from "@/lib/pages/address";
+
+/**
+ * Renders the frame of a page around its editor.
+ * @param props - The component props.
+ * @param props.title - The page's title.
+ * @param props.status - Where the page is saved.
+ * @param props.source - Whether the plain Markdown is shown instead of the editor.
+ * @param props.onToggleSource - Called to switch between the two.
+ * @param props.children - The editor.
+ * @returns The screen.
+ */
+export const PageView = ({
+  title,
+  status,
+  source,
+  onToggleSource,
+  children,
+}: {
+  title: string;
+  status: string;
+  source: boolean;
+  onToggleSource: () => void;
+  children: React.ReactNode;
+}) => (
+  <div className="flex min-h-0 flex-1 flex-col">
+    <TopBar
+      breadcrumb={["Pages", title || "Untitled"]}
+      back={LIST_ADDRESS}
+      status={status}
+      actions={
+        <Button variant="ghost" size="sm" onClick={onToggleSource}>
+          {source ? "Rich editor" : "Source"}
+        </Button>
+      }
+    />
+    {children}
+  </div>
+);
