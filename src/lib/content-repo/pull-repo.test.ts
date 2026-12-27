@@ -11,6 +11,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GitHubClient } from "@/lib/github/client";
 import { createDatabase, type MokayeDatabase } from "@/lib/store/db";
 import { getMeta } from "@/lib/store/meta";
+import { createDevice, download, textOn } from "@/test/github/device";
+import { createFakeGitHub, failNext } from "@/test/github/fake-github";
+import { blobId } from "@/test/github/repository";
 
 import { BATCH_SIZE, pullRepository } from "./pull-repo";
 
@@ -112,5 +115,27 @@ describe("pullRepository", () => {
     await pullRepository(repoWith(["a.md"]).client, db, target, vi.fn());
     expect((await db.files.toCollection().primaryKeys()).sort()).toEqual(["a.md", "mine.md"]);
     expect((await db.files.get("mine.md"))?.content).toBe("edited");
+  });
+});
+
+describe("pullRepository against the simulated GitHub", () => {
+  it("downloads every file byte for byte with Git's ids, resuming after a lost connection", async () => {
+    const files = {
+      "pages/a--k3f9x2a7qd.md": "\uFEFF---\ntitle: Café 🇲🇺\n---\r\n\r\nText\r\n",
+      "journal/2026/2026-12-12.md": "",
+      "attachments/x.webp": "not downloaded",
+      "README.md": "# Notes\n",
+    };
+    const github = createFakeGitHub(files);
+    const device = createDevice(github);
+    failNext(github, "blobs", "lost");
+    await expect(download(device)).rejects.toMatchObject({ kind: "network" });
+    expect(await download(device)).toBe(github.repo.head);
+    expect(await device.db.files.count()).toBe(3);
+    for (const [path, text] of Object.entries(files).filter(([path]) => !path.startsWith("att"))) {
+      expect(await textOn(device, path)).toBe(text);
+      expect((await device.db.files.get(path))?.blobId).toBe(blobId(Buffer.from(text)));
+    }
+    await device.db.delete();
   });
 });

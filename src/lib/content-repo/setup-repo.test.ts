@@ -5,7 +5,11 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { GitHubClient } from "@/lib/github/client";
+import { clientFor, createFakeGitHub } from "@/test/github/fake-github";
+import { headFiles } from "@/test/github/repository";
 
+import { classifyRepo } from "./classify-repo";
+import { listInstalledRepos } from "./installed-repos";
 import { setUpRepo, type SetupTarget } from "./setup-repo";
 
 const repo = { owner: "me", name: "notes", defaultBranch: "main" };
@@ -128,5 +132,25 @@ describe("setUpRepo", () => {
       "failed",
     );
     expect(rest).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("setUpRepo against the simulated GitHub", () => {
+  it.each([
+    ["an empty repository", "empty", {}],
+    ["a repository holding only a README", "starter", { "README.md": "Mine\n" }],
+  ])("turns %s into one the app can open", async (_name, state, files) => {
+    const github = createFakeGitHub(files as Record<string, string>);
+    const client = clientFor(github);
+    const [found] = await listInstalledRepos(client);
+    const before = await classifyRepo(client, found!);
+    expect(before.state).toBe(state);
+    const { headOid } = await setUpRepo(client, { ...before, repo: found! });
+    expect(headOid).toBe(github.repo.head);
+    expect((await classifyRepo(client, found!)).state).toBe("mokaye");
+    expect(headFiles(github.repo).get(".mokaye/workspace.yml")?.toString()).toBe("format: 1\n");
+    if ("README.md" in files) {
+      expect(headFiles(github.repo).get("README.md")?.toString()).toBe("Mine\n");
+    }
   });
 });

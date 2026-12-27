@@ -87,7 +87,7 @@ src/
 │  ├─ pages/            the page model: ids, paths, front matter, listing, and saving an edit
 │  ├─ store/            the local copy in IndexedDB, with a versioned schema
 │  └─ theme/            the saved appearance, the script that applies it before first paint, contrast maths
-└─ test/                helpers and made-up fixtures that tests share
+└─ test/                helpers and made-up fixtures that tests share, among them a GitHub that lives in memory
 ```
 
 - `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature.
@@ -159,6 +159,10 @@ src/
   writes. Never write a page's text to the store another way.
 - A change to a stored row's shape is a new schema version in `lib/store/db.ts` with an upgrade that keeps every row, a
   test that starts from the old version, and the new version number in `scripts/lib/fake-session.mjs`.
+
+- Anything that talks to GitHub to sync is tested against `src/test/github`, which runs the real client over a
+  simulated `fetch`, with failures on request and one device per `createDevice`. Its replies are the ones recorded on
+  issue 125; when GitHub is checked again and answers differently, change it there.
 
 ## Merge rules
 
