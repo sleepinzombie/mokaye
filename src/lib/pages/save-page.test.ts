@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDatabase, type MokayeDatabase } from "@/lib/store/db";
 import { addFile, deleteFile, getFile, saveDownloadedBatch } from "@/lib/store/files";
 
+import { createPage } from "./create-page";
 import { savePage } from "./save-page";
 import { pageTimestamp } from "./timestamp";
 
@@ -58,6 +59,7 @@ describe("savePage", () => {
   it("changes only the edited text and the time, and keeps GitHub's version as the base", async () => {
     const edited = PAGE.replace("First", "1st");
     expect(await save(PAGE, edited)).toEqual({
+      path: PATH,
       content: stamped(edited),
       merged: false,
       conflicts: 0,
@@ -91,7 +93,7 @@ describe("savePage", () => {
     await save(PAGE, PAGE.replace("First", "1st"));
     const second = await save(PAGE, PAGE.replace("Third", "3rd").replace("Plan ", "Trip "));
     const both = PAGE.replace("First", "1st").replace("Third", "3rd").replace("Plan ", "Trip ");
-    expect(second).toEqual({ content: stamped(both), merged: true, conflicts: 0 });
+    expect(second).toEqual({ path: PATH, content: stamped(both), merged: true, conflicts: 0 });
   });
 
   it("keeps both versions when two tabs change the same words", async () => {
@@ -125,5 +127,27 @@ describe("savePage", () => {
       blobId: null,
       dirty: true,
     });
+  });
+
+  it("names a new page after its title until it may be on GitHub", async () => {
+    const page = createPage("", NOW, "a1b2c3d4e5");
+    const draft = page.content;
+    const first = await savePage(db, { path: page.path, loaded: draft, edited: draft + "x" }, NOW);
+    expect(first.path).toBe("pages/untitled--a1b2c3d4e5.md");
+    const titled = first.content.replace('title: ""', "title: Trip");
+    const second = await savePage(db, { ...first, loaded: first.content, edited: titled }, NOW);
+    expect(second.path).toBe("pages/trip--a1b2c3d4e5.md");
+    expect(await getFile(db, first.path)).toBeUndefined();
+
+    // Another tab still knows the page by its first path.
+    const other = { path: first.path, loaded: second.content, edited: second.content + "y" };
+    const third = await savePage(db, other, NOW);
+    expect(third.path).toBe(second.path);
+
+    await db.files.update(third.path, { sent: [third.content] });
+    const renamed = third.content.replace("Trip", "Journey");
+    const last = await savePage(db, { ...third, loaded: third.content, edited: renamed }, NOW);
+    expect(last.path).toBe(second.path);
+    expect(await db.files.count()).toBe(2);
   });
 });

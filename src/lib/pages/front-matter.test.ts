@@ -47,7 +47,8 @@ describe("setFrontMatter", () => {
       "---\r\ntitle: a\r\nb: 2\r\n---\r\nx\r\n",
       "---\r\ntitle: New\r\nb: 2\r\n---\r\nx\r\n",
     ],
-    ["double quotes", '---\ntitle: "a: b"\n---\n', '---\ntitle: "New"\n---\n'],
+    ["quotes by choice", '---\ntitle: "a b"\n---\n', '---\ntitle: "New"\n---\n'],
+    ["quotes that were needed", '---\ntitle: "a: b"\n---\n', "---\ntitle: New\n---\n"],
     ["an empty value", "---\ntitle:\nb: 1\n---\n", "---\ntitle: New\nb: 1\n---\n"],
     ["an empty value and a comment", "---\ntitle: # c\n---\n", "---\ntitle: New # c\n---\n"],
     [

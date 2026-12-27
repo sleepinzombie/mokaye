@@ -6,14 +6,15 @@ Chrome (`CHROME_PATH` when it is not in a usual place), need no secret, and run 
 
 ## `bun run perf`
 
-It starts the built app with made-up settings and opens three pages as a first visit, each in a fresh browser
+It starts the built app with made-up settings and opens four pages as a first visit, each in a fresh browser
 profile with nothing cached, with the processor slowed four times and a slow mobile network (150 ms round trips,
 1.6 Mbit/s down, 750 kbit/s up):
 
 | Page | How it is reached | What shows it is ready |
 | --- | --- | --- |
 | `sign-in` | Signed out, at `/`. | The sign-in link. |
-| `editor` | Signed in, at `/`, with a long made-up page in the scratch page. | The editor. |
+| `pages` | Signed in, at `/`, with 201 made-up pages on the device. | A page in the list. |
+| `editor` | Signed in, at `/page?id=…`, with a long made-up page. | The editor. |
 | `settings` | Signed in, at `/settings`. | The Account heading. |
 
 The signed-in pages need no GitHub: sign-in is faked in the browser and the device is given a followed repository
@@ -58,8 +59,13 @@ Milkdown's stylesheet is about 11 KB; and fonts under 220 KB, or 300 KB on the e
 and monospace faces.
 
 The editor's budgets were lowered to 617 KB of JavaScript and 24 KB of CSS, and the baseline recorded again, when the
-editor stopped loading the Crepe features it does not use (`src/features/editor/create-editor.ts`). That took 96 KB of
+editor stopped loading the Crepe features it does not use (`src/components/editor/create-editor.ts`). That took 96 KB of
 JavaScript and 6 KB of CSS off the page. The room to grow is the same as before.
+
+They changed again when the scratch page became real pages. The `pages` screen was added with 5 KB to grow. The editor's
+JavaScript went from 607 to 623 KB, for the title, saving and merging, and its budget to 632 KB. Sign-in and Settings went up
+by 1 to 4 KB, for the list at the same address and the links in the shell, and their budgets to 232 KB. What only an open page
+needs is loaded separately, so the other screens do not carry it.
 
 What the first baseline showed:
 
@@ -96,7 +102,7 @@ All fixed before the checks went into CI:
 
 - **The editor trapped the keyboard.** Crepe turns on Milkdown's indent plugin, which made Tab insert two spaces
   wherever the caret was, so focus could never leave the editor and a stray Tab wrote spaces into the page. The
-  plugin's key binding is removed (`src/features/editor/accessibility.ts`), so Tab moves on to the toolbar; lists are
+  plugin's key binding is removed (`src/components/editor/accessibility.ts`), so Tab moves on to the toolbar; lists are
   indented with the toolbar.
 - **The editing area had no name** for a screen reader, and was not a stop for the Tab key that assistive technology
   recognises. It is now named "Page text" and has `tabindex="0"`.

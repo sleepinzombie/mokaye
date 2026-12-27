@@ -5,8 +5,10 @@
 
 import type { MokayeDatabase } from "@/lib/store/db";
 
+import { locateFile } from "./find-page";
 import { readFrontMatter, setFrontMatter } from "./front-matter";
 import { mergeEdit } from "./merge-edit";
+import { pagePath } from "./page-path";
 import { pageTimestamp } from "./timestamp";
 
 /** An edit to save. */
@@ -20,6 +22,8 @@ export type PageEdit = {
 
 /** What was stored. */
 export type SavedPage = {
+  /** Where the page is stored now, which the editor must use for its next save. */
+  path: string;
   /** The page as stored, which the editor must use as `loaded` for its next save. */
   content: string;
   /** Whether a change the editor had not seen was merged in, so the editor has to show `content`. */
@@ -46,14 +50,28 @@ const stamp = (text: string, base: string | null, now: Date): string => {
 };
 
 /**
+ * Works out where a page is stored. Its file name follows the title until the page is first sent to GitHub,
+ * because it is saved while the title is still being typed. After that the name never changes.
+ * @param path - The path it has.
+ * @param content - The page's text.
+ * @param sent - Whether GitHub has the page or may have it.
+ * @returns The path to store it at.
+ */
+const settledPath = (path: string, content: string, sent: boolean): string => {
+  const { id, title } = readFrontMatter(content).texts;
+  const named = id !== undefined && path.endsWith(`--${id}.md`);
+  return sent || !named || title === undefined ? path : pagePath(title, id);
+};
+
+/**
  * Saves an edit. A page that was deleted while it was being edited is kept, because the edit exists nowhere else.
  * @param db - The database.
  * @param edit - The page's path, the text the editor loaded and the text it holds now.
  * @param now - When the edit is saved.
  * @returns What was stored.
  * @example
- * const { content } = await savePage(db, { path, loaded, edited });
- * // The next save passes `content` as `loaded`.
+ * const saved = await savePage(db, { path, loaded, edited });
+ * // The next save passes `saved.path`, and `saved.content` as `loaded`.
  */
 export const savePage = (
   db: MokayeDatabase,
@@ -61,26 +79,21 @@ export const savePage = (
   now: Date = new Date(),
 ): Promise<SavedPage> =>
   db.transaction("rw", db.files, async () => {
-    const { path, loaded, edited } = edit;
-    const row = await db.files.get(path);
+    const { loaded, edited } = edit;
+    const row = await locateFile(db, edit.path);
     const stored = row?.content ?? null;
     if (edited === loaded) {
-      return {
-        content: stored ?? loaded,
-        merged: stored !== null && stored !== loaded,
-        conflicts: 0,
-      };
+      const content = stored ?? loaded;
+      return { path: row?.path ?? edit.path, content, merged: content !== loaded, conflicts: 0 };
     }
     const { text, conflicts } = mergeEdit(loaded, edited, stored ?? loaded, pageTimestamp(now));
     const base = row?.base ?? null;
+    const sent = row?.sent ?? [];
     const content = stamp(text, base, now);
-    await db.files.put({
-      path,
-      content,
-      base,
-      dirty: content !== base,
-      blobId: row?.blobId ?? null,
-      sent: row?.sent ?? [],
-    });
-    return { content, merged: text !== edited, conflicts };
+    const from = row?.path ?? edit.path;
+    const path = settledPath(from, content, base !== null || sent.length > 0);
+    if (path !== from) await db.files.delete(from);
+    const dirty = content !== base;
+    await db.files.put({ path, content, base, dirty, blobId: row?.blobId ?? null, sent });
+    return { path, content, merged: text !== edited, conflicts };
   });

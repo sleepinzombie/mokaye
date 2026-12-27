@@ -76,8 +76,9 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 src/
 ├─ app/                 routes only: a page puts components together; the theme CSS and fonts live here too
 ├─ features/            one folder per area of the app, with its UI and its own logic
-│  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
+│  └─ pages/            the list of pages, and one page open for editing
 ├─ components/          UI shared by several features
+│  ├─ editor/           the Markdown editor, its toolbar and serializer settings
 │  ├─ shell/            the frame around every screen: sidebar, top bar, bottom bar, app shell
 │  └─ ui/               the shared controls (Button, Card, Chip and so on), one folder each, with their tests
 ├─ hooks/               hooks shared by components and features
@@ -118,7 +119,7 @@ src/
 - Functions are arrow functions bound with `const`. No `function` declarations or expressions. Pages and layouts
   are `const Page = () => ...` followed by `export default Page`.
 - Do not put function-valued properties inside object literals, because each one needs its own JSDoc block. Describe
-  behaviour as data and let one documented function interpret it (see `features/editor/commands.ts`).
+  behaviour as data and let one documented function interpret it (see `components/editor/commands.ts`).
 - Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
   top-level `await` where it fits.
 - Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
@@ -129,17 +130,17 @@ src/
 
 ## Editor rules
 
-- Milkdown's source preservation stays on (`features/editor/serializer.ts`): an unedited page comes back byte for
+- Milkdown's source preservation stays on (`components/editor/serializer.ts`): an unedited page comes back byte for
   byte and an edit rewrites only the blocks that changed. Changing the serializer settings needs a round-trip check
   against realistic pages.
-- The editor is built from `@milkdown/crepe/builder` and one import per feature (`features/editor/create-editor.ts`),
+- The editor is built from `@milkdown/crepe/builder` and one import per feature (`components/editor/create-editor.ts`),
   with each feature's stylesheet in `crepe.css`. Never import `@milkdown/crepe` itself: it brings in every feature,
   KaTeX included, whether it is on or off.
 - Crepe's floating toolbar and its block and table handles stay off. They are anchored to the page and end up in
   the wrong place when a phone keyboard scrolls the visible area. The app's own toolbar sits in the editor's column,
   above the keyboard.
 - Tab moves focus out of the editor, so a keyboard user is never trapped in it. Crepe's indent plugin, which made Tab
-  insert spaces, stays removed (`features/editor/accessibility.ts`); lists are indented with the toolbar.
+  insert spaces, stays removed (`components/editor/accessibility.ts`); lists are indented with the toolbar.
 - A Milkdown command's `key` is only assigned once the editor has started. Read it when a button is pressed, never
   when a module loads.
 - The shell is as tall as the visible area and never scrolls itself; each screen scrolls inside it
@@ -149,6 +150,11 @@ src/
 
 - Front matter is changed one key at a time with `setFrontMatter` (`lib/pages/front-matter.ts`), never by writing the
   whole block out again, so what a person wrote by hand stays as it was.
+- An open page is a session (`lib/pages/page-session.ts`), which reads the editor itself before it saves or replaces
+  anything, because the editor reports an edit a moment late. A session that is left or hidden is stored at once
+  (`features/pages/use-keep-edits.ts`).
+- The page list and an open page are one screen, and moving between them only changes the address (`lib/pages/address.ts`),
+  so it waits for nothing and works offline. Link to them with `AppLink`. An address holds a page's id, never its title.
 - An edit is saved with `savePage`, which compares the stored page with the one the editor loaded in the transaction that
   writes. Never write a page's text to the store another way.
 - A change to a stored row's shape is a new schema version in `lib/store/db.ts` with an upgrade that keeps every row, a

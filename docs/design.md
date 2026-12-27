@@ -135,6 +135,8 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Card`       | A raised panel; `CardHeader` adds a title and an optional action.                                           |
 | `Section`    | A headed group of content, flat or inside a card, labelled by its heading.                                  |
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
+| `RowLink`    | One line of a list that opens something: an icon or emoji, a label and a quiet value at the end.            |
+| `TitleField` | The large field that holds a page's title. It wraps, and Enter moves on to the text.                        |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
 | `SegmentedControl` | A choice of one among a few short options, drawn as segments. A group of native radio buttons. |
@@ -150,15 +152,22 @@ A raw `<button>` outside `src/components/ui` fails lint, so new controls start f
 ten data colours for database tags are left out until databases exist. `bun run screenshots components` renders
 every component and state in all four variants.
 
+## A page
+
+The title sits above the text in the same column and scrolls with it (`TitleField`, in the editor's `header`). It is there
+before the editor has loaded, so a new page can be named at once. The formatting toolbar shows only while the cursor is in
+the text. **Source** shows the whole file, front matter included, which is also where broken front matter is fixed: until
+then the title is read only and a notice says why.
+
 ## The editor
 
-`src/features/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
+`src/components/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
 theme's display font, checklists with the accent on a checked box, a quote with one accent rule, code on the `--muted`
 surface and tables with rules between rows and no box. Code blocks are coloured by `code-theme.ts` from the same tokens
 (`--primary`, `--success`, `--warning`, `--muted-foreground`), so the contrast test covers them and an accent change
 reaches them. Nothing here touches the serializer, so an unedited page still comes back byte for byte.
 The formatting toolbar is the `Toolbar` component with an `IconButton` per action, and the actions in
-`features/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
+`components/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
 
 ## The mark
 
@@ -174,7 +183,7 @@ The menu that opens when `/` is typed on an empty line is drawn by our own compo
 hook, so Crepe still decides when it opens, where it sits, which blocks match what was typed and what choosing one does.
 The blocks, the commands and the serializer are Crepe's and have not changed, apart from showing Heading 1 to 3 and
 leaving out Heading 4 to 6, Image and Math, which the app has no use for yet. The files are in
-`src/features/editor/block-menu`: `block-items.ts` says how each block is shown (a Lucide icon, a line about it, its
+`src/components/editor/block-menu`: `block-items.ts` says how each block is shown (a Lucide icon, a line about it, its
 Markdown shortcut, its section) and arranges Crepe's blocks into the Text, Lists and Advanced sections, `use-menu-keys.ts`
 handles the keyboard, and `slash-menu.tsx` and the small components beside it draw the filter row, the list, the section
 chips and the key hints.
@@ -189,7 +198,7 @@ chips and the key hints.
 - From `lg` it is a popover next to the line, with the keyboard hints at the bottom. Below that it is a sheet along the
   bottom of the editor's frame, above the toolbar and so above the keyboard, with chips that jump between sections.
 - The code block's language picker and Copy button and the link pop-ups take the same surface, fonts and focus ring in
-  `src/features/editor/popups.css`. The two small controls on a code block are always shown, because a phone has no hover.
+  `src/components/editor/popups.css`. The two small controls on a code block are always shown, because a phone has no hover.
   Crepe marks the picker's rows as list items inside a listbox, so `accessibility.ts` marks them as options and names the
   list.
 - `bun run screenshots editor-menu editor-menu-filtered editor-menu-phone editor-language-picker` opens each of them.
@@ -215,7 +224,9 @@ in a raised panel (`--radius-panel`, `--shadow-panel`) on the darker `--canvas`,
 - Only destinations that have a route appear in `nav-items.ts`, so neither bar shows something that cannot be opened.
   Add a destination there when its route exists. The capture button joins the bottom bar with capture.
 - `TopBar` has three slots: a breadcrumb whose last item is the page's one `h1`, a status, and actions. A screen renders
-  its own, because what fills the slots belongs to the screen.
+  its own, because what fills the slots belongs to the screen. With `back`, the place above is a link, and a phone shows
+  only that link and keeps the title for screen readers, because the screen shows it in full right below.
+- `AppLink` links between screens. Between the page list and a page it only changes the address.
 - A "Skip to content" link comes first in the tab order, and a focused control keeps `4rem` of scroll margin so it is
   never hidden behind a bar.
 

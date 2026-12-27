@@ -1,5 +1,5 @@
 /**
- * @file Lists the pages among the files of the local copy, with the id, title and icon each one shows.
+ * @file Lists the pages among the files of the local copy, with what each one shows.
  * Files written or copied by hand are listed too, whatever is missing or broken in them.
  */
 
@@ -14,12 +14,14 @@ export type PageSummary = {
   /** The title, or an empty string when the page has none and nothing else can name it. */
   title: string;
   icon: string | null;
+  /** When it was last edited, in milliseconds since 1970, or `null` when the page does not say. */
+  updated: number | null;
 };
 
 /** The parts of a stored file that listing needs. `null` content is a file deleted on this device. */
 export type PageFile = { path: string; content: string | null };
 
-type Read = { path: string; title: string; icon: string | null; ownId: string };
+type Read = Omit<PageSummary, "id"> & { ownId: string };
 
 /**
  * Finds a name for a page whose front matter gives none: the heading the body starts with, then the
@@ -43,6 +45,7 @@ const readPage = (path: string, content: string): Read => {
     path,
     title: texts.title ?? fallbackTitle(path, splitPage(content).body),
     icon: texts.icon?.trim() || null,
+    updated: Date.parse(texts.updated ?? "") || null,
     ownId: texts.id?.trim() ?? "",
   };
 };
@@ -62,7 +65,7 @@ const byClaim = (a: Read, b: Read): number => {
 /**
  * Lists the pages.
  * @param files - The files of the local copy; the ones that are not pages are left out.
- * @returns The pages by title, then by path. No two share an id.
+ * @returns The pages, the one edited last first, then the ones with no date by title. No two share an id.
  */
 export const listPages = (files: readonly PageFile[]): PageSummary[] => {
   const read = files.flatMap(({ path, content }) =>
@@ -75,5 +78,10 @@ export const listPages = (files: readonly PageFile[]): PageSummary[] => {
     return { id, ...page };
   });
   const order = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
-  return pages.sort((a, b) => order.compare(a.title, b.title) || (a.path < b.path ? -1 : 1));
+  return pages.sort(
+    (a, b) =>
+      (b.updated ?? 0) - (a.updated ?? 0) ||
+      order.compare(a.title, b.title) ||
+      (a.path < b.path ? -1 : 1),
+  );
 };

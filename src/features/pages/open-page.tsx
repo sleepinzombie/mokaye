@@ -1,0 +1,58 @@
+/**
+ * @file A page that was found, open for editing: its title and text in the editor, or its whole file as plain Markdown.
+ */
+
+"use client";
+
+import { MarkdownEditor } from "@/components/editor/markdown-editor";
+import { Notice } from "@/components/ui/notice/notice";
+import { TitleField } from "@/components/ui/title-field/title-field";
+import { PageView } from "@/features/pages/page-view";
+import { SourceView } from "@/features/pages/source-view";
+import type { FoundPage } from "@/features/pages/use-found-page";
+import { useOpenPage } from "@/features/pages/use-open-page";
+import { splitPage } from "@/lib/pages/front-matter";
+
+/**
+ * Renders the page.
+ * @param props - The component props.
+ * @param props.page - The page. Another page needs another `key`.
+ * @returns The screen.
+ */
+export const OpenPage = ({ page }: { page: FoundPage }) => {
+  const { frame, text, title, readable, source, status, ...on } = useOpenPage(page);
+
+  return (
+    <div ref={frame} className="flex min-h-0 flex-1 flex-col">
+      <PageView title={title} status={status} source={source} onToggleSource={on.toggleSource}>
+        {source ? (
+          <SourceView text={text} onChange={on.editSource} />
+        ) : (
+          <MarkdownEditor
+            initialMarkdown={splitPage(text).body}
+            onChange={on.editText}
+            onReady={on.onReady}
+            header={
+              <>
+                <TitleField
+                  value={title}
+                  placeholder="Untitled"
+                  startHere={page.isNew}
+                  readOnly={!readable}
+                  onChange={on.rename}
+                  onEnter={on.focusText}
+                />
+                {!readable && (
+                  <Notice>
+                    The details at the top of this file have a mistake, so the title cannot be
+                    changed here. Open Source to fix them.
+                  </Notice>
+                )}
+              </>
+            }
+          />
+        )}
+      </PageView>
+    </div>
+  );
+};

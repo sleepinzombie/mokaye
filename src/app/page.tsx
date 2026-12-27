@@ -1,13 +1,13 @@
 /**
- * @file The home route. For now it shows the scratch page, until Today and the page tree exist.
+ * @file The home route: the list of pages.
  */
 
-import { ScratchPage } from "@/features/editor/scratch-page";
+import { PagesScreen } from "@/features/pages/pages-screen";
 
 /**
  * Renders the home screen.
- * @returns The scratch page.
+ * @returns The pages screen.
  */
-const Page = () => <ScratchPage />;
+const Page = () => <PagesScreen />;
 
 export default Page;

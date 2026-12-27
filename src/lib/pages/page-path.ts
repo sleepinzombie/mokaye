@@ -1,6 +1,6 @@
 /**
- * @file The path of a page. It is made from the title once, when the page is created, and never changes
- * after that, so renaming a page cannot break a link to it or clash with another device's edit.
+ * @file The path of a page. It follows the title until the page is first sent to GitHub and never changes after
+ * that, so renaming a page cannot break a link to it or clash with another device's edit.
  */
 
 /** The folder that holds the pages. */

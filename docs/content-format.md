@@ -50,9 +50,9 @@ The page's text, in GitHub-flavoured Markdown.
 | `icon` | An emoji, when the page has one. |
 | `created`, `updated` | Local time with its offset from UTC. |
 
-The file is named `<words of the title>--<id>.md` when the page is created. It is never renamed after that, so a new
-title changes one line of the file and cannot break a link or clash with an edit on another device. A title with no
-letter or digit gives `untitled`.
+The file is named `<words of the title>--<id>.md`. The name follows the title until the page is first sent to GitHub, and
+never changes after that, so a new title changes one line of the file and cannot break a link or clash with an edit on
+another device. A title with no letter or digit gives `untitled`.
 
 ### Files written by hand
 

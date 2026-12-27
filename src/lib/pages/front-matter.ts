@@ -103,16 +103,29 @@ export const readFrontMatter = (text: string): FrontMatter => {
 };
 
 /**
- * Writes a value as YAML on one line, in the quotes the old value had.
+ * Writes a value as YAML on one line, with quotes only when YAML needs them.
+ * @param value - The value.
+ * @returns The YAML.
+ */
+const plainYaml = (value: string): string =>
+  /[\r\n]/.test(value)
+    ? JSON.stringify(value)
+    : stringify(value, { lineWidth: 0 }).replace(/\n$/, "");
+
+/**
+ * Writes a value as YAML on one line. Quotes that a person put around the old value by choice are kept; ones it needed,
+ * such as those around an empty title, say nothing about the new value.
  * @param value - The new value.
  * @param old - The value it replaces, when there is one.
  * @returns The YAML.
  */
 const toYaml = (value: string, old?: Scalar): string => {
-  if (/[\r\n]/.test(value)) return JSON.stringify(value);
-  const quoted = old?.type === "QUOTE_DOUBLE" || old?.type === "QUOTE_SINGLE";
-  const style = quoted ? { defaultStringType: old.type as "QUOTE_DOUBLE" | "QUOTE_SINGLE" } : {};
-  return stringify(value, { lineWidth: 0, ...style }).replace(/\n$/, "");
+  const plain = plainYaml(value);
+  const type = old?.type;
+  if (type !== "QUOTE_DOUBLE" && type !== "QUOTE_SINGLE") return plain;
+  const chosen = !/^["']/.test(plainYaml(String(old?.value)));
+  if (!chosen || /[\r\n]/.test(value)) return plain;
+  return stringify(value, { lineWidth: 0, defaultStringType: type }).replace(/\n$/, "");
 };
 
 /**

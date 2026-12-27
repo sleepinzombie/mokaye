@@ -1,0 +1,71 @@
+/**
+ * @file The hook that owns an editor's lifecycle: it loads the editor's code, starts an editor in a host element, reports
+ * every edit, keeps the latest editor state for the toolbar, and stops the editor when it is no longer wanted. The
+ * component around it only lays the result out, and can be used before the editor has loaded.
+ */
+
+"use client";
+
+import type { EditorState } from "@milkdown/kit/prose/state";
+import { useEffect, useRef, useState } from "react";
+
+import type { RunningEditor } from "@/components/editor/start-editor";
+
+/**
+ * Creates an editor in a host element and tells the caller about its edits and its state.
+ *
+ * Changing `initialMarkdown` creates a new editor, so a caller must hand it the text once and keep
+ * the latest text elsewhere instead of feeding changes back in.
+ * @param initialMarkdown - The Markdown to open.
+ * @param onChange - Called with the full Markdown after every edit.
+ * @returns The ref for the element that holds the editor, the editor once it is ready, and its
+ * latest ProseMirror state, both null until then.
+ * @example
+ * const { rootRef, editor, state } = useCrepeEditor(markdown, setMarkdown);
+ * // <div ref={rootRef} />, with a toolbar that takes editor.crepe and state.
+ */
+export const useCrepeEditor = (initialMarkdown: string, onChange: (markdown: string) => void) => {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const onChangeRef = useRef(onChange);
+  const [editor, setEditor] = useState<RunningEditor | null>(null);
+  const [state, setState] = useState<EditorState | null>(null);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    let active = true;
+    /**
+     * Reports an edit, unless the component is gone.
+     * @param markdown - The full Markdown.
+     */
+    const onEdit = (markdown: string): void => {
+      if (active) onChangeRef.current(markdown);
+    };
+    /**
+     * Keeps the editor's state, unless the component is gone.
+     * @param next - The state.
+     */
+    const onState = (next: EditorState): void => {
+      if (active) setState(next);
+    };
+    const started = import("@/components/editor/start-editor").then(async ({ startEditor }) => {
+      if (!active) return null;
+      const running = await startEditor(root, initialMarkdown, { onEdit, onState });
+      if (active) setEditor(running);
+      return running;
+    });
+    return () => {
+      active = false;
+      setEditor(null);
+      setState(null);
+      void started.then((running) => running?.stop());
+    };
+  }, [initialMarkdown]);
+
+  return { rootRef, editor, state };
+};
