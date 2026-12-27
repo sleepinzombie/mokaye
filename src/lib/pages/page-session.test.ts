@@ -1,0 +1,146 @@
+/**
+ * @file Tests for an open page, on a fake IndexedDB: it saves after a pause or at once when asked, carries over what is
+ * typed during a save, and shows a change made elsewhere without losing what is on screen.
+ */
+
+import "fake-indexeddb/auto";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { createDatabase, type MokayeDatabase } from "@/lib/store/db";
+import { getFile, saveDownloadedBatch } from "@/lib/store/files";
+
+import {
+  attachEditor,
+  editPage,
+  editTitle,
+  flushSession,
+  noteEdit,
+  openSession,
+  refreshSession,
+  SAVE_DELAY,
+  unsavedEdit,
+} from "./page-session";
+import { splitPage } from "./front-matter";
+import { savePage } from "./save-page";
+
+const PATH = "pages/plan--k3f9x2a7qd.md";
+const PAGE = "---\ntitle: Plan\n---\n\nFirst line.\n\nSecond line.\n";
+
+let db: MokayeDatabase;
+
+beforeEach(async () => {
+  db = createDatabase(`test-${Math.random()}`);
+  await saveDownloadedBatch(db, [{ path: PATH, text: PAGE, blobId: "1" }]);
+});
+
+afterEach(async () => {
+  await db.delete();
+});
+
+/**
+ * Opens the test page in a session with a stand-in editor, whose text a test changes by assigning `body`.
+ * @returns The session, the editor and the events that were called.
+ */
+const open = () => {
+  const events = { onReplace: vi.fn(), onSaved: vi.fn() };
+  const session = openSession(db, { path: PATH, content: PAGE }, events);
+  const screen = { body: splitPage(PAGE).body };
+  /**
+   * Gives the text the editor shows.
+   * @returns The text.
+   */
+  const read = (): string => screen.body;
+  /**
+   * Changes what the editor shows.
+   * @param body - The text.
+   */
+  const show = (body: string): void => {
+    screen.body = body;
+  };
+  attachEditor(session, { read, show });
+  return { session, screen, events };
+};
+
+/**
+ * Reads the stored text of the test page.
+ * @returns The text.
+ */
+const stored = async () => (await getFile(db, PATH))?.content;
+
+describe("page session", () => {
+  it("saves shortly after the last edit", async () => {
+    const { session, screen, events } = open();
+    screen.body = screen.body.replace("First", "1st");
+    noteEdit(session);
+    expect(await stored()).toBe(PAGE);
+    await vi.waitFor(() => expect(events.onSaved).toHaveBeenCalledWith(true), SAVE_DELAY * 5);
+    expect(await stored()).toBe(PAGE.replace("First", "1st"));
+    expect(events.onReplace).not.toHaveBeenCalled();
+  });
+
+  it("saves at once what the editor has not reported yet", async () => {
+    const { session, screen } = open();
+    screen.body = screen.body.replace("First", "1st");
+    await flushSession(session);
+    expect(await stored()).toBe(PAGE.replace("First", "1st"));
+    expect(unsavedEdit(session)).toBeNull();
+  });
+
+  it("stores what is typed while a save is under way", async () => {
+    const { session, screen } = open();
+    screen.body = screen.body.replace("First", "1st");
+    const saving = flushSession(session);
+    screen.body = screen.body.replace("Second", "2nd");
+    await saving;
+    expect(await stored()).toBe(PAGE.replace("First", "1st").replace("Second", "2nd"));
+  });
+
+  it("keeps the title and the text when both change", async () => {
+    const { session, screen } = open();
+    screen.body = screen.body.replace("First", "1st");
+    expect(editTitle(session, "Trip")).toBe(true);
+    await flushSession(session);
+    expect(await stored()).toBe(PAGE.replace("Plan", "Trip").replace("First", "1st"));
+  });
+
+  it("merges another tab's change into the screen, with what was typed meanwhile", async () => {
+    const { session, screen, events } = open();
+    await savePage(db, { path: PATH, loaded: PAGE, edited: PAGE.replace("Second", "2nd") });
+    screen.body = screen.body.replace("First", "1st");
+    const saving = flushSession(session);
+    screen.body = screen.body.replace("1st", "Very 1st");
+    await saving;
+    const both = PAGE.replace("First", "Very 1st").replace("Second", "2nd");
+    expect(await stored()).toBe(both);
+    expect(screen.body).toBe(splitPage(both).body);
+    expect(events.onReplace).toHaveBeenCalled();
+  });
+
+  it("shows another tab's change when nothing waits here, and leaves an unsaved edit alone", async () => {
+    const { session, screen } = open();
+    const other = PAGE.replace("Second", "2nd");
+    await savePage(db, { path: PATH, loaded: PAGE, edited: other });
+    screen.body = screen.body.replace("First", "1st");
+    await refreshSession(session);
+    expect(screen.body).toContain("1st");
+    expect(screen.body).toContain("Second");
+    screen.body = splitPage(PAGE).body;
+    await refreshSession(session);
+    expect(screen.body).toBe(splitPage(other).body);
+  });
+
+  it("keeps the text and says so when it cannot be stored, and stores it on the next try", async () => {
+    const { session, events } = open();
+    const put = vi.spyOn(db.files, "put").mockRejectedValueOnce(new Error("full"));
+    editPage(session, PAGE.replace("First", "1st"));
+    attachEditor(session, null);
+    editPage(session, PAGE.replace("First", "1st"));
+    await flushSession(session);
+    expect(events.onSaved).toHaveBeenCalledWith(false);
+    expect(unsavedEdit(session)?.edited).toContain("1st");
+    put.mockRestore();
+    await flushSession(session);
+    expect(await stored()).toContain("1st");
+  });
+});

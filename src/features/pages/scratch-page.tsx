@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { TopBar } from "@/components/shell/top-bar";
 import { Button } from "@/components/ui/button/button";
 import { LazyMarkdownEditor } from "@/components/editor/lazy-markdown-editor";
-import { STARTER_MARKDOWN } from "@/features/pages/starter";
+import { STARTER_MARKDOWN } from "@/lib/pages/starter";
 
 /** The local storage key the scratch page is saved under. */
 const STORAGE_KEY = "mokaye:scratch-page";

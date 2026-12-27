@@ -14,7 +14,7 @@ import { listPages } from "./list-pages";
 const listOne = (content: string) => listPages([{ path: "pages/my-plan.md", content }])[0];
 
 describe("listPages", () => {
-  it("lists only the pages that are on the device, by title", () => {
+  it("lists only the pages that are on the device, by title when they have no date", () => {
     const files = [
       { path: "pages/b.md", content: "---\ntitle: Week 10\n---\n" },
       { path: "pages/a.md", content: "---\ntitle: week 9\n---\n" },
@@ -25,12 +25,23 @@ describe("listPages", () => {
     expect(listPages(files).map((page) => page.title)).toEqual(["week 9", "Week 10"]);
   });
 
+  it("puts the page edited last first, across time zones, and the ones with no date last", () => {
+    const files = [
+      { path: "pages/a.md", content: "---\ntitle: No date\n---\n" },
+      { path: "pages/b.md", content: "---\ntitle: Old\nupdated: 2026-12-12T09:00:00+04:00\n---\n" },
+      { path: "pages/c.md", content: "---\ntitle: New\nupdated: 2026-12-12T06:00:00+00:00\n---\n" },
+      { path: "pages/d.md", content: "---\ntitle: Odd\nupdated: last week\n---\n" },
+    ];
+    expect(listPages(files).map((page) => page.title)).toEqual(["New", "Old", "No date", "Odd"]);
+  });
+
   it("reads the id, title and icon", () => {
     expect(listOne("---\nid: k3f9x2a7qd\ntitle: Plan\nicon: 🚀\n---\n")).toEqual({
       id: "k3f9x2a7qd",
       path: "pages/my-plan.md",
       title: "Plan",
       icon: "🚀",
+      updated: null,
     });
   });
 

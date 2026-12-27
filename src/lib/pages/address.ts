@@ -1,0 +1,44 @@
+/**
+ * @file The addresses of the page list and of a page, and how to move between them. Both are drawn by the same
+ * screen from the local copy, so moving only changes the address: nothing is asked of the server, and it
+ * works offline. A page's address holds its id and never its title, because the host sees addresses.
+ */
+
+/** The address of the page list. */
+export const LIST_ADDRESS = "/";
+
+const PAGE_ROUTE = "/page";
+
+/**
+ * Builds the address of a page.
+ * @param id - The page's id.
+ * @returns The address, such as `/page?id=k3f9x2a7qd`.
+ */
+export const pageAddress = (id: string): string => `${PAGE_ROUTE}?id=${encodeURIComponent(id)}`;
+
+/**
+ * Tells whether an address is drawn by the pages screen.
+ * @param pathname - The path of the address, without its query.
+ * @returns Whether it is the page list or a page.
+ */
+export const isPagesAddress = (pathname: string): boolean =>
+  pathname === LIST_ADDRESS || pathname === PAGE_ROUTE;
+
+/**
+ * Moves to another address of the pages screen, as a new entry in the browser's history.
+ * @param address - The address of the list or of a page.
+ */
+export const goTo = (address: string): void => {
+  window.history.pushState(null, "", address);
+};
+
+/** The parts of a click that say whether the browser should handle it. */
+type Click = Pick<MouseEvent, "metaKey" | "ctrlKey" | "shiftKey" | "altKey" | "button">;
+
+/**
+ * Tells whether a click on a link is a plain one, not one that opens a new tab or window or downloads.
+ * @param click - The click.
+ * @returns Whether the app may handle it.
+ */
+export const isPlainClick = (click: Click): boolean =>
+  click.button === 0 && !click.metaKey && !click.ctrlKey && !click.shiftKey && !click.altKey;

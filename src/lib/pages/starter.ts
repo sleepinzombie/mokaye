@@ -1,8 +1,8 @@
 /**
- * @file The starter text of the scratch page, which shows what the editor can do on a phone.
+ * @file The text the old scratch page opened with, kept to tell whether anything was written there.
  */
 
-/** Markdown shown the first time the scratch page opens. */
+/** The scratch page before its first edit. */
 export const STARTER_MARKDOWN = `# Scratch page
 
 A place to try the editor. Tap into the text and the toolbar appears above the keyboard.
