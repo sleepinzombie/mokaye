@@ -67,6 +67,13 @@ JavaScript went from 607 to 623 KB, for the title, saving and merging, and its b
 by 1 to 4 KB, for the list at the same address and the links in the shell, and their budgets to 232 KB. What only an open page
 needs is loaded separately, so the other screens do not carry it.
 
+The editor's JavaScript budget went up to 655 KB with Milkdown 7.27, which took the editor from 624 to 645 KB. The growth is
+in the parts the editor already uses: Crepe's builder, which now draws footnotes and adds options for the editing area's
+name, translated texts and the formats an editor can be made without, and its features. The features the editor leaves out
+still stay out. Loading CodeMirror's full setup only when
+a code block appears would have kept the old budget, but only by patching Milkdown, so the budget was raised instead, with
+the same 10 KB to grow. Load times and typing did not change.
+
 What the first baseline showed:
 
 - Both Geist faces are preloaded on every page, through `Link` headers, though Geist Mono (70 KB) is only drawn for
