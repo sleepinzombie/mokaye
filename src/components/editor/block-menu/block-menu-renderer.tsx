@@ -10,7 +10,7 @@ import type {
 } from "@milkdown/crepe/feature/block-edit";
 import { createRoot } from "react-dom/client";
 
-import { SlashMenu } from "@/features/editor/block-menu/slash-menu";
+import { SlashMenu } from "@/components/editor/block-menu/slash-menu";
 
 /**
  * Draws the block menu into the container Crepe provides.

@@ -10,13 +10,13 @@ import type { SlashMenuState } from "@milkdown/crepe/feature/block-edit";
 import type { Ctx } from "@milkdown/kit/ctx";
 import { useRef, useState } from "react";
 
-import { arrangeBlocks, type SectionKey } from "@/features/editor/block-menu/block-items";
-import { FilterRow } from "@/features/editor/block-menu/filter-row";
-import { KeyHints } from "@/features/editor/block-menu/key-hints";
-import { MenuList } from "@/features/editor/block-menu/menu-list";
-import { SectionChips } from "@/features/editor/block-menu/section-chips";
-import { useEditorAria } from "@/features/editor/block-menu/use-editor-aria";
-import { useMenuKeys } from "@/features/editor/block-menu/use-menu-keys";
+import { arrangeBlocks, type SectionKey } from "@/components/editor/block-menu/block-items";
+import { FilterRow } from "@/components/editor/block-menu/filter-row";
+import { KeyHints } from "@/components/editor/block-menu/key-hints";
+import { MenuList } from "@/components/editor/block-menu/menu-list";
+import { SectionChips } from "@/components/editor/block-menu/section-chips";
+import { useEditorAria } from "@/components/editor/block-menu/use-editor-aria";
+import { useMenuKeys } from "@/components/editor/block-menu/use-menu-keys";
 
 /**
  * Renders the block menu, or nothing while it is closed.

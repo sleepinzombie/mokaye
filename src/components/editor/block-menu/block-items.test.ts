@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { arrangeBlocks } from "@/features/editor/block-menu/block-items";
+import { arrangeBlocks } from "@/components/editor/block-menu/block-items";
 
 /**
  * Makes a made-up group of blocks the way Crepe describes them.

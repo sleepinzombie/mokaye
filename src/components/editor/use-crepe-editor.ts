@@ -15,8 +15,8 @@ import type { CrepeBuilder } from "@milkdown/crepe/builder";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import { useEffect, useRef, useState } from "react";
 
-import { viewOf } from "@/features/editor/commands/cursor";
-import { createEditor } from "@/features/editor/create-editor";
+import { viewOf } from "@/components/editor/commands/cursor";
+import { createEditor } from "@/components/editor/create-editor";
 
 /**
  * Creates an editor in a host element and tells the caller about its edits and its state.

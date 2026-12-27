@@ -41,7 +41,7 @@ import {
   deleteSelectedCellsCommand,
 } from "@milkdown/kit/preset/gfm";
 
-import type { CommandPlugin, ToolbarAction } from "@/features/editor/commands/types";
+import type { CommandPlugin, ToolbarAction } from "@/components/editor/commands/types";
 
 /**
  * Builds a button that runs one command.

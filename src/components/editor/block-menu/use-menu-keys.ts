@@ -8,8 +8,8 @@
 
 import { useEffect, useState } from "react";
 
-import type { MenuRow } from "@/features/editor/block-menu/block-items";
-import { moveSelection } from "@/features/editor/block-menu/selection";
+import type { MenuRow } from "@/components/editor/block-menu/block-items";
+import { moveSelection } from "@/components/editor/block-menu/selection";
 
 /**
  * Keeps the selected row and handles the keys while the menu is open.

@@ -4,8 +4,8 @@
 
 import type { EditorState } from "@milkdown/kit/prose/state";
 
-import { hasMark, inHeading, inList } from "@/features/editor/commands/cursor";
-import type { ToolbarAction } from "@/features/editor/commands/types";
+import { hasMark, inHeading, inList } from "@/components/editor/commands/cursor";
+import type { ToolbarAction } from "@/components/editor/commands/types";
 
 /**
  * Tells whether a button is a toggle, so it can expose a pressed state.

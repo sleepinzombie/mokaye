@@ -16,10 +16,10 @@ import { listItem } from "@milkdown/crepe/feature/list-item";
 import { placeholder } from "@milkdown/crepe/feature/placeholder";
 import { table } from "@milkdown/crepe/feature/table";
 
-import { configureAccessibility } from "@/features/editor/accessibility";
-import { renderBlockMenu } from "@/features/editor/block-menu/block-menu-renderer";
-import { CODE_THEME } from "@/features/editor/code-theme";
-import { configureSerializer } from "@/features/editor/serializer";
+import { configureAccessibility } from "@/components/editor/accessibility";
+import { renderBlockMenu } from "@/components/editor/block-menu/block-menu-renderer";
+import { CODE_THEME } from "@/components/editor/code-theme";
+import { configureSerializer } from "@/components/editor/serializer";
 
 /**
  * Builds an editor with the serializer configured to keep unedited pages byte for byte, and the editing

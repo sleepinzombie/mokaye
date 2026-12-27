@@ -6,8 +6,8 @@
 "use client";
 
 import { useFocusWithin } from "@/hooks/use-focus-within";
-import { Toolbar } from "@/features/editor/toolbar";
-import { useCrepeEditor } from "@/features/editor/use-crepe-editor";
+import { Toolbar } from "@/components/editor/toolbar";
+import { useCrepeEditor } from "@/components/editor/use-crepe-editor";
 
 /**
  * Renders the editor and its toolbar.

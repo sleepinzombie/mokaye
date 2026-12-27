@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { moveSelection } from "@/features/editor/block-menu/selection";
+import { moveSelection } from "@/components/editor/block-menu/selection";
 
 describe("moveSelection", () => {
   it("moves down and up, and wraps around at both ends", () => {

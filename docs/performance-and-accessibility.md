@@ -58,7 +58,7 @@ Milkdown's stylesheet is about 11 KB; and fonts under 220 KB, or 300 KB on the e
 and monospace faces.
 
 The editor's budgets were lowered to 617 KB of JavaScript and 24 KB of CSS, and the baseline recorded again, when the
-editor stopped loading the Crepe features it does not use (`src/features/editor/create-editor.ts`). That took 96 KB of
+editor stopped loading the Crepe features it does not use (`src/components/editor/create-editor.ts`). That took 96 KB of
 JavaScript and 6 KB of CSS off the page. The room to grow is the same as before.
 
 What the first baseline showed:
@@ -96,7 +96,7 @@ All fixed before the checks went into CI:
 
 - **The editor trapped the keyboard.** Crepe turns on Milkdown's indent plugin, which made Tab insert two spaces
   wherever the caret was, so focus could never leave the editor and a stray Tab wrote spaces into the page. The
-  plugin's key binding is removed (`src/features/editor/accessibility.ts`), so Tab moves on to the toolbar; lists are
+  plugin's key binding is removed (`src/components/editor/accessibility.ts`), so Tab moves on to the toolbar; lists are
   indented with the toolbar.
 - **The editing area had no name** for a screen reader, and was not a stop for the Tab key that assistive technology
   recognises. It is now named "Page text" and has `tabindex="0"`.

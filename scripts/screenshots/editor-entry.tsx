@@ -8,7 +8,7 @@
 
 import { createRoot } from "react-dom/client";
 
-import { MarkdownEditor } from "@/features/editor/markdown-editor";
+import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import { EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
 
 /**

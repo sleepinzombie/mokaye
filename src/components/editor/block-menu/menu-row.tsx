@@ -7,9 +7,9 @@
 
 import { useEffect, useRef } from "react";
 
-import type { MenuRow } from "@/features/editor/block-menu/block-items";
-import { RowHint } from "@/features/editor/block-menu/row-hint";
-import { optionId } from "@/features/editor/block-menu/use-editor-aria";
+import type { MenuRow } from "@/components/editor/block-menu/block-items";
+import { RowHint } from "@/components/editor/block-menu/row-hint";
+import { optionId } from "@/components/editor/block-menu/use-editor-aria";
 
 /**
  * Renders one block of the menu. A press on it does not take focus from the editor, so the on-screen

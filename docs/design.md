@@ -152,13 +152,13 @@ every component and state in all four variants.
 
 ## The editor
 
-`src/features/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
+`src/components/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
 theme's display font, checklists with the accent on a checked box, a quote with one accent rule, code on the `--muted`
 surface and tables with rules between rows and no box. Code blocks are coloured by `code-theme.ts` from the same tokens
 (`--primary`, `--success`, `--warning`, `--muted-foreground`), so the contrast test covers them and an accent change
 reaches them. Nothing here touches the serializer, so an unedited page still comes back byte for byte.
 The formatting toolbar is the `Toolbar` component with an `IconButton` per action, and the actions in
-`features/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
+`components/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
 
 ## The mark
 
@@ -174,7 +174,7 @@ The menu that opens when `/` is typed on an empty line is drawn by our own compo
 hook, so Crepe still decides when it opens, where it sits, which blocks match what was typed and what choosing one does.
 The blocks, the commands and the serializer are Crepe's and have not changed, apart from showing Heading 1 to 3 and
 leaving out Heading 4 to 6, Image and Math, which the app has no use for yet. The files are in
-`src/features/editor/block-menu`: `block-items.ts` says how each block is shown (a Lucide icon, a line about it, its
+`src/components/editor/block-menu`: `block-items.ts` says how each block is shown (a Lucide icon, a line about it, its
 Markdown shortcut, its section) and arranges Crepe's blocks into the Text, Lists and Advanced sections, `use-menu-keys.ts`
 handles the keyboard, and `slash-menu.tsx` and the small components beside it draw the filter row, the list, the section
 chips and the key hints.
@@ -189,7 +189,7 @@ chips and the key hints.
 - From `lg` it is a popover next to the line, with the keyboard hints at the bottom. Below that it is a sheet along the
   bottom of the editor's frame, above the toolbar and so above the keyboard, with chips that jump between sections.
 - The code block's language picker and Copy button and the link pop-ups take the same surface, fonts and focus ring in
-  `src/features/editor/popups.css`. The two small controls on a code block are always shown, because a phone has no hover.
+  `src/components/editor/popups.css`. The two small controls on a code block are always shown, because a phone has no hover.
   Crepe marks the picker's rows as list items inside a listbox, so `accessibility.ts` marks them as options and names the
   list.
 - `bun run screenshots editor-menu editor-menu-filtered editor-menu-phone editor-language-picker` opens each of them.

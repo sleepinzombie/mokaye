@@ -16,6 +16,6 @@ const EditorLoading = () => (
 );
 
 export const LazyMarkdownEditor = dynamic(
-  () => import("@/features/editor/markdown-editor").then((module) => module.MarkdownEditor),
+  () => import("@/components/editor/markdown-editor").then((module) => module.MarkdownEditor),
   { ssr: false, loading: EditorLoading },
 );

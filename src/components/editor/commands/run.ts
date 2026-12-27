@@ -11,9 +11,9 @@ import {
 } from "@milkdown/kit/preset/commonmark";
 import { callCommand } from "@milkdown/kit/utils";
 
-import { inHeading, inList, viewOf } from "@/features/editor/commands/cursor";
-import { moveBlock } from "@/features/editor/commands/move-block";
-import type { CommandPlugin, ListName, ToolbarAction } from "@/features/editor/commands/types";
+import { inHeading, inList, viewOf } from "@/components/editor/commands/cursor";
+import { moveBlock } from "@/components/editor/commands/move-block";
+import type { CommandPlugin, ListName, ToolbarAction } from "@/components/editor/commands/types";
 
 /**
  * Runs an editor command.

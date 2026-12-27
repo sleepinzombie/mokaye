@@ -5,7 +5,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button/button";
-import { SECTIONS, type SectionKey } from "@/features/editor/block-menu/block-items";
+import { SECTIONS, type SectionKey } from "@/components/editor/block-menu/block-items";
 
 /**
  * Renders the chips that jump to a section, for a phone, where scrolling a short sheet is slower than

@@ -12,10 +12,10 @@ import type { EditorState } from "@milkdown/kit/prose/state";
 
 import { IconButton } from "@/components/ui/icon-button/icon-button";
 import { Toolbar as UiToolbar } from "@/components/ui/toolbar/toolbar";
-import { TOOLBAR_ACTIONS } from "@/features/editor/commands/actions";
-import { isActive, isToggle } from "@/features/editor/commands/active";
-import { inTable } from "@/features/editor/commands/cursor";
-import { runAction } from "@/features/editor/commands/run";
+import { TOOLBAR_ACTIONS } from "@/components/editor/commands/actions";
+import { isActive, isToggle } from "@/components/editor/commands/active";
+import { inTable } from "@/components/editor/commands/cursor";
+import { runAction } from "@/components/editor/commands/run";
 
 /**
  * Renders the toolbar.

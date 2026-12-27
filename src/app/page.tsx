@@ -2,7 +2,7 @@
  * @file The home route. For now it shows the scratch page, until Today and the page tree exist.
  */
 
-import { ScratchPage } from "@/features/editor/scratch-page";
+import { ScratchPage } from "@/features/pages/scratch-page";
 
 /**
  * Renders the home screen.

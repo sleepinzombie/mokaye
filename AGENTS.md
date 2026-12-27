@@ -76,8 +76,9 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 src/
 ├─ app/                 routes only: a page puts components together; the theme CSS and fonts live here too
 ├─ features/            one folder per area of the app, with its UI and its own logic
-│  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
+│  └─ pages/            the scratch page
 ├─ components/          UI shared by several features
+│  ├─ editor/           the Markdown editor, its toolbar and serializer settings
 │  ├─ shell/            the frame around every screen: sidebar, top bar, bottom bar, app shell
 │  └─ ui/               the shared controls (Button, Card, Chip and so on), one folder each, with their tests
 ├─ hooks/               hooks shared by components and features
@@ -118,7 +119,7 @@ src/
 - Functions are arrow functions bound with `const`. No `function` declarations or expressions. Pages and layouts
   are `const Page = () => ...` followed by `export default Page`.
 - Do not put function-valued properties inside object literals, because each one needs its own JSDoc block. Describe
-  behaviour as data and let one documented function interpret it (see `features/editor/commands.ts`).
+  behaviour as data and let one documented function interpret it (see `components/editor/commands.ts`).
 - Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
   top-level `await` where it fits.
 - Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
@@ -129,17 +130,17 @@ src/
 
 ## Editor rules
 
-- Milkdown's source preservation stays on (`features/editor/serializer.ts`): an unedited page comes back byte for
+- Milkdown's source preservation stays on (`components/editor/serializer.ts`): an unedited page comes back byte for
   byte and an edit rewrites only the blocks that changed. Changing the serializer settings needs a round-trip check
   against realistic pages.
-- The editor is built from `@milkdown/crepe/builder` and one import per feature (`features/editor/create-editor.ts`),
+- The editor is built from `@milkdown/crepe/builder` and one import per feature (`components/editor/create-editor.ts`),
   with each feature's stylesheet in `crepe.css`. Never import `@milkdown/crepe` itself: it brings in every feature,
   KaTeX included, whether it is on or off.
 - Crepe's floating toolbar and its block and table handles stay off. They are anchored to the page and end up in
   the wrong place when a phone keyboard scrolls the visible area. The app's own toolbar sits in the editor's column,
   above the keyboard.
 - Tab moves focus out of the editor, so a keyboard user is never trapped in it. Crepe's indent plugin, which made Tab
-  insert spaces, stays removed (`features/editor/accessibility.ts`); lists are indented with the toolbar.
+  insert spaces, stays removed (`components/editor/accessibility.ts`); lists are indented with the toolbar.
 - A Milkdown command's `key` is only assigned once the editor has started. Read it when a button is pressed, never
   when a module loads.
 - The shell is as tall as the visible area and never scrolls itself; each screen scrolls inside it

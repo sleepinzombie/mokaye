@@ -6,9 +6,9 @@
 
 import type { RefObject } from "react";
 
-import type { MenuRow, MenuSection } from "@/features/editor/block-menu/block-items";
-import { MenuRowItem } from "@/features/editor/block-menu/menu-row";
-import { LIST_ID } from "@/features/editor/block-menu/use-editor-aria";
+import type { MenuRow, MenuSection } from "@/components/editor/block-menu/block-items";
+import { MenuRowItem } from "@/components/editor/block-menu/menu-row";
+import { LIST_ID } from "@/components/editor/block-menu/use-editor-aria";
 
 /**
  * Renders the list of blocks.

@@ -9,7 +9,7 @@ import { editorViewCtx } from "@milkdown/kit/core";
 import type { EditorState } from "@milkdown/kit/prose/state";
 import type { EditorView } from "@milkdown/kit/prose/view";
 
-import type { ListName } from "@/features/editor/commands/types";
+import type { ListName } from "@/components/editor/commands/types";
 
 /**
  * Reads the ProseMirror view out of a created editor.
