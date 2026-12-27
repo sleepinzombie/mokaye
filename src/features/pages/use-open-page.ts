@@ -21,9 +21,6 @@ import {
 } from "@/lib/pages/page-session";
 import { getDatabase } from "@/lib/store/db";
 
-const SAVED = "Saved on this device";
-const NOT_SAVED = "Could not save on this device";
-
 /**
  * Reads what the title field shows.
  * @param text - The whole page.
@@ -54,7 +51,7 @@ export const useOpenPage = (page: FoundPage) => {
   const [text, setText] = useState(page.content);
   const [head, setHead] = useState(() => headOf(page.content));
   const [source, setSource] = useState(false);
-  const [status, setStatus] = useState(page.isNew ? "" : SAVED);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   /**
    * Shows a page that was not typed here.
@@ -70,7 +67,7 @@ export const useOpenPage = (page: FoundPage) => {
    * @param ok - Whether the last save worked.
    */
   const onSaved = (ok: boolean): void => {
-    setStatus(ok ? SAVED : NOT_SAVED);
+    setSaveFailed(!ok);
     if (ok) askToPersist();
   };
   const [session] = useState(() => openSession(getDatabase(), page, { onReplace, onSaved }));
@@ -128,7 +125,7 @@ export const useOpenPage = (page: FoundPage) => {
   };
 
   return {
-    ...{ frame, text, ...head, source, status },
+    ...{ frame, session, text, ...head, source, saveFailed },
     ...{ rename, toggleSource, editSource, editText, onReady, focusText },
   };
 };

@@ -13,6 +13,7 @@ import { saveDownloadedBatch } from "@/lib/store/files";
 import { setMeta } from "@/lib/store/meta";
 
 import { fetchBlobTexts } from "./blob-texts";
+import { readHead } from "./read-head";
 import { listRepoFiles } from "./tree-files";
 
 /** The repository and branch to download. */
@@ -23,8 +24,6 @@ export type PullProgress = { done: number; total: number };
 
 /** The size of a batch. A batch of 60 took about two seconds in the earlier measurements. */
 export const BATCH_SIZE = 60;
-
-type BranchAnswer = { commit: { sha: string; commit: { tree: { sha: string } } } };
 
 /**
  * Removes the files a repository no longer has, leaving any with unsent edits.
@@ -55,10 +54,8 @@ export const pullRepository = async (
   target: PullTarget,
   onProgress: (progress: PullProgress) => void,
 ): Promise<string> => {
-  const branch = await client.rest<BranchAnswer>(
-    `/repos/${encodeURIComponent(target.owner)}/${encodeURIComponent(target.name)}/branches/${encodeURIComponent(target.branch)}`,
-  );
-  const files = await listRepoFiles(client, target, branch.commit.commit.tree.sha);
+  const head = await readHead(client, target);
+  const files = await listRepoFiles(client, target, head.tree);
   const stored = await db.files.bulkGet(files.map((file) => file.path));
   const pending = files.filter((file, index) => stored[index]?.blobId !== file.sha);
   let done = files.length - pending.length;
@@ -71,6 +68,6 @@ export const pullRepository = async (
     onProgress({ done, total: files.length });
   }
   await removeStale(db, new Set(files.map((file) => file.path)));
-  await setMeta(db, "headOid", branch.commit.sha);
-  return branch.commit.sha;
+  await setMeta(db, "headOid", head.oid);
+  return head.oid;
 };

@@ -72,6 +72,12 @@ An edit changes only what was edited. In the front matter only the value that ch
 the order of the keys and keys the app does not know stay as they are. `updated` is set on each edit when the file already
 has it. A page without front matter gets some only when a key such as its title is set.
 
+## What publishing writes
+
+**Publish** sends the files that changed, and only those, in one commit named after how many there are, such as
+`Update 2 pages`. A file is written byte for byte as the device holds it. A large publish is split into several commits.
+Nothing is committed unless the owner asks for it.
+
 ## Starter files
 
 Setup writes these into an empty repository, or one whose only file is a README, and never changes a file that is

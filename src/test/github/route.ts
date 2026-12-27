@@ -7,6 +7,7 @@ import {
   putContents,
   readBlob,
   readBranch,
+  readCommit,
   readInstallations,
   readTree,
   runQuery,
@@ -18,6 +19,7 @@ import type { FakeRepository } from "./repository";
 export type CallName =
   | "branches"
   | "trees"
+  | "commits"
   | "blobs"
   | "contents"
   | "installations"
@@ -50,8 +52,10 @@ export const route = (repo: FakeRepository, call: Call): Response => {
   const prefix = `/repos/${repo.owner}/${repo.name}/`;
   if (!path.startsWith(prefix)) return restError(404, "Not Found");
   const rest = path.slice(prefix.length);
-  const [, kind, value = ""] = /^(branches|git\/trees|git\/blobs|contents)\/(.*)$/.exec(rest) ?? [];
+  const [, kind, value = ""] =
+    /^(branches|git\/commits|git\/trees|git\/blobs|contents)\/(.*)$/.exec(rest) ?? [];
   if (kind === "branches") return readBranch(repo, value);
+  if (kind === "git/commits") return readCommit(repo, value);
   if (kind === "git/trees") return readTree(repo, value, call.url.searchParams.has("recursive"));
   if (kind === "git/blobs") return readBlob(repo, value);
   if (kind === "contents") return putContents(repo, value, call.body);

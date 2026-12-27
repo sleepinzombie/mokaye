@@ -27,9 +27,10 @@ export type FileRecord = {
   /**
    * Every version sent to GitHub whose outcome is not known, `null` standing for a delete. A reply can be
    * lost, or come before the commit lands, so one of these may turn up on GitHub later. Recognising it
-   * keeps the text from being merged with itself.
+   * keeps the text from being merged with itself. A row written by a release older than schema version 2,
+   * after a rollback, has none.
    */
-  sent: (string | null)[];
+  sent?: (string | null)[];
 };
 
 /** What the device remembers about the repository it follows. */

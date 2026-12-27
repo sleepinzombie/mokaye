@@ -14,34 +14,46 @@ import { listPages } from "@/lib/pages/list-pages";
 import { PAGES_FOLDER } from "@/lib/pages/page-path";
 import { getDatabase } from "@/lib/store/db";
 
+/** What the list screen shows. */
+export type Pages = {
+  rows: PageRow[];
+  /** How many files have changes GitHub does not have, pages and others. */
+  waiting: number;
+};
+
 /**
  * Reads the pages as the list shows them.
- * @returns The rows.
+ * @returns The rows, and how much waits to be published.
  */
-const readRows = async (): Promise<PageRow[]> => {
-  const files = await getDatabase().files.where("path").startsWith(PAGES_FOLDER).toArray();
+const readPages = async (): Promise<Pages> => {
+  const db = getDatabase();
+  const files = await db.files.where("path").startsWith(PAGES_FOLDER).toArray();
+  const waiting = await db.files.filter((file) => file.dirty).count();
+  const changed = new Set(files.filter((file) => file.dirty).map((file) => file.path));
   const now = new Date();
-  return listPages(files).map(({ id, title, icon, updated }) => ({
+  const rows = listPages(files).map(({ id, path, title, icon, updated }) => ({
     id,
     title,
     icon,
     edited: editedLabel(updated, now),
+    unpublished: changed.has(path),
   }));
+  return { rows, waiting };
 };
 
 /**
  * Follows the list of pages.
- * @returns The rows, or `null` until they are read.
+ * @returns The pages, or `null` until they are read.
  */
-export const usePages = (): PageRow[] | null => {
-  const [rows, setRows] = useState<PageRow[] | null>(null);
+export const usePages = (): Pages | null => {
+  const [pages, setPages] = useState<Pages | null>(null);
 
   useEffect(() => {
     let stop: (() => void) | undefined;
     let active = true;
     void preparePages().then(() => {
       if (!active) return;
-      const subscription = liveQuery(readRows).subscribe({ next: setRows });
+      const subscription = liveQuery(readPages).subscribe({ next: setPages });
       stop = subscription.unsubscribe.bind(subscription);
     });
     return () => {
@@ -50,5 +62,5 @@ export const usePages = (): PageRow[] | null => {
     };
   }, []);
 
-  return rows;
+  return pages;
 };
