@@ -172,6 +172,7 @@ src/
   device has not seen.
 - What is sent is stored on the row before the request. After any failure the branch is read again; GitHub's error types
   cannot tell a moved branch from lost access, and a commit can land after a timeout.
+- A screen never imports the publishing code directly: it is loaded when Publish is pressed.
 
 ## Merge rules
 

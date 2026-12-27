@@ -135,7 +135,7 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Card`       | A raised panel; `CardHeader` adds a title and an optional action.                                           |
 | `Section`    | A headed group of content, flat or inside a card, labelled by its heading.                                  |
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
-| `RowLink`    | One line of a list that opens something: an icon or emoji, a label and a quiet value at the end.            |
+| `RowLink`    | One line of a list that opens something: an icon or emoji, a label, an optional state and a quiet value.    |
 | `TitleField` | The large field that holds a page's title. It wraps, and Enter moves on to the text.                        |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
@@ -158,6 +158,10 @@ The title sits above the text in the same column and scrolls with it (`TitleFiel
 before the editor has loaded, so a new page can be named at once. The formatting toolbar shows only while the cursor is in
 the text. **Source** shows the whole file, front matter included, which is also where broken front matter is fixed: until
 then the title is read only and a notice says why.
+
+**Publish** appears in the top bar only when the page has changes GitHub does not have, and **Publish all (n)** on the list
+only when something waits. The state is always in words, "Not published", never colour alone. A publish that does not happen
+says why under the top bar, and that the edits are safe.
 
 ## The editor
 

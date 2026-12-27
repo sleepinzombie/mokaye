@@ -193,6 +193,13 @@ export const ComponentsGallery = () => (
         <ul aria-label="Pages">
           <RowLink href="#" icon={FileText} emoji="🚲" label="Bike repairs" trailing="14:05" />
           <RowLink href="#" icon={FileText} label="Untitled" quiet trailing="Yesterday" />
+          <RowLink
+            href="#"
+            icon={FileText}
+            label="Reading list"
+            badge="Not published"
+            trailing="09:30"
+          />
         </ul>
       </Section>
       <Section title="Avatars">
