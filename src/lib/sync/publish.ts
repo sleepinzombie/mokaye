@@ -1,5 +1,5 @@
 /**
- * @file Publishes what the owner asked for. It knows nothing of buttons or timers, so whatever starts a publish
+ * @file Publishes what the owner asked for, after bringing in what GitHub has that the device has not. It knows nothing of buttons or timers, so whatever starts a publish
  * is kept apart from how files are sent. After any failure the branch is read again, because GitHub's error
  * types cannot tell a moved branch from lost access.
  */
@@ -9,9 +9,10 @@ import type { GitHubClient } from "@/lib/github/client";
 import type { MokayeDatabase } from "@/lib/store/db";
 import { getMeta } from "@/lib/store/meta";
 
-import { catchUp } from "./catch-up";
+import { bringIn } from "./bring-in";
 import { firstBatch, readChanges, recordSent, type Change } from "./changes";
 import { commitChanges, type Target } from "./commit";
+import { deviceName } from "./device-name";
 import { withSyncLock } from "./lock";
 import { failureOf, type PublishFailure } from "./problem";
 import { settle } from "./settle";
@@ -22,12 +23,14 @@ export type PublishResult = { ok: true } | { ok: false; reason: PublishFailure }
 const ROUNDS = 3;
 
 /**
- * Sends changes in as many commits as they need.
+ * Sends changes in as many commits as they need. When the branch turns out to have moved, what moved it is
+ * brought in and what still waits is sent on top.
  * @param client - The GitHub client.
  * @param db - The database.
  * @param target - The repository and branch.
- * @param head - The commit the copy matches.
+ * @param head - The commit the files left to send are up to date with.
  * @param changes - What to send.
+ * @param left - The files that could not be brought in, which are not sent.
  * @returns Whether it was all sent. A failure that leaves the branch where it was is thrown.
  */
 const send = async (
@@ -36,36 +39,43 @@ const send = async (
   target: Target,
   head: string,
   changes: Change[],
+  left: ReadonlySet<string>,
 ): Promise<PublishResult> => {
   let expected = head;
   let pending = changes;
+  let skipped = left;
   let round = 0;
   while (pending.length > 0) {
     const batch = firstBatch(pending);
-    const sending = await recordSent(db, batch);
+    const sending = await recordSent(
+      db,
+      batch.filter((change) => !skipped.has(change.path)),
+    );
     try {
       if (sending.length > 0) {
-        expected = await commitChanges(client, target, expected, sending);
-        await settle(db, sending, expected);
+        expected = await commitChanges(client, target, expected, sending, await deviceName(db));
+        // The copy matches the new commit only when nothing of the one before was left out.
+        await settle(db, sending, skipped.size === 0 ? expected : null);
       }
       pending = pending.slice(batch.length);
     } catch (error) {
       const now: Head | null = await readHead(client, target).catch(() => null);
       if (!now || now.oid === expected) throw error;
-      if (!(await catchUp(client, db, target, expected, now))) {
-        return { ok: false, reason: "behind" };
-      }
+      const brought = await bringIn(client, db, target, now);
+      if (!brought) return { ok: false, reason: "newer" };
       round += 1;
       if (round === ROUNDS) throw error;
       expected = now.oid;
+      skipped = brought.skipped;
       // The commit may have landed after all; only what GitHub still lacks is sent again.
-      const rows = await db.files.bulkGet(pending.map((change) => change.path));
-      pending = pending.filter(
-        (change, index) => rows[index] && rows[index].blobId !== change.blobId,
+      pending = await readChanges(
+        db,
+        pending.map((change) => change.path),
       );
     }
   }
-  return { ok: true };
+  const held = changes.some((change) => skipped.has(change.path));
+  return held ? { ok: false, reason: "unmerged" } : { ok: true };
 };
 
 /**
@@ -93,10 +103,10 @@ export const publish = (
       if ((await readChanges(db, paths)).length === 0) return { ok: true };
       const target = { ...repo, branch };
       const head = await readHead(client, target);
-      if (head.oid !== headOid && !(await catchUp(client, db, target, headOid, head))) {
-        return { ok: false, reason: "behind" };
-      }
-      return await send(client, db, target, head.oid, await readChanges(db, paths));
+      const brought = head.oid === headOid ? undefined : await bringIn(client, db, target, head);
+      if (brought === null) return { ok: false, reason: "newer" };
+      const changes = await readChanges(db, paths);
+      return await send(client, db, target, head.oid, changes, brought?.skipped ?? new Set());
     } catch (error) {
       return { ok: false, reason: failureOf(error) };
     }

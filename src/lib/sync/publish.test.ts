@@ -103,7 +103,7 @@ describe("publish", () => {
     expect(row).toMatchObject({ base: row?.content, sent: [] });
     expect(row?.blobId).toBe(blobId(headFiles(github.repo).get(A)!));
     expect(await getMeta(device.db, "headOid")).toBe(github.repo.head);
-    expect(github.repo.commits.get(github.repo.head!)?.message).toBe("Update 2 pages");
+    expect(github.repo.commits.get(github.repo.head!)?.message).toBe("Update 2 pages from Device");
   });
 
   it("sends only the files asked for", async () => {
@@ -167,7 +167,7 @@ describe("publish when a reply goes missing", () => {
   it("recognises it later, without sending the text twice", async () => {
     await edit(device, B, "B.", "start one");
     failNext(github, "commit", "lost");
-    failNext(github, "commits", "offline");
+    failNext(github, "trees", "offline");
     expect(await send()).toEqual({ ok: false, reason: "offline" });
     await edit(device, B, "start one", "start one two");
     expect(await send()).toEqual({ ok: true });
@@ -215,36 +215,62 @@ describe("publish when a reply goes missing", () => {
 });
 
 describe("publish when GitHub has moved on", () => {
-  it.each([B, "other.md"])("stops and keeps the edit after a change to %s", async (path) => {
+  it("brings in another page's change first, then publishes", async () => {
     await edit(device, B, "B.", "Mine.");
-    commitElsewhere(github.repo, { [path]: "Theirs.\n" });
-    const head = github.repo.head;
-    expect(await send()).toEqual({ ok: false, reason: "behind" });
-    expect(github.repo.head).toBe(head);
-    expect(await textOn(device, B)).toBe("Mine.\n");
-    expect(await waiting()).toEqual([B]);
+    commitElsewhere(github.repo, { "other.md": "Theirs.\n" });
+    expect(await send()).toEqual({ ok: true });
+    expect(onGitHub(B)).toBe("Mine.\n");
+    expect(await textOn(device, "other.md")).toBe("Theirs.\n");
+    expect(await getMeta(device.db, "headOid")).toBe(github.repo.head);
   });
 
-  it("calls a commit landing at the same moment a change, not lost access", async () => {
-    await edit(device, B, "B.", "Mine.");
-    duringCommit(() => commitElsewhere(github.repo, { "other.md": "x" }));
-    expect(await send()).toEqual({ ok: false, reason: "behind" });
-  });
-
-  it("records what did land, even beside another change", async () => {
-    await edit(device, B, "B.", "Mine.");
-    failNext(github, "commit", "lost");
-    failNext(github, "commits", "offline");
-    await send();
-    commitElsewhere(github.repo, { "other.md": "x" });
-    expect(await send()).toEqual({ ok: false, reason: "behind" });
+  it("merges a change to the same page and publishes both", async () => {
+    await edit(device, A, "First.", "First.\n\nMine.");
+    commitElsewhere(github.repo, { [A]: TEXT.replace("Café", "Tea") });
+    expect(await send()).toEqual({ ok: true });
+    expect(onGitHub(A)).toContain("Tea");
+    expect(onGitHub(A)).toContain("Mine.");
     expect(await waiting()).toEqual([]);
+  });
+
+  it("merges a commit that lands at the same moment", async () => {
+    await edit(device, B, "B.", "Mine.");
+    duringCommit(() => commitElsewhere(github.repo, { [B]: "B.\nTheirs.\n" }));
+    expect(await send()).toEqual({ ok: true });
+    expect(onGitHub(B)).toContain("Mine.");
+    expect(onGitHub(B)).toContain("Theirs.");
   });
 
   it("goes on after a commit that changed no file", async () => {
     await edit(device, B, "B.", "Mine.");
     commitElsewhere(github.repo, {});
     expect(await send()).toEqual({ ok: true });
+  });
+
+  it("holds back a settings clash, sends the rest and stays behind it", async () => {
+    const settings = ".mokaye/workspace.yml";
+    await addFile(device.db, settings, "format: 1\nwidth: wide\n");
+    await send();
+    const from = await getMeta(device.db, "headOid");
+    await edit(device, settings, "wide", "full");
+    await edit(device, B, "B.", "Mine.");
+    commitElsewhere(github.repo, { [settings]: "format: 1\nwidth: narrow\n" });
+    expect(await send()).toEqual({ ok: false, reason: "unmerged" });
+    expect(onGitHub(B)).toBe("Mine.\n");
+    expect(onGitHub(settings)).toBe("format: 1\nwidth: narrow\n");
+    expect(await textOn(device, settings)).toBe("format: 1\nwidth: full\n");
+    expect(await getMeta(device.db, "headOid")).toBe(from);
+    expect(await send()).toEqual({ ok: false, reason: "unmerged" });
+    expect(onGitHub(settings)).toBe("format: 1\nwidth: narrow\n");
+  });
+
+  it("writes nothing into a repository of a newer format", async () => {
+    await edit(device, B, "B.", "Mine.");
+    commitElsewhere(github.repo, { ".mokaye/workspace.yml": "format: 2\n" });
+    const head = github.repo.head;
+    expect(await send()).toEqual({ ok: false, reason: "newer" });
+    expect(github.repo.head).toBe(head);
+    expect(await send()).toEqual({ ok: false, reason: "newer" });
   });
 });
 

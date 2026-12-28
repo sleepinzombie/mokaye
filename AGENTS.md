@@ -183,6 +183,7 @@ src/
 - Sync merges a file with `mergeFile`. Front matter is merged key by key on its own lines; front matter that cannot be
   read is merged as text. A YAML file never gets markers: a settings file is merged by key, and anything that needs a
   person is a `clash`, which must not be sent.
+- `headOid` moves only when every file of that commit is stored. A held or skipped file keeps it where it is.
 
 ## Workflow
 

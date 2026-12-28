@@ -40,6 +40,8 @@ export type MetaValues = {
   /** The commit the local copy was last brought up to date with. */
   headOid: string;
   formatVersion: number;
+  /** The name commit messages give this device, when the owner chose one. */
+  deviceName: string;
   /** Where the app's installation is managed on GitHub, when GitHub gave an address for it. */
   installationUrl: string;
   /** Set after Disconnect, so the next start lists the repositories instead of picking the only one. */

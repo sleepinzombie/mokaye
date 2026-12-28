@@ -18,6 +18,8 @@ const published = (row: FileRecord, change: Change): FileRecord => ({
   base: change.content,
   blobId: change.blobId,
   dirty: row.content !== change.content,
+  // The branch has moved past everything sent before, so none of it can land any more.
+  sent: [],
 });
 
 /**

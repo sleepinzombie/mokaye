@@ -39,7 +39,8 @@ const repoWith = (names: string[], failAfter = Infinity) => {
   let queries = 0;
   const rest = vi.fn(async (path: string) => {
     if (path.includes("/branches/")) {
-      return { commit: { sha: "head-1", commit: { tree: { sha: "tree-1" } } } };
+      const commit = { tree: { sha: "tree-1" }, message: "", committer: { date: "" } };
+      return { commit: { sha: "head-1", commit } };
     }
     return {
       truncated: false,

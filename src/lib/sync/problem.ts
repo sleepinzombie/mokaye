@@ -6,7 +6,8 @@
 import { isGitHubError, type GitHubErrorKind } from "@/lib/github/errors";
 
 export type PublishFailure =
-  | "behind"
+  | "newer"
+  | "unmerged"
   | "offline"
   | "unclear"
   | "signed-out"
@@ -29,7 +30,8 @@ const REASONS: Partial<Record<GitHubErrorKind, PublishFailure>> = {
 };
 
 const MESSAGES: Record<PublishFailure, string> = {
-  behind: "GitHub has changes that are not on this device yet, so publishing stopped.",
+  newer: "This repository was written by a newer version of Mokaye. Reload the app to update it.",
+  unmerged: "Some changes clash with newer ones on GitHub and were not published.",
   offline: "GitHub could not be reached. Publish again when you are connected.",
   unclear: "GitHub did not confirm the publish. Publish again in a moment.",
   "signed-out": "Sign in again to publish.",

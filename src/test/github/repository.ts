@@ -8,7 +8,14 @@ import { createHash } from "node:crypto";
 /** The files of a commit or a folder, by path, as the bytes GitHub would store. */
 export type Files = ReadonlyMap<string, Buffer>;
 
-export type Commit = { oid: string; files: Files; tree: string; message: string };
+export type Commit = {
+  oid: string;
+  files: Files;
+  tree: string;
+  message: string;
+  date: string;
+  parent: string | null;
+};
 
 export type FakeRepository = {
   owner: string;
@@ -62,7 +69,9 @@ export const treeOf = (repo: FakeRepository, files: Files): string => {
 export const addCommit = (repo: FakeRepository, files: Files, message: string): string => {
   const oid = sha1(`commit ${repo.commits.size} ${repo.head} ${message}`);
   for (const bytes of files.values()) repo.blobs.set(blobId(bytes), bytes);
-  repo.commits.set(oid, { oid, files, tree: treeOf(repo, files), message });
+  const date = new Date(Date.UTC(2026, 0, 1, 0, repo.commits.size)).toISOString();
+  const commit = { oid, files, tree: treeOf(repo, files), message, date, parent: repo.head };
+  repo.commits.set(oid, commit);
   repo.head = oid;
   return oid;
 };

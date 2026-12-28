@@ -7,6 +7,7 @@
 
 import type { MokayeDatabase } from "@/lib/store/db";
 import { setMeta } from "@/lib/store/meta";
+import { withSyncLock } from "@/lib/sync/lock";
 
 /** What disconnecting did: it happened, or it was refused because of unsent changes. */
 export type DisconnectResult = { disconnected: true } | { disconnected: false; unsent: number };
@@ -19,11 +20,14 @@ export type DisconnectResult = { disconnected: true } | { disconnected: false; u
  * await disconnectRepo(db); // { disconnected: true }
  */
 export const disconnectRepo = (db: MokayeDatabase): Promise<DisconnectResult> =>
-  db.transaction("rw", db.files, db.meta, async (): Promise<DisconnectResult> => {
-    const unsent = await db.files.filter((file) => file.dirty).count();
-    if (unsent > 0) return { disconnected: false, unsent };
-    await db.files.clear();
-    await db.meta.clear();
-    await setMeta(db, "choosing", true);
-    return { disconnected: true };
-  });
+  // A sync under way would otherwise put files back into the emptied copy.
+  withSyncLock(() =>
+    db.transaction("rw", db.files, db.meta, async (): Promise<DisconnectResult> => {
+      const unsent = await db.files.filter((file) => file.dirty).count();
+      if (unsent > 0) return { disconnected: false, unsent };
+      await db.files.clear();
+      await db.meta.clear();
+      await setMeta(db, "choosing", true);
+      return { disconnected: true };
+    }),
+  );

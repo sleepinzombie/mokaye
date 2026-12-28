@@ -315,13 +315,13 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     />,
     "/",
   ),
-  "pages-behind": inShell(
+  "pages-unmerged": inShell(
     <PagesView
       pages={UNPUBLISHED_ROWS}
       onNew={NOOP}
       onOpen={NOOP}
       publish={{ count: 2, busy: false, onPublishAll: NOOP }}
-      problem={publishProblem("behind")}
+      problem={publishProblem("unmerged")}
     />,
     "/",
   ),

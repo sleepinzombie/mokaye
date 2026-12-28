@@ -95,9 +95,18 @@ keeps the device's own file and reports that a person has to choose.
 
 ## What publishing writes
 
-**Publish** sends the files that changed, and only those, in one commit named after how many there are, such as
-`Update 2 pages`. A file is written byte for byte as the device holds it. A large publish is split into several commits.
+**Publish** sends the files that changed, and only those, in one commit named after how many there are and the device,
+such as `Update 2 pages from iPhone`. It brings in what GitHub has first, so it never overwrites a change the device has
+not seen. A file is written byte for byte as the device holds it. A large publish is split into several commits.
 Nothing is committed unless the owner asks for it.
+
+## Bringing in changes
+
+While the app is open it looks for changes published elsewhere: when it starts, when it comes back into view or back
+online, and every minute. A page without unpublished edits takes GitHub's version, and one with them is merged and stays
+unpublished. A page that is being typed in waits until the cursor leaves it. A file that cannot be merged without a
+person, or read, is left as it is and tried again, and it is not published until then. Nothing is brought in from, or
+written to, a repository of a newer format version.
 
 ## Starter files
 

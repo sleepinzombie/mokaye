@@ -4,10 +4,15 @@
 
 import type { GitHubClient } from "@/lib/github/client";
 
-/** The commit at the head of a branch, and its tree. */
-export type Head = { oid: string; tree: string };
+/** The commit at the head of a branch: its id, tree, message and when it was made. */
+export type Head = { oid: string; tree: string; message: string; date: string };
 
-type BranchAnswer = { commit: { sha: string; commit: { tree: { sha: string } } } };
+type BranchAnswer = {
+  commit: {
+    sha: string;
+    commit: { tree: { sha: string }; message: string; committer: { date: string } };
+  };
+};
 
 /**
  * Reads the head of the branch. GitHub lets a browser reuse this answer for a minute, so a fresh one is asked
@@ -27,5 +32,6 @@ export const readHead = async (
     `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/branches/${encodeURIComponent(branch)}`,
     { cache: "no-cache" },
   );
-  return { oid: answer.commit.sha, tree: answer.commit.commit.tree.sha };
+  const { tree, message, committer } = answer.commit.commit;
+  return { oid: answer.commit.sha, tree: tree.sha, message, date: committer.date };
 };

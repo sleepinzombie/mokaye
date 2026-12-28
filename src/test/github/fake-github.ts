@@ -125,7 +125,9 @@ export const browserFetch = (github: FakeGitHub): typeof fetch => {
       : parsed
         ? blobs
           ? "blobs"
-          : "classify"
+          : parsed.variables && "e0" in parsed.variables
+            ? "history"
+            : "classify"
         : ((/\/(branches|commits|trees|blobs|contents|repositories)(?=\/|$)/.exec(
             url.pathname,
           )?.[1] as CallName | undefined) ?? "installations");
