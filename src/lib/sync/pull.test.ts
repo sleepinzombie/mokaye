@@ -5,6 +5,7 @@
 
 import "fake-indexeddb/auto";
 
+import * as fc from "fast-check";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { addFile, deleteFile } from "@/lib/store/files";
@@ -12,6 +13,8 @@ import { getMeta, setMeta } from "@/lib/store/meta";
 import { createDevice, download, edit, textOn, type Device } from "@/test/github/device";
 import { createFakeGitHub, failNext, land, type FakeGitHub } from "@/test/github/fake-github";
 import { commitElsewhere, headFiles } from "@/test/github/repository";
+
+import { hasConflicts } from "@/lib/merge/conflicts";
 
 import { publish } from "./publish";
 import { pullChanges } from "./pull";
@@ -191,5 +194,103 @@ describe("a publish nobody heard back from", () => {
     await pull(phone);
     expect(await textOn(phone, "pages/new.md")).toBe("So: start one two\n");
     expect(headFiles(github.repo).get("pages/new.md")?.toString()).toBe("So: start one\n");
+  });
+});
+
+const PATHS = [A, B, "pages/new.md"];
+
+const stepArb = fc.record({
+  who: fc.nat(1),
+  kind: fc.constantFrom("edit", "edit", "edit", "publish", "pull", "fail", "land", "delete"),
+  path: fc.constantFrom(...PATHS),
+  at: fc.nat(20),
+  call: fc.constantFrom("commit" as const, "branches" as const, "trees" as const, "blobs" as const),
+  how: fc.constantFrom("offline" as const, "lost" as const, "timeout" as const, "late" as const),
+});
+
+type Step = typeof stepArb extends fc.Arbitrary<infer Value> ? Value : never;
+
+/** What a run has written, and which files it deleted, whose words may rightly be gone. */
+type Written = { words: Map<string, string>; deleted: Set<string> };
+
+/**
+ * Does one thing on one device.
+ * @param devices - The two devices.
+ * @param step - What to do.
+ * @param word - A word nothing else writes.
+ * @param written - What the run has written so far.
+ */
+const run = async (devices: Device[], step: Step, word: string, written: Written) => {
+  const device = devices[step.who]!;
+  const { kind, path, at, call, how } = step;
+  if (kind === "publish") await publish(device.client, device.db);
+  if (kind === "pull") await pullChanges(device.client, device.db, () => false).catch(() => null);
+  if (kind === "fail")
+    failNext(github, call, call === "commit" || how !== "late" ? how : "offline");
+  if (kind === "land") land(github);
+  if (kind === "delete") {
+    await deleteFile(device.db, path);
+    written.deleted.add(path);
+  }
+  if (kind !== "edit") return;
+  const text = await textOn(device, path);
+  if (typeof text !== "string") {
+    if (await device.db.files.get(path)) return;
+    await addFile(device.db, path, `${word}\n`);
+  } else {
+    const lines = text.split("\n");
+    lines.splice(at % lines.length, 0, word);
+    await device.db.files.update(path, { content: lines.join("\n"), dirty: true });
+  }
+  written.words.set(word, path);
+};
+
+/**
+ * Checks that both devices and GitHub hold the same files, with nothing waiting.
+ * @param devices - The two devices.
+ * @returns The files on GitHub.
+ */
+const expectSame = async (devices: Device[]) => {
+  const onGitHub = Object.fromEntries(
+    [...headFiles(github.repo)].map(([path, bytes]) => [path, bytes.toString()]),
+  );
+  for (const device of devices) {
+    const rows = await device.db.files.toArray();
+    expect(Object.fromEntries(rows.map((row) => [row.path, row.content]))).toEqual(onGitHub);
+    expect(await waiting(device)).toEqual([]);
+    expect(await getMeta(device.db, "headOid")).toBe(github.repo.head);
+  }
+  return onGitHub;
+};
+
+describe("two devices in any order", { timeout: 120_000 }, () => {
+  it("end the same, with no text lost, and none repeated outside a conflict", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(stepArb, { maxLength: 25 }), async (steps) => {
+        github = createFakeGitHub({ [A]: "One.\n\nTwo.\n", [B]: "B.\n" });
+        const devices = [await ready("Phone"), await ready("Laptop")];
+        const written: Written = { words: new Map(), deleted: new Set() };
+        for (const [index, step] of steps.entries()) {
+          await run(devices, step, `w${index}w`, written);
+        }
+        github.failures.length = 0;
+        land(github);
+        for (let round = 0; round < 2; round += 1) {
+          for (const device of devices) {
+            expect(await publish(device.client, device.db)).toEqual({ ok: true });
+          }
+          for (const device of devices) await pull(device);
+        }
+        const files = await expectSame(devices);
+        for (const [word, path] of written.words) {
+          if (written.deleted.has(path)) continue;
+          const text = files[path] ?? "";
+          expect(text).toContain(word);
+          if (!hasConflicts(text)) expect(text.split(word)).toHaveLength(2);
+        }
+        for (const device of devices) device.db.close();
+      }),
+      { numRuns: 150 },
+    );
   });
 });
