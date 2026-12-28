@@ -8,6 +8,7 @@ import {
   readBlob,
   readBranch,
   readCommit,
+  readHistory,
   readInstallations,
   readTree,
   runQuery,
@@ -21,6 +22,7 @@ export type CallName =
   | "trees"
   | "commits"
   | "blobs"
+  | "history"
   | "contents"
   | "installations"
   | "repositories"
@@ -52,6 +54,10 @@ export const route = (repo: FakeRepository, call: Call): Response => {
   const prefix = `/repos/${repo.owner}/${repo.name}/`;
   if (!path.startsWith(prefix)) return restError(404, "Not Found");
   const rest = path.slice(prefix.length);
+  if (rest === "commits") {
+    const { searchParams } = call.url;
+    return readHistory(repo, searchParams.get("sha") ?? "", searchParams.get("path") ?? "");
+  }
   const [, kind, value = ""] =
     /^(branches|git\/commits|git\/trees|git\/blobs|contents)\/(.*)$/.exec(rest) ?? [];
   if (kind === "branches") return readBranch(repo, value);

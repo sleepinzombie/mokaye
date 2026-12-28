@@ -16,13 +16,24 @@ const MUTATION = `mutation($input: CreateCommitOnBranchInput!) {
 }`;
 
 /**
+ * Reads which device wrote a commit from its message.
+ * @param message - The commit message.
+ * @returns The device's name, or `GitHub` for a commit the app did not make.
+ * @example
+ * authorOf("Update 1 page from iPhone"); // "iPhone"
+ */
+export const authorOf = (message: string): string =>
+  /^Update \d+ (?:page|file)s? from (.+)$/m.exec(message)?.[1] ?? "GitHub";
+
+/**
  * Writes the commit message.
  * @param changes - What the commit holds.
- * @returns A headline such as `Update 2 pages`.
+ * @param device - The name of the device.
+ * @returns A headline such as `Update 2 pages from iPhone`.
  */
-const headline = (changes: readonly Change[]): string => {
+const headline = (changes: readonly Change[], device: string): string => {
   const noun = changes.every((change) => isPagePath(change.path)) ? "page" : "file";
-  return `Update ${changes.length} ${noun}${changes.length === 1 ? "" : "s"}`;
+  return `Update ${changes.length} ${noun}${changes.length === 1 ? "" : "s"} from ${device}`;
 };
 
 /**
@@ -32,6 +43,7 @@ const headline = (changes: readonly Change[]): string => {
  * @param target - The repository and branch.
  * @param expected - The commit the branch must be at.
  * @param changes - What to write and delete.
+ * @param device - The name of the device, for the commit message.
  * @returns The new commit.
  */
 export const commitChanges = async (
@@ -39,6 +51,7 @@ export const commitChanges = async (
   target: Target,
   expected: string,
   changes: readonly Change[],
+  device: string,
 ): Promise<string> => {
   const { createCommitOnBranch } = await client.graphql<{
     createCommitOnBranch: { commit: { oid: string } };
@@ -48,7 +61,7 @@ export const commitChanges = async (
         repositoryNameWithOwner: `${target.owner}/${target.name}`,
         branchName: target.branch,
       },
-      message: { headline: headline(changes) },
+      message: { headline: headline(changes, device) },
       expectedHeadOid: expected,
       fileChanges: {
         additions: changes.flatMap(({ path, content }) =>

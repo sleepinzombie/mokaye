@@ -35,7 +35,8 @@ const textOf = (bytes: Buffer): string | null => {
 export const readBranch = (repo: FakeRepository, branch: string): Response => {
   const head = repo.commits.get(repo.head ?? "");
   if (branch !== repo.branch || !head) return restError(404, "Branch not found");
-  const commit = { message: head.message, tree: { sha: head.tree } };
+  const committer = { date: head.date };
+  const commit = { message: head.message, committer, tree: { sha: head.tree } };
   return json({ name: branch, commit: { sha: head.oid, commit } });
 };
 
@@ -49,6 +50,23 @@ export const readCommit = (repo: FakeRepository, sha: string): Response => {
   const commit = repo.commits.get(sha);
   if (!commit) return restError(404, "Not Found");
   return json({ sha, message: commit.message, tree: { sha: commit.tree } });
+};
+
+/**
+ * Lists the commits that changed a file, newest first.
+ * @param repo - The repository.
+ * @param from - The commit to start from.
+ * @param path - The file.
+ * @returns The ids.
+ */
+export const readHistory = (repo: FakeRepository, from: string, path: string): Response => {
+  const found: { sha: string }[] = [];
+  for (let at = repo.commits.get(from); at; at = repo.commits.get(at.parent ?? "")) {
+    const before = repo.commits.get(at.parent ?? "")?.files.get(path);
+    const after = at.files.get(path);
+    if ((before && blobId(before)) !== (after && blobId(after))) found.push({ sha: at.oid });
+  }
+  return json(found);
 };
 
 /**
@@ -120,6 +138,14 @@ export const runQuery = (repo: FakeRepository, variables: Record<string, string>
   if (owner !== repo.owner || name !== repo.name) {
     const message = `Could not resolve to a Repository with the name '${owner}/${name}'.`;
     return json({ data: { repository: null }, errors: [{ type: "NOT_FOUND", message }] });
+  }
+  if ("e0" in ids) {
+    const objects = Object.entries(ids).map(([key, expression]) => {
+      const [commit, ...path] = expression.split(":");
+      const bytes = repo.commits.get(commit!)?.files.get(path.join(":"));
+      return [`h${key.slice(1)}`, bytes ? { oid: blobId(bytes) } : null];
+    });
+    return json({ data: { repository: Object.fromEntries(objects) } });
   }
   if (Object.keys(ids).length > 0) {
     const blobs = Object.entries(ids).map(([key, sha]) => {

@@ -95,8 +95,9 @@ keeps the device's own file and reports that a person has to choose.
 
 ## What publishing writes
 
-**Publish** sends the files that changed, and only those, in one commit named after how many there are, such as
-`Update 2 pages`. A file is written byte for byte as the device holds it. A large publish is split into several commits.
+**Publish** sends the files that changed, and only those, in one commit named after how many there are and the device,
+such as `Update 2 pages from iPhone`. It brings in what GitHub has first, so it never overwrites a change the device has
+not seen. A file is written byte for byte as the device holds it. A large publish is split into several commits.
 Nothing is committed unless the owner asks for it.
 
 ## Starter files

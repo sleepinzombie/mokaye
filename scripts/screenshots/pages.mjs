@@ -80,7 +80,7 @@ export const SHOTS = [
   },
   { name: "pages-unpublished", width: 1440, height: 900 },
   { name: "pages-unpublished-phone", file: "pages-unpublished", width: 390, height: 844 },
-  { name: "pages-behind-phone", file: "pages-behind", width: 390, height: 844 },
+  { name: "pages-unmerged-phone", file: "pages-unmerged", width: 390, height: 844 },
   { name: "page-unpublished-phone", file: "page-unpublished", width: 390, height: 844 },
   { name: "page-missing", width: 1440, height: 900 },
   { name: "page-source", width: 1440, height: 900 },
