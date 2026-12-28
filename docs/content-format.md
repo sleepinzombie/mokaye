@@ -72,6 +72,27 @@ An edit changes only what was edited. In the front matter only the value that ch
 the order of the keys and keys the app does not know stay as they are. `updated` is set on each edit when the file already
 has it. A page without front matter gets some only when a key such as its title is set.
 
+## Merging and conflicts
+
+When two devices change the same page, their edits are combined. Front matter is combined key by key, and only the lines of
+a changed key are replaced. When both changed the same key, the later edit wins, except that lists keep what either added.
+
+When both changed the same words of the text, both versions stay in the page between HTML comments, which GitHub and other
+editors show as nothing:
+
+```markdown
+<!-- mokaye:conflict device="iPhone" at="2026-12-12T10:02:45+04:00" -->
+Meet at one.
+<!-- mokaye:conflict-other device="MacBook" at="2026-12-12T10:03:10+04:00" -->
+Meet at two.
+<!-- mokaye:conflict-end -->
+```
+
+If both devices then change a conflict that is not settled yet, each different version gets its own `conflict-other` part,
+and a version that a device replaced is not kept.
+Markers are never put inside markers. A YAML file never gets them: when two changes to one cannot be combined, the merge
+keeps the device's own file and reports that a person has to choose.
+
 ## What publishing writes
 
 **Publish** sends the files that changed, and only those, in one commit named after how many there are, such as

@@ -22,7 +22,7 @@ export const marker = (tag: string, meta?: Meta): string =>
 /**
  * Resolves every conflict block in a file, the way the conflict card's buttons do.
  * @param text - A file that may contain conflict markers.
- * @param choice - Which side to keep: the first, the second, or both.
+ * @param choice - Which to keep: the first version, the others, or all of them.
  * @returns The file without markers.
  */
 export const resolveConflicts = (text: string, choice: Choice): string => {
@@ -31,7 +31,7 @@ export const resolveConflicts = (text: string, choice: Choice): string => {
   for (const line of text.split("\n")) {
     if (line.startsWith("<!-- mokaye:conflict ")) part = "first";
     else if (line.startsWith("<!-- mokaye:conflict-other ")) part = "second";
-    else if (line === "<!-- mokaye:conflict-end -->") part = "none";
+    else if (line.trimEnd() === "<!-- mokaye:conflict-end -->") part = "none";
     else if (part === "none" || choice === "both" || choice === part) out.push(line);
   }
   return out.join("\n");

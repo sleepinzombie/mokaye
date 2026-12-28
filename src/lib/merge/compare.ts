@@ -23,3 +23,12 @@ export const compare = (x: string, y: string): number => (x < y ? -1 : x > y ? 1
  */
 export const byJson = (a: unknown, b: unknown): number =>
   compare(JSON.stringify(a), JSON.stringify(b));
+
+/**
+ * Tells whether two values have the same JSON form.
+ * @param a - One value.
+ * @param b - The other value.
+ * @returns Whether they serialise the same.
+ */
+export const sameJson = (a: unknown, b: unknown): boolean =>
+  JSON.stringify(a) === JSON.stringify(b);

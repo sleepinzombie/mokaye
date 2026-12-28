@@ -27,9 +27,9 @@ export type BodyResult = {
 
 /** The outcome of merging one path. */
 export type MergeResult = {
-  /** Whether the path ends up written or deleted. */
-  action: "write" | "delete";
-  /** The merged file, empty for a delete. */
+  /** Whether the path ends up written or deleted, or cannot be merged without a person. */
+  action: "write" | "delete" | "clash";
+  /** The merged file, empty for a delete, and this device's own for a clash. */
   text: string;
   /** How many conflict regions the merged file contains. */
   conflicts: number;
