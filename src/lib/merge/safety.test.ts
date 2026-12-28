@@ -1,12 +1,14 @@
 /**
- * @file Tests that the merge stays safe on files edited by hand and on pages that already hold a conflict: it never throws, never drops text, never nests conflict markers and rewrites only what changed.
+ * @file Tests that the merge stays safe on files edited by hand, on pages that already hold a conflict and on
+ * YAML files: it never throws, never drops text, never nests conflict markers and rewrites only what changed.
  */
 
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 
 import { resolveConflicts } from "@/lib/merge/conflicts";
-import { mergeEntry } from "@/lib/merge/merge";
+import { mergeEntry, mergeFile } from "@/lib/merge/merge";
 import type { Meta, MergeResult } from "@/lib/merge/types";
 
 const phone: Meta = { device: "iPhone", at: "2026-12-12T10:02:45+04:00" };
@@ -174,6 +176,57 @@ describe("conflicts inside conflicts", () => {
   });
 });
 
+describe("YAML files", () => {
+  const settings = ".mokaye/workspace.yml";
+  const base = "format: 1 # version\nfavourites:\n  - a\nwidth: wide\n";
+
+  /**
+   * Merges a settings file both ways round.
+   * @param path - The file's path.
+   * @param a - One side.
+   * @param b - The other.
+   * @returns The result.
+   */
+  const yaml = (path: string, a: string, b: string) => {
+    const result = mergeFile(path, base, a, b, phone, laptop);
+    const flipped = mergeFile(path, base, b, a, laptop, phone);
+    expect(flipped.action).toBe(result.action);
+    if (result.action === "write") expect(flipped.text).toBe(result.text);
+    expect(result.text).not.toContain("mokaye:conflict");
+    return result;
+  };
+
+  it("merges settings by key", () => {
+    const result = yaml(
+      settings,
+      base.replace("- a\n", "- a\n  - b\n"),
+      base.replace("wide", "full"),
+    );
+    expect(result.action).toBe("write");
+    expect(parse(result.text)).toEqual({ format: 1, favourites: ["a", "b"], width: "full" });
+    expect(result.text).toContain("# version");
+  });
+
+  it.each([
+    [
+      "one setting changed both ways",
+      settings,
+      base.replace("wide", "full"),
+      base.replace("wide", "narrow"),
+    ],
+    ["broken YAML", settings, "format: [", base.replace("wide", "full")],
+    [
+      "another file",
+      "databases/x/database.yml",
+      base.replace("wide", "full"),
+      base.replace("wide", "narrow"),
+    ],
+  ])("reports a clash for %s and keeps this side's file", (_name, path, a, b) => {
+    expect(yaml(path, a, b)).toMatchObject({ action: "clash" });
+    expect(mergeFile(path, base, a, b, phone, laptop).text).toBe(a);
+  });
+});
+
 type Change = "title" | "tag" | "comment" | "key" | "drop" | "body" | "start" | "break" | "stray";
 
 const changeArb = fc.subarray<Change>(
@@ -279,6 +332,26 @@ describe("properties", PROPERTY, () => {
           expectPairedMarkers(resolveConflicts(page, "both"));
           expect(resolveConflicts(page, "both")).not.toContain("mokaye:");
         }
+      }),
+      { numRuns: 4000 },
+    );
+  });
+
+  it("never puts markers in a YAML file", () => {
+    const value = fc.constantFrom("1", "two", "[a]", "[a, b]", "{ x: 1 }", "[");
+    const file = fc
+      .array(fc.tuple(fc.constantFrom("format", "favourites", "width", "# note"), value), {
+        maxLength: 4,
+      })
+      .map((pairs) => pairs.map(([key, v]) => `${key}: ${v}\n`).join(""));
+    const path = fc.constantFrom(".mokaye/workspace.yml", "databases/x/database.yml");
+    fc.assert(
+      fc.property(path, file, file, file, (name, base, a, b) => {
+        const one = mergeFile(name, base, a, b, phone, laptop);
+        const two = mergeFile(name, base, b, a, laptop, phone);
+        expect(two.action).toBe(one.action);
+        if (one.action === "write") expect(two.text).toBe(one.text);
+        expect(one.text).not.toContain("mokaye:");
       }),
       { numRuns: 4000 },
     );

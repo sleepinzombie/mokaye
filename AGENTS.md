@@ -180,8 +180,9 @@ src/
   property tests passing, and add a property or a scenario for any new rule.
 - A conflict region keeps every version between `mokaye:conflict` comment markers. Resolving one is a choice of the
   first, the others or all. A later merge treats the region as one unit, so markers never nest.
-- Front matter is merged key by key on its own lines; front matter that cannot be
-  read is merged as text.
+- Sync merges a file with `mergeFile`. Front matter is merged key by key on its own lines; front matter that cannot be
+  read is merged as text. A YAML file never gets markers: a settings file is merged by key, and anything that needs a
+  person is a `clash`, which must not be sent.
 
 ## Workflow
 

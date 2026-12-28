@@ -90,7 +90,8 @@ Meet at two.
 
 If both devices then change a conflict that is not settled yet, each different version gets its own `conflict-other` part,
 and a version that a device replaced is not kept.
-Markers are never put inside markers.
+Markers are never put inside markers. A YAML file never gets them: when two changes to one cannot be combined, the merge
+keeps the device's own file and reports that a person has to choose.
 
 ## What publishing writes
 
