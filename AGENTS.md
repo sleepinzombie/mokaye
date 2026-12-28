@@ -178,8 +178,8 @@ src/
 
 - `lib/merge` never drops text, and merging the same two versions on either device gives the same bytes. Keep the
   property tests passing, and add a property or a scenario for any new rule.
-- A conflict region keeps both versions between `mokaye:conflict` comment markers. Resolving one is a choice of
-  first, second or both.
+- A conflict region keeps every version between `mokaye:conflict` comment markers. Resolving one is a choice of the
+  first, the others or all. A later merge treats the region as one unit, so markers never nest.
 
 ## Workflow
 
