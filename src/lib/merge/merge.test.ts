@@ -8,11 +8,12 @@
 
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import { stringify } from "yaml";
 
 import { hasConflicts, resolveConflicts } from "@/lib/merge/conflicts";
-import { parseFile, serializeFile } from "@/lib/merge/file";
 import { mergeEntry } from "@/lib/merge/merge";
 import type { Meta } from "@/lib/merge/types";
+import { readFrontMatter, splitPage } from "@/lib/pages/front-matter";
 
 const phone: Meta = { device: "iPhone", at: "2026-12-12T10:02:45+04:00" };
 const laptop: Meta = { device: "MacBook", at: "2026-12-12T10:03:10+04:00" };
@@ -24,6 +25,26 @@ const baseFront = {
   created: "2026-12-12T09:14:02+04:00",
   updated: "2026-12-12T09:14:02+04:00",
 };
+
+/**
+ * Writes front matter and a body as a page file.
+ * @param doc - The parts.
+ * @param doc.front - The front matter.
+ * @param doc.body - The body.
+ * @returns The file.
+ */
+const serializeFile = ({ front, body }: { front: object; body: string }) =>
+  `---\n${stringify(front, { lineWidth: 0 })}---\n${body}`;
+
+/**
+ * Reads a page file back.
+ * @param text - The file.
+ * @returns Its front matter and body.
+ */
+const parseFile = (text: string) => ({
+  front: readFrontMatter(text).values,
+  body: splitPage(text).body,
+});
 
 const NUM_RUNS = 3000;
 

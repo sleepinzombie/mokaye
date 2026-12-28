@@ -4,16 +4,8 @@
  * order so both devices pick the same value.
  */
 
-import { byJson } from "@/lib/merge/compare";
+import { byJson, sameJson } from "@/lib/merge/compare";
 import type { Doc } from "@/lib/merge/types";
-
-/**
- * Compares two values by their JSON form.
- * @param a - One value.
- * @param b - The other value.
- * @returns True when they serialise the same.
- */
-const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Reads a front matter timestamp.
@@ -29,7 +21,8 @@ const asTime = (value: unknown): number =>
  * @param value - The value to look for.
  * @returns True when the list has an equal value.
  */
-const has = (list: unknown[], value: unknown): boolean => list.some((item) => same(item, value));
+const has = (list: unknown[], value: unknown): boolean =>
+  list.some((item) => sameJson(item, value));
 
 /**
  * Merges two lists as sets: keep what neither side removed, then add what either side added.
@@ -65,6 +58,9 @@ const mergeValue = (
   localTime: number,
   remoteTime: number,
 ): unknown => {
+  // An edit beats a removal, as it does for a whole file.
+  if (local === undefined) return remote;
+  if (remote === undefined) return local;
   if (
     Array.isArray(local) &&
     Array.isArray(remote) &&
@@ -72,7 +68,10 @@ const mergeValue = (
   ) {
     return mergeSets((base as unknown[] | undefined) ?? [], local, remote);
   }
-  if (key === "updated") return asTime(local) >= asTime(remote) ? local : remote;
+  if (key === "updated" && asTime(local) !== asTime(remote)) {
+    if (asTime(local) > asTime(remote)) return local;
+    if (asTime(remote) > asTime(local)) return remote;
+  }
   if (!Number.isNaN(localTime) && !Number.isNaN(remoteTime) && localTime !== remoteTime) {
     return localTime > remoteTime ? local : remote;
   }
@@ -100,9 +99,9 @@ export const mergeFront = (
     const b = base[key];
     const l = local[key];
     const r = remote[key];
-    if (same(l, r)) decided.set(key, l);
-    else if (same(l, b)) decided.set(key, r);
-    else if (same(r, b)) decided.set(key, l);
+    if (sameJson(l, r)) decided.set(key, l);
+    else if (sameJson(l, b)) decided.set(key, r);
+    else if (sameJson(r, b)) decided.set(key, l);
     else decided.set(key, mergeValue(key, b, l, r, localTime, remoteTime));
   }
   // Base order first, then new keys alphabetically, so an untouched file is not reshuffled.

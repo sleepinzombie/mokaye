@@ -1,5 +1,5 @@
 /**
- * @file Tests that the merge stays safe on pages that already hold a conflict: it never throws, never drops text, never nests conflict markers and keeps the markers paired.
+ * @file Tests that the merge stays safe on files edited by hand and on pages that already hold a conflict: it never throws, never drops text, never nests conflict markers and rewrites only what changed.
  */
 
 import * as fc from "fast-check";
@@ -50,6 +50,78 @@ const expectPairedMarkers = (text: string): void => {
   }
   expect(open).toBe(false);
 };
+
+const HAND = `---
+# written by hand
+id: k3f9x2a7qd
+title: 'Plan'   # keep me
+tags: [work, home]
+rating: 1.0
+updated: 2026-12-12T09:00:00+04:00
+---
+
+One.
+
+Two.
+
+Three.
+`;
+
+describe("front matter", () => {
+  it.each([
+    ["is not valid YAML", "title: [oops"],
+    ["repeats a key", "title: a\ntitle: b"],
+  ])("merges front matter that %s as text, without throwing", (_name, broken) => {
+    const base = `---\n${broken}\n---\n\nOne.\n\nTwo.\n`;
+    const result = both(base, base.replace("One", "Phone"), base.replace("Two", "Laptop"));
+    expect(result.text).toBe(base.replace("One", "Phone").replace("Two", "Laptop"));
+  });
+
+  it("keeps a line of words that one side put between the fences", () => {
+    const stray = HAND.replace(/---\n[\s\S]*?\n---\n/, "---\nremember the milk\n---\n");
+    const result = both(HAND, stray, HAND.replace("Three.", "Four."));
+    expect(result.text).toContain("remember the milk");
+    expect(result.text).toContain("Four.");
+  });
+
+  it("rewrites only the lines of the keys that changed", () => {
+    const a = HAND.replace("'Plan'", "'Trip'");
+    const b = HAND.replace("rating: 1.0", "rating: 2.5").replace("Two.", "2.");
+    expect(both(HAND, a, b).text).toBe(
+      a.replace("rating: 1.0", "rating: 2.5").replace("Two.", "2."),
+    );
+  });
+
+  it("merges a list without losing the comments around it", () => {
+    const a = HAND.replace("[work, home]", "[work, home, q1]");
+    const b = HAND.replace("[work, home]", "[work, urgent]  # why");
+    const { text } = both(HAND, a, b);
+    expect(text).toContain("tags: [work, q1, urgent]  # why\n");
+    expect(text).toContain("# written by hand");
+    expect(text).toContain("title: 'Plan'   # keep me\n");
+  });
+
+  it("keeps a comment inside a list that both sides added to", () => {
+    const base = "---\ntags:\n  # main ones\n  - work\n---\n\nText.\n";
+    const { text } = both(
+      base,
+      base.replace("work", "work\n  - a"),
+      base.replace("work", "work\n  - b"),
+    );
+    expect(text).toContain("# main ones");
+  });
+
+  it("takes the other side's front matter whole when this side left it alone", () => {
+    const theirs = HAND.replace("title:", "icon: x\ntitle:");
+    expect(both(HAND, HAND.replace("One.", "1."), theirs).text).toBe(theirs.replace("One.", "1."));
+  });
+
+  it("keeps a key one side edited while the other removed it", () => {
+    const a = HAND.replace("rating: 1.0\n", "");
+    const b = HAND.replace("rating: 1.0", "rating: 3");
+    expect(both(HAND, a, b).text).toContain("rating: 3\n");
+  });
+});
 
 describe("conflicts inside conflicts", () => {
   it("tells an empty version from a blank line, the same way on both devices", () => {
@@ -102,7 +174,64 @@ describe("conflicts inside conflicts", () => {
   });
 });
 
+type Change = "title" | "tag" | "comment" | "key" | "drop" | "body" | "start" | "break" | "stray";
+
+const changeArb = fc.subarray<Change>(
+  ["title", "tag", "comment", "key", "drop", "body", "start", "break", "stray"],
+  { maxLength: 4 },
+);
+
+/**
+ * Edits the hand-written page as a person might, writing words that say which side wrote them.
+ * @param changes - What to do.
+ * @param side - A word unique to the side.
+ * @returns The page.
+ */
+const byHand = (changes: readonly Change[], side: string): string =>
+  changes.reduce((text, change) => {
+    const edits: Record<Change, [RegExp | string, string]> = {
+      title: ["'Plan'", `'${side}title'`],
+      tag: ["home]", `home, ${side}tag]`],
+      comment: ["id:", `# ${side}comment\nid:`],
+      key: ["rating:", `${side}key: ${side}value\nrating:`],
+      drop: [/rating: 1\.0\n/, ""],
+      body: ["Two.", `${side}body.`],
+      start: ["One.", `${side}start.\n\nOne.`],
+      break: ["updated:", `${side}broken: [\nupdated:`],
+      stray: ["id:", `${side}stray words\nid:`],
+    };
+    const [from, to] = edits[change];
+    return text.replace(from, () => to);
+  }, HAND);
+
+/**
+ * Lists the words a side wrote that the merge has to keep.
+ * @param mine - What this side did.
+ * @param theirs - What the other side did.
+ * @param side - This side's word.
+ * @returns The words.
+ */
+const written = (mine: readonly Change[], theirs: readonly Change[], side: string): string[] =>
+  mine.flatMap((change) => {
+    if (change === "drop" || (change === "title" && theirs.includes("title"))) return [];
+    const suffix = { key: "value", break: "broken", stray: "stray words" };
+    return [side + (suffix[change as keyof typeof suffix] ?? change)];
+  });
+
 describe("properties", PROPERTY, () => {
+  it("keeps what both sides wrote by hand, and both devices end the same", () => {
+    fc.assert(
+      fc.property(changeArb, changeArb, (a, b) => {
+        const { text } = both(HAND, byHand(a, "A"), byHand(b, "B"));
+        for (const word of [...written(a, b, "A"), ...written(b, a, "B")]) {
+          expect(text).toContain(word);
+        }
+        expectPairedMarkers(text);
+      }),
+      { numRuns: 4000 },
+    );
+  });
+
   type Edit = { kind: "change" | "add" | "remove"; at: number };
   const editArb = fc.record({
     kind: fc.constantFrom<Edit["kind"]>("change", "add", "remove"),

@@ -74,6 +74,9 @@ has it. A page without front matter gets some only when a key such as its title 
 
 ## Merging and conflicts
 
+When two devices change the same page, their edits are combined. Front matter is combined key by key, and only the lines of
+a changed key are replaced. When both changed the same key, the later edit wins, except that lists keep what either added.
+
 When both changed the same words of the text, both versions stay in the page between HTML comments, which GitHub and other
 editors show as nothing:
 
