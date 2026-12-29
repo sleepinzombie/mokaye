@@ -100,7 +100,7 @@ with made-up content, and opens each one in Paper and Studio, each in light and 
   started cannot pass unnoticed. A view can open something first: the editor views type `/` to open the block menu, or
   click the code block's language button, so what they open is checked too.
 
-Any problem fails the run. `bun run a11y <view...>` checks some views only. Four views are checked at a time, each in its own tab, which makes the run about a quarter faster than one view at a time with exactly the same findings; `--jobs <n>` changes that, and `--jobs 1` is the way to follow one view at a time. Each tab is given focus emulation, because a tab behind another would otherwise report that it has no focus.
+Any problem fails the run. `bun run a11y <view...>` checks some views only. Four views are checked at a time, each in its own window, which makes the run about a quarter faster than one view at a time with exactly the same findings; `--jobs <n>` changes that, and `--jobs 1` is the way to follow one view at a time. Each page is given focus emulation, because one that is not in front would otherwise report that it has no focus. The windows matter: Chrome draws no frame for a tab hidden behind another, and a view waits for frames, so views sharing a window could wait for ever. A command that Chrome does not answer within a minute fails the run and names the view, and CI limits the step to 8 minutes.
 
 `bun run a11y --out <folder>` also saves each view in light with forced colours (as in Windows High Contrast) and
 with increased contrast. Those pictures are for a person to look over; nothing checks them automatically.
