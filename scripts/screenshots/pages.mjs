@@ -384,7 +384,10 @@ const typeInEditor = async (browser, sessionId, shot) => {
  * @returns {Promise<{ targetId: string, sessionId: string }>} The tab, which the caller closes.
  */
 export const openShot = async (browser, shot, { theme, mode }, scale) => {
-  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
+  // A window of its own, because Chrome draws no frame for a tab hidden behind another, and a view
+  // waits for frames. With several views open at once, one in a shared window would wait for ever.
+  const target = { url: "about:blank", newWindow: true };
+  const { targetId } = await browser.send("Target.createTarget", target);
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
   await browser.send("Page.enable", {}, sessionId);
   await browser.send(
