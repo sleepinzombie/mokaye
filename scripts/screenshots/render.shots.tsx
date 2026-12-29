@@ -44,6 +44,22 @@ vi.mock("@/hooks/use-service-worker", () => ({
   useServiceWorker: () => worker,
 }));
 
+// What the pill shows, which the real hook reads from the device. Without a state there is no pill.
+const sync = vi.hoisted(() => ({ current: null as null | object }));
+
+vi.mock("@/hooks/use-sync-status", () => ({
+  /**
+   * Gives the state a picture asks for.
+   * @returns The state the pill reads.
+   */
+  useSyncStatus: () => sync.current,
+}));
+
+// A still picture cannot wait for code that loads on demand, so it is given the panel itself.
+vi.mock("@/components/shell/lazy-sync", async () => ({
+  LazySyncSheet: (await import("@/components/shell/sync-sheet")).SyncSheet,
+}));
+
 import OfflinePage from "@/app/offline/page";
 import { AppShell } from "@/components/shell/app-shell";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
@@ -69,6 +85,7 @@ import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
 import { PAGE_FILE, PAGE_ROWS, PAGE_TITLE, UNPUBLISHED_ROWS } from "./page-fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
+import { SYNC_STATES } from "./sync-fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
 
@@ -358,14 +375,69 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   ),
 });
 
+/**
+ * Draws something with the pill in a given state.
+ * @param status - The state.
+ * @param open - Whether the panel is in the page too.
+ * @param draw - Draws the page.
+ * @returns The HTML.
+ */
+const withSync = (status: object, open: boolean, draw: () => string): string => {
+  sync.current = { status, open, setOpen: NOOP, publishAll: NOOP, check: NOOP };
+  try {
+    return draw();
+  } finally {
+    sync.current = null;
+  }
+};
+
+/**
+ * Builds the pictures of the pill, its panel.
+ * @param variant - The theme and mode.
+ * @returns Each view's HTML.
+ */
+const syncPages = (variant: Variant): Record<string, string> => {
+  const list = createElement(PagesView, {
+    pages: UNPUBLISHED_ROWS,
+    onNew: NOOP,
+    onOpen: NOOP,
+    publish: { count: 2, busy: false, onPublishAll: NOOP },
+  });
+  return {
+    ...Object.fromEntries(
+      Object.entries(SYNC_STATES).map(([name, status]) => [
+        name,
+        withSync(status, true, () => inShell(list, "/")),
+      ]),
+    ),
+    "sync-list": withSync(SYNC_STATES["sync-waiting"]!, false, () => inShell(list, "/")),
+    "sync-page": withSync(SYNC_STATES["sync-waiting"]!, false, () =>
+      inShell(
+        <PageView
+          title={PAGE_TITLE}
+          status="Not published"
+          source
+          onToggleSource={NOOP}
+          publish={{ busy: false, onPublish: NOOP }}
+        >
+          <SourceView text={PAGE_FILE} onChange={NOOP} />
+        </PageView>,
+        "/page",
+      ),
+    ),
+  };
+};
+
 describe("screenshot pages", () => {
   it("renders every screen, in light and dark", () => {
     const assets = builtAssets();
     for (const theme of THEMES) {
       for (const mode of ["light", "dark"] as const) {
-        for (const [name, body] of Object.entries(
-          pagesFor({ theme, mode, width: "comfortable" }),
-        )) {
+        const variant: Variant = { theme, mode, width: "comfortable" };
+        for (const [name, body] of Object.entries({
+          ...pagesFor(variant),
+          ...syncPages(variant),
+        })) {
           writeFileSync(
             path.join(CHUNKS, `shot-${name}-${theme}-${mode}.html`),
             pageDocument(body, { theme, mode }, widthOf(name), assets),

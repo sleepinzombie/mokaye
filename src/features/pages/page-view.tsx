@@ -44,6 +44,7 @@ export const PageView = ({
       breadcrumb={["Pages", title || "Untitled"]}
       back={LIST_ADDRESS}
       status={status}
+      wideStatus={status === "Not published"}
       actions={
         <>
           <Button variant="ghost" size="sm" onClick={onToggleSource}>

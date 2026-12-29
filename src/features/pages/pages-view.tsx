@@ -3,11 +3,11 @@
  * new one. It only draws what it is given; `use-pages.ts` reads the pages.
  */
 
-import { CloudUpload, FileText, Plus } from "lucide-react";
+import { FileText } from "lucide-react";
 
 import { TopBar } from "@/components/shell/top-bar";
-import { Button } from "@/components/ui/button/button";
 import { RowLink } from "@/components/ui/row/row-link";
+import { PagesActions, type PublishAll } from "@/features/pages/pages-actions";
 import { PublishProblem } from "@/features/pages/publish-problem";
 import { isPlainClick, pageAddress } from "@/lib/pages/address";
 
@@ -29,9 +29,6 @@ export type PageRow = {
  * @param props.onNew - Called to start a new page.
  * @param props.onOpen - Called with a page's id to open it.
  * @param props.publish - The changes that wait to be published.
- * @param props.publish.count - How many there are.
- * @param props.publish.busy - Whether they are being published.
- * @param props.publish.onPublishAll - Called to publish them.
  * @param props.problem - Why the last publish did not happen.
  * @returns The screen.
  */
@@ -45,25 +42,11 @@ export const PagesView = ({
   pages: readonly PageRow[];
   onNew: () => void;
   onOpen: (id: string) => void;
-  publish?: { count: number; busy: boolean; onPublishAll: () => void };
+  publish?: PublishAll;
   problem?: string;
 }) => (
   <div className="flex min-h-0 flex-1 flex-col">
-    <TopBar
-      breadcrumb={["Pages"]}
-      actions={
-        <>
-          {publish && publish.count > 0 && (
-            <Button size="sm" icon={CloudUpload} busy={publish.busy} onClick={publish.onPublishAll}>
-              Publish all ({publish.count})
-            </Button>
-          )}
-          <Button variant="primary" size="sm" icon={Plus} onClick={onNew}>
-            New page
-          </Button>
-        </>
-      }
-    />
+    <TopBar breadcrumb={["Pages"]} actions={<PagesActions onNew={onNew} publish={publish} />} />
     {problem && <PublishProblem problem={problem} />}
     <div className="min-h-0 flex-1 overflow-y-auto px-1 py-3 lg:py-8">
       {pages.length === 0 ? (

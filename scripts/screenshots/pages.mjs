@@ -10,7 +10,7 @@ import { existsSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { TIMEOUT } from "../lib/chrome.mjs";
+import { evaluate, TIMEOUT } from "../lib/chrome.mjs";
 
 /** Where the build keeps its scripts and stylesheets, and where the pages are written. */
 export const CHUNKS = path.join(".next", "static", "chunks");
@@ -45,6 +45,7 @@ const EDITOR_READY = "[role=toolbar]:not(.hidden)";
  * code block's language button, to open what it opens.
  * @property {string} [type] - Text to type at the end of the editor once it is ready, such as `/` to open
  * the block menu. Opening fails when the menu never appears.
+ * @property {boolean} [modal] - Whether to open the page's dialog over the rest, as the app does.
  */
 
 /** @type {Shot[]} */
@@ -82,6 +83,29 @@ export const SHOTS = [
   { name: "pages-unpublished-phone", file: "pages-unpublished", width: 390, height: 844 },
   { name: "pages-unmerged-phone", file: "pages-unmerged", width: 390, height: 844 },
   { name: "page-unpublished-phone", file: "page-unpublished", width: 390, height: 844 },
+  ...[
+    "waiting",
+    "done",
+    "publishing",
+    "offline",
+    "busy",
+    "signed-out",
+    "protected",
+    "forbidden",
+    "missing",
+    "newer",
+    "unreadable",
+  ].map((state) => ({
+    name: `sync-${state}-phone`,
+    file: `sync-${state}`,
+    width: 390,
+    height: 844,
+    modal: true,
+  })),
+  { name: "sync-panel", file: "sync-waiting", width: 1440, height: 900, modal: true },
+  { name: "sync-list", width: 1440, height: 900 },
+  { name: "sync-list-phone", file: "sync-list", width: 390, height: 844 },
+  { name: "sync-page-phone", file: "sync-page", width: 390, height: 844 },
   { name: "page-missing", width: 1440, height: 900 },
   { name: "page-source", width: 1440, height: 900 },
   { name: "page-source-phone", file: "page-source", width: 390, height: 844 },
@@ -350,5 +374,12 @@ export const openShot = async (browser, shot, { theme, mode }, scale) => {
   await settle(browser, sessionId, shot);
   if (shot.click) await clickIn(browser, sessionId, shot);
   if (shot.type) await typeInEditor(browser, sessionId, shot);
+  if (shot.modal) {
+    await evaluate(
+      browser,
+      sessionId,
+      `const dialog = document.querySelector("dialog"); dialog.showModal(); dialog.focus();`,
+    );
+  }
   return { targetId, sessionId };
 };

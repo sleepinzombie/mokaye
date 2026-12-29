@@ -14,14 +14,20 @@ import { goTo, isPagesAddress, isPlainClick } from "@/lib/pages/address";
  * Renders the link.
  * @param props - The component props, and every attribute of a link.
  * @param props.href - The address it leads to.
+ * @param props.onClick - Called first when it is pressed.
  * @returns The link.
  */
-export const AppLink = ({ href, ...rest }: ComponentProps<typeof Link> & { href: string }) => {
+export const AppLink = ({
+  href,
+  onClick,
+  ...rest
+}: ComponentProps<typeof Link> & { href: string }) => {
   /**
    * Handles a plain click between two addresses of the pages screen.
    * @param event - The click.
    */
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event);
     const [target = ""] = href.split("?");
     if (!isPlainClick(event) || !isPagesAddress(target)) return;
     if (!isPagesAddress(window.location.pathname)) return;
