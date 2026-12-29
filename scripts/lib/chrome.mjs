@@ -11,6 +11,9 @@ import path from "node:path";
 /** How long to wait for Chrome to start or a page to load, in milliseconds. */
 export const TIMEOUT = 20_000;
 
+/** How long Chrome may take to answer a command, which is longer than any wait a page does itself. */
+export const COMMAND_TIMEOUT = 60_000;
+
 /**
  * Finds Chrome.
  * @returns {string} The path to the program.
@@ -103,7 +106,10 @@ export const connect = async (endpoint) => {
     const message = JSON.parse(event.data);
     if (message.id !== undefined) {
       const wait = pending.get(message.id);
+      // The answer to a command that was given up on.
+      if (!wait) return;
       pending.delete(message.id);
+      clearTimeout(wait.timer);
       if (message.error) wait.reject(new Error(`${wait.method}: ${message.error.message}`));
       else wait.resolve(message.result);
     }
@@ -111,7 +117,8 @@ export const connect = async (endpoint) => {
   });
 
   /**
-   * Sends one command and resolves with its result.
+   * Sends one command and resolves with its result. It fails when Chrome does not answer in time, so a
+   * script never waits for ever.
    * @param {string} method - The protocol method, such as `Page.navigate`.
    * @param {object} [params] - Its parameters.
    * @param {string} [sessionId] - The page the command is for, when it is not for the browser.
@@ -120,8 +127,13 @@ export const connect = async (endpoint) => {
   const send = (method, params = {}, sessionId) =>
     new Promise((resolve, reject) => {
       nextId += 1;
-      pending.set(nextId, { resolve, reject, method });
-      socket.send(JSON.stringify({ id: nextId, method, params, sessionId }));
+      const id = nextId;
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`${method}: Chrome did not answer in ${COMMAND_TIMEOUT / 1000} seconds.`));
+      }, COMMAND_TIMEOUT);
+      pending.set(id, { resolve, reject, method, timer });
+      socket.send(JSON.stringify({ id, method, params, sessionId }));
     });
 
   /**
