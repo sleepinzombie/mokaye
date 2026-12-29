@@ -58,7 +58,7 @@ export const toUnits = (text: string): string[] => {
  * @param region - A region unit.
  * @returns Its versions, in order.
  */
-const versionsOf = (region: string): Version[] => {
+export const versionsOf = (region: string): Version[] => {
   const versions: Version[] = [];
   for (const line of region.split("\n").slice(0, -1)) {
     const by = (START.exec(line) ?? OTHER.exec(line))?.[1];

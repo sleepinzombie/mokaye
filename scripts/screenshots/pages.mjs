@@ -48,6 +48,11 @@ const EDITOR_READY = "[role=toolbar]:not(.hidden)";
  * @property {boolean} [modal] - Whether to open the page's dialog over the rest, as the app does.
  */
 
+/** What a view of a page with a conflict needs: the editor, with the banner loaded above its text. */
+const CONFLICT = { focus: ".ProseMirror", ready: EDITOR_READY };
+/** The button that opens the conflict cards. */
+const CHOOSE = '.editor-header [aria-haspopup="dialog"]';
+
 /** @type {Shot[]} */
 export const SHOTS = [
   { name: "sign-in", width: 1440, height: 900 },
@@ -108,6 +113,24 @@ export const SHOTS = [
   { name: "sync-page-phone", file: "sync-page", width: 390, height: 844 },
   { name: "sync-stale-phone", file: "sync-stale", width: 390, height: 844 },
   { name: "sync-device-phone", file: "sync-device", width: 390, height: 1900 },
+  { name: "page-conflict", file: "page-conflict", width: 1440, height: 900, ...CONFLICT },
+  { name: "page-conflict-phone", file: "page-conflict", width: 390, height: 844, ...CONFLICT },
+  {
+    name: "page-conflict-choose",
+    file: "page-conflict",
+    width: 1440,
+    height: 900,
+    ...CONFLICT,
+    click: CHOOSE,
+  },
+  {
+    name: "page-conflict-choose-phone",
+    file: "page-conflict",
+    width: 390,
+    height: 844,
+    ...CONFLICT,
+    click: CHOOSE,
+  },
   { name: "page-missing", width: 1440, height: 900 },
   { name: "page-source", width: 1440, height: 900 },
   { name: "page-source-phone", file: "page-source", width: 390, height: 844 },

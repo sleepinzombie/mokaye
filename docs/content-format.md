@@ -90,6 +90,9 @@ Meet at two.
 
 If both devices then change a conflict that is not settled yet, each different version gets its own `conflict-other` part,
 and a version that a device replaced is not kept.
+On the page, **Choose** keeps one version or all of them, and removes only that block's markers. Editing the text by hand
+works too.
+
 Markers are never put inside markers. A YAML file never gets them: when two changes to one cannot be combined, the merge
 keeps the device's own file and reports that a person has to choose.
 

@@ -161,3 +161,28 @@
 .milkdown .milkdown-table-block .handle {
   display: none !important;
 }
+
+/*
+ * The lines that mark where two devices changed the same words are HTML comments, which would otherwise show as
+ * code. Each is drawn as a few words instead. The text of the comment is unchanged.
+ */
+.milkdown [data-type="html"][data-value^="<!-- mokaye:"] {
+  font-size: 0;
+}
+
+.milkdown [data-type="html"][data-value^="<!-- mokaye:"]::after {
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+}
+
+.milkdown [data-type="html"][data-value^="<!-- mokaye:conflict "]::after {
+  content: "Changed in two places: first version";
+}
+
+.milkdown [data-type="html"][data-value^="<!-- mokaye:conflict-other "]::after {
+  content: "Another version";
+}
+
+.milkdown [data-type="html"][data-value^="<!-- mokaye:conflict-end"]::after {
+  content: "End of the versions";
+}

@@ -126,7 +126,7 @@ const builtAssets = (): { css: string[]; fonts: string } => {
  * @param show - What the bundle shows: the editor alone, the editor on a short page, or a page with its title.
  * @returns The HTML.
  */
-const bundled = (show: "editor" | "menu" | "page"): string =>
+const bundled = (show: "editor" | "menu" | "page" | "conflict"): string =>
   `<link rel="stylesheet" href="shot-editor.css"><div id="root" data-page="${show}"></div><script>window.process = { env: {} }</script><script src="shot-editor.js"></script>`;
 
 /** The theme and mode a page is drawn in. */
@@ -331,6 +331,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   pages: inShell(createElement(PagesView, { pages: PAGE_ROWS, onNew: NOOP, onOpen: NOOP }), "/"),
   "pages-empty": inShell(createElement(PagesView, { pages: [], onNew: NOOP, onOpen: NOOP }), "/"),
   page: bundled("page"),
+  "page-conflict": bundled("conflict"),
   "pages-unpublished": inShell(
     <PagesView
       pages={UNPUBLISHED_ROWS}

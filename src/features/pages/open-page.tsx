@@ -5,13 +5,14 @@
 "use client";
 
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
-import { Notice } from "@/components/ui/notice/notice";
-import { TitleField } from "@/components/ui/title-field/title-field";
+import { LazyConflictBanner } from "@/features/pages/lazy-conflict-banner";
+import { PageHeader } from "@/features/pages/page-header";
 import { PageView } from "@/features/pages/page-view";
 import { SourceView } from "@/features/pages/source-view";
 import type { FoundPage } from "@/features/pages/use-found-page";
 import { useOpenPage } from "@/features/pages/use-open-page";
 import { usePagePublish } from "@/features/pages/use-page-publish";
+import { hasConflicts } from "@/lib/merge/conflicts";
 import { splitPage } from "@/lib/pages/front-matter";
 
 /**
@@ -21,9 +22,10 @@ import { splitPage } from "@/lib/pages/front-matter";
  * @returns The screen.
  */
 export const OpenPage = ({ page }: { page: FoundPage }) => {
-  const { frame, session, text, revision, title, readable, source, saveFailed, ...on } =
+  const { frame, session, text, revision, latest, title, readable, source, saveFailed, ...on } =
     useOpenPage(page);
   const { status, publish, problem } = usePagePublish(session, page.path);
+  const conflicts = hasConflicts(latest) && <LazyConflictBanner text={latest} onKeep={on.settle} />;
 
   return (
     <div ref={frame} className="flex min-h-0 flex-1 flex-col">
@@ -36,7 +38,10 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
         problem={problem}
       >
         {source ? (
-          <SourceView text={text} onChange={on.editSource} />
+          <>
+            {conflicts && <div className="px-4">{conflicts}</div>}
+            <SourceView text={text} onChange={on.editSource} />
+          </>
         ) : (
           <MarkdownEditor
             initialMarkdown={splitPage(text).body}
@@ -44,22 +49,15 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
             onChange={on.editText}
             onReady={on.onReady}
             header={
-              <>
-                <TitleField
-                  value={title}
-                  placeholder="Untitled"
-                  startHere={page.isNew}
-                  readOnly={!readable}
-                  onChange={on.rename}
-                  onEnter={on.focusText}
-                />
-                {!readable && (
-                  <Notice>
-                    The details at the top of this file have a mistake, so the title cannot be
-                    changed here. Open Source to fix them.
-                  </Notice>
-                )}
-              </>
+              <PageHeader
+                title={title}
+                readable={readable}
+                isNew={page.isNew}
+                onRename={on.rename}
+                onEnter={on.focusText}
+              >
+                {conflicts}
+              </PageHeader>
             }
           />
         )}

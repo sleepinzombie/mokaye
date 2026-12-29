@@ -4,6 +4,7 @@
  * arrives while nothing is being typed, it puts the newer text on screen.
  */
 
+import { conflictsIn, settleConflict, type Conflict, type Keep } from "@/lib/merge/settle-conflict";
 import type { MokayeDatabase } from "@/lib/store/db";
 
 import { locateFile } from "./find-page";
@@ -25,8 +26,8 @@ export type TextEditor = { read: () => string; show: (body: string) => boolean }
 export type SessionEvents = {
   /** The page on screen was replaced by a text that was not typed here. Unless `shown`, the screen must open it anew. */
   onReplace: (text: string, shown: boolean) => void;
-  /** A save finished. */
-  onSaved: (ok: boolean) => void;
+  /** A save finished; `text` is the page on screen then. */
+  onSaved: (ok: boolean, text: string) => void;
 };
 
 /** An open page. Only the functions in this file read or change it. */
@@ -141,8 +142,8 @@ export const flushSession = (session: PageSession): Promise<void> => {
   if (unsavedEdit(session) === null) return session.saving ?? Promise.resolve();
   session.saving ??= save(session)
     .then(
-      () => session.onSaved(true),
-      () => session.onSaved(false),
+      () => session.onSaved(true, session.current),
+      () => session.onSaved(false, session.current),
     )
     .finally(() => {
       session.saving = null;
@@ -167,6 +168,27 @@ const schedule = (session: PageSession): void => {
 export const editPage = (session: PageSession, text: string): void => {
   if (text === session.current) return;
   session.current = text;
+  schedule(session);
+};
+
+/**
+ * Settles a conflict, and shows the result. Nothing happens when the conflict is no longer as it was shown,
+ * because a save or a sync changed it in the meantime.
+ * @param session - The open page.
+ * @param shown - The conflict as the person saw it.
+ * @param at - Its position in the page.
+ * @param keep - What to keep.
+ */
+export const settleInPage = (
+  session: PageSession,
+  shown: Conflict,
+  at: number,
+  keep: Keep,
+): void => {
+  const text = sessionText(session);
+  if (JSON.stringify(conflictsIn(text)[at]) !== JSON.stringify(shown)) return;
+  session.current = settleConflict(text, at, keep);
+  show(session);
   schedule(session);
 };
 

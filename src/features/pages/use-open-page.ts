@@ -10,6 +10,7 @@ import { useCallback, useRef, useState } from "react";
 import type { EditorHandle } from "@/components/editor/handle";
 import type { FoundPage } from "@/features/pages/use-found-page";
 import { useKeepEdits } from "@/features/pages/use-keep-edits";
+import type { Conflict, Keep } from "@/lib/merge/settle-conflict";
 import { readFrontMatter } from "@/lib/pages/front-matter";
 import {
   attachEditor,
@@ -18,6 +19,7 @@ import {
   noteEdit,
   openSession,
   sessionText,
+  settleInPage,
 } from "@/lib/pages/page-session";
 import { getDatabase } from "@/lib/store/db";
 
@@ -54,6 +56,8 @@ export const useOpenPage = (page: FoundPage) => {
   const [head, setHead] = useState(() => headOf(page.content));
   const [source, setSource] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  // The page as last saved or replaced, to know whether it holds a conflict.
+  const [latest, setLatest] = useState(page.content);
 
   /**
    * Shows a page that was not typed here.
@@ -62,6 +66,7 @@ export const useOpenPage = (page: FoundPage) => {
    */
   const onReplace = (next: string, shown: boolean): void => {
     setHead(headOf(next));
+    setLatest(next);
     if (shown) return;
     setText(next);
     setRevision((now) => now + 1);
@@ -69,10 +74,14 @@ export const useOpenPage = (page: FoundPage) => {
   /**
    * Says whether the page is stored.
    * @param ok - Whether the last save worked.
+   * @param next - The page on screen.
    */
-  const onSaved = (ok: boolean): void => {
+  const onSaved = (ok: boolean, next: string): void => {
     setSaveFailed(!ok);
-    if (ok) askToPersist();
+    if (ok) {
+      askToPersist();
+      setLatest(next);
+    }
   };
   const [session] = useState(() => openSession(getDatabase(), page, { onReplace, onSaved }));
   useKeepEdits(session, page.path, frame);
@@ -122,6 +131,17 @@ export const useOpenPage = (page: FoundPage) => {
   const editText = (): void => noteEdit(session);
 
   /**
+   * Keeps the chosen version of a conflict.
+   * @param shown - The conflict as it was shown.
+   * @param at - Its position.
+   * @param keep - What to keep.
+   */
+  const settle = (shown: Conflict, at: number, keep: Keep): void => {
+    settleInPage(session, shown, at, keep);
+    setLatest(sessionText(session));
+  };
+
+  /**
    * Moves the cursor from the title to the text.
    */
   const focusText = (): void => {
@@ -129,7 +149,7 @@ export const useOpenPage = (page: FoundPage) => {
   };
 
   return {
-    ...{ frame, session, text, revision, ...head, source, saveFailed },
-    ...{ rename, toggleSource, editSource, editText, onReady, focusText },
+    ...{ frame, session, text, revision, latest, ...head, source, saveFailed },
+    ...{ rename, toggleSource, editSource, editText, onReady, focusText, settle },
   };
 };
