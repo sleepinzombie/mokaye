@@ -75,7 +75,7 @@ import { ProblemScreen } from "@/features/repo-setup/problem-screen";
 import { PullFailedScreen } from "@/features/repo-setup/pull-failed-screen";
 import { PullScreen } from "@/features/repo-setup/pull-screen";
 import { SetupScreen } from "@/features/repo-setup/setup-screen";
-import { SettingsView } from "@/features/settings/settings-view";
+import { SettingsView, type SettingsViewProps } from "@/features/settings/settings-view";
 import { accountProps, confirmable } from "@/features/settings/settings-state";
 import { AuthContext } from "@/hooks/use-auth";
 import type { RepoSummary } from "@/lib/content-repo/summary";
@@ -145,10 +145,17 @@ const asking = (confirming: boolean) => confirmable(confirming, false, null, NOO
  * @param summary - The repository to show.
  * @param confirming - Whether the second click of Disconnect is being asked for.
  * @param variant - The theme and mode the page is drawn in.
+ * @param device - The device's name, when the picture is about it.
  * @returns The Settings screen.
  */
-const settingsPage = (summary: RepoSummary, confirming: boolean, variant: Variant): ReactElement =>
+const settingsPage = (
+  summary: RepoSummary,
+  confirming: boolean,
+  variant: Variant,
+  device?: SettingsViewProps["device"],
+): ReactElement =>
   createElement(SettingsView, {
+    device,
     appearance: {
       mode: variant.mode,
       theme: variant.theme,
@@ -392,7 +399,7 @@ const withSync = (status: object, open: boolean, draw: () => string): string => 
 };
 
 /**
- * Builds the pictures of the pill, its panel.
+ * Builds the pictures of the pill, its panel and the device's name.
  * @param variant - The theme and mode.
  * @returns Each view's HTML.
  */
@@ -424,6 +431,14 @@ const syncPages = (variant: Variant): Record<string, string> => {
         </PageView>,
         "/page",
       ),
+    ),
+    "sync-device": inShell(
+      settingsPage(REPO_SUMMARY, false, variant, {
+        name: "iPhone",
+        onChange: NOOP,
+        onDone: NOOP,
+      }),
+      "/settings",
     ),
   };
 };

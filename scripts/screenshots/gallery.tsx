@@ -38,6 +38,7 @@ import { Notice } from "@/components/ui/notice/notice";
 import { Row } from "@/components/ui/row/row";
 import { RowLink } from "@/components/ui/row/row-link";
 import { TitleField } from "@/components/ui/title-field/title-field";
+import { TextField } from "@/components/ui/text-field/text-field";
 import { Section } from "@/components/ui/section/section";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "destructive"];
@@ -201,6 +202,9 @@ export const ComponentsGallery = () => (
             trailing="09:30"
           />
         </ul>
+      </Section>
+      <Section title="Text field">
+        <TextField label="Device name" value="iPhone" hint="A line under it." onChange={NOOP} />
       </Section>
       <Section title="Avatars">
         <Examples label="Sizes">

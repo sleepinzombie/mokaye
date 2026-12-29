@@ -106,6 +106,7 @@ export const SHOTS = [
   { name: "sync-list", width: 1440, height: 900 },
   { name: "sync-list-phone", file: "sync-list", width: 390, height: 844 },
   { name: "sync-page-phone", file: "sync-page", width: 390, height: 844 },
+  { name: "sync-device-phone", file: "sync-device", width: 390, height: 1900 },
   { name: "page-missing", width: 1440, height: 900 },
   { name: "page-source", width: 1440, height: 900 },
   { name: "page-source-phone", file: "page-source", width: 390, height: 844 },

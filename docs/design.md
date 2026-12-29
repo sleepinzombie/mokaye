@@ -137,6 +137,7 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
 | `RowLink`    | One line of a list that opens something: an icon or emoji, a label, an optional state and a quiet value.    |
 | `TitleField` | The large field that holds a page's title. It wraps, and Enter moves on to the text.                        |
+| `TextField`  | A short line of text to type, with its name above and an optional hint below. |
 | `Sheet`      | A panel over the screen, from the bottom on a phone and at the top right from `lg`. It is a native modal dialog; `bun run screenshots sync-panel` shows it. |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
