@@ -18,13 +18,18 @@ import type { RunningEditor } from "@/components/editor/start-editor";
  * the latest text elsewhere instead of feeding changes back in.
  * @param initialMarkdown - The Markdown to open.
  * @param onChange - Called with the full Markdown after every edit.
+ * @param revision - Raised to create a new editor for a text it has held before.
  * @returns The ref for the element that holds the editor, the editor once it is ready, and its
  * latest ProseMirror state, both null until then.
  * @example
  * const { rootRef, editor, state } = useCrepeEditor(markdown, setMarkdown);
  * // <div ref={rootRef} />, with a toolbar that takes editor.crepe and state.
  */
-export const useCrepeEditor = (initialMarkdown: string, onChange: (markdown: string) => void) => {
+export const useCrepeEditor = (
+  initialMarkdown: string,
+  onChange: (markdown: string) => void,
+  revision = 0,
+) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
   const [editor, setEditor] = useState<RunningEditor | null>(null);
@@ -65,7 +70,7 @@ export const useCrepeEditor = (initialMarkdown: string, onChange: (markdown: str
       setState(null);
       void started.then((running) => running?.stop());
     };
-  }, [initialMarkdown]);
+  }, [initialMarkdown, revision]);
 
   return { rootRef, editor, state };
 };

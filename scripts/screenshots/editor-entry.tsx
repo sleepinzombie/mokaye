@@ -11,7 +11,8 @@ import { createRoot } from "react-dom/client";
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import { TitleField } from "@/components/ui/title-field/title-field";
 import { PageView } from "@/features/pages/page-view";
-import { EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
+import { ConflictBanner } from "@/features/pages/conflict-banner";
+import { CONFLICT_PAGE, EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
 import { PAGE_BODY, PAGE_TITLE } from "./page-fixtures";
 
 /**
@@ -37,9 +38,32 @@ const PAGE = (
   </PageView>
 );
 
+/** The same page while two devices' changes wait for a choice. */
+const CONFLICTED = (
+  <PageView title={PAGE_TITLE} status="Not published" source={false} onToggleSource={IGNORE}>
+    <MarkdownEditor
+      initialMarkdown={CONFLICT_PAGE}
+      onChange={IGNORE}
+      header={
+        <>
+          <TitleField
+            value={PAGE_TITLE}
+            placeholder="Untitled"
+            onChange={IGNORE}
+            onEnter={IGNORE}
+          />
+          <ConflictBanner text={CONFLICT_PAGE} onKeep={IGNORE} />
+        </>
+      }
+    />
+  </PageView>
+);
+
 createRoot(root).render(
   <div className="bg-background text-foreground fixed inset-0 flex flex-col">
-    {root.dataset.page === "page" ? (
+    {root.dataset.page === "conflict" ? (
+      CONFLICTED
+    ) : root.dataset.page === "page" ? (
       PAGE
     ) : (
       <MarkdownEditor

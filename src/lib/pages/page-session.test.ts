@@ -8,6 +8,7 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createDatabase, type MokayeDatabase } from "@/lib/store/db";
+import { conflictsIn } from "@/lib/merge/settle-conflict";
 import { getFile, saveDownloadedBatch } from "@/lib/store/files";
 
 import {
@@ -19,6 +20,7 @@ import {
   openSession,
   refreshSession,
   SAVE_DELAY,
+  settleInPage,
   unsavedEdit,
 } from "./page-session";
 import { splitPage } from "./front-matter";
@@ -54,9 +56,11 @@ const open = () => {
   /**
    * Changes what the editor shows.
    * @param body - The text.
+   * @returns That it holds it.
    */
-  const show = (body: string): void => {
+  const show = (body: string): boolean => {
     screen.body = body;
+    return true;
   };
   attachEditor(session, { read, show });
   return { session, screen, events };
@@ -74,7 +78,10 @@ describe("page session", () => {
     screen.body = screen.body.replace("First", "1st");
     noteEdit(session);
     expect(await stored()).toBe(PAGE);
-    await vi.waitFor(() => expect(events.onSaved).toHaveBeenCalledWith(true), SAVE_DELAY * 5);
+    await vi.waitFor(
+      () => expect(events.onSaved).toHaveBeenCalledWith(true, expect.any(String)),
+      SAVE_DELAY * 5,
+    );
     expect(await stored()).toBe(PAGE.replace("First", "1st"));
     expect(events.onReplace).not.toHaveBeenCalled();
   });
@@ -137,10 +144,52 @@ describe("page session", () => {
     attachEditor(session, null);
     editPage(session, PAGE.replace("First", "1st"));
     await flushSession(session);
-    expect(events.onSaved).toHaveBeenCalledWith(false);
+    expect(events.onSaved).toHaveBeenCalledWith(false, expect.any(String));
     expect(unsavedEdit(session)?.edited).toContain("1st");
     put.mockRestore();
     await flushSession(session);
     expect(await stored()).toContain("1st");
+  });
+});
+
+describe("settling a conflict", () => {
+  const BODY =
+    '\nFirst line.\n\n<!-- mokaye:conflict device="A" at="1" -->\nMine.\n<!-- mokaye:conflict-other device="B" at="2" -->\nTheirs.\n<!-- mokaye:conflict-end -->\n';
+
+  it("keeps the chosen version on screen and on the device", async () => {
+    const { session, screen } = open();
+    screen.body = BODY;
+    const [shown] = conflictsIn(BODY);
+    settleInPage(session, shown!, 0, 1);
+    expect(screen.body).toBe("\nFirst line.\n\nTheirs.\n");
+    await flushSession(session);
+    expect(await stored()).toContain("First line.\n\nTheirs.\n");
+    expect(await stored()).not.toContain("mokaye:");
+  });
+
+  it("does nothing when the conflict changed after it was shown", () => {
+    const { session, screen } = open();
+    screen.body = BODY;
+    const [shown] = conflictsIn(BODY);
+    screen.body = BODY.replace("Theirs.", "Theirs, edited.");
+    settleInPage(session, shown!, 0, 1);
+    expect(screen.body).toContain("mokaye:conflict ");
+    expect(screen.body).toContain("Theirs, edited.");
+  });
+});
+
+describe("an editor that cannot take a text", () => {
+  it("is let go, so what it holds is never saved", async () => {
+    const { session, events } = open();
+    // It still holds the old text after being given the new one.
+    const read = vi.fn().mockReturnValue(splitPage(PAGE).body);
+    attachEditor(session, { read, show: vi.fn().mockReturnValue(false) });
+    const next = PAGE.replace("First", "New");
+    await saveDownloadedBatch(db, [{ path: PATH, text: next, blobId: "2" }]);
+    await refreshSession(session);
+    expect(events.onReplace).toHaveBeenLastCalledWith(next, false);
+    expect(unsavedEdit(session)).toBeNull();
+    await flushSession(session);
+    expect(await stored()).toBe(next);
   });
 });

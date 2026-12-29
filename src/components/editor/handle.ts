@@ -11,7 +11,8 @@ import { viewOf } from "@/components/editor/commands/cursor";
 /** An editor on screen. */
 export type EditorHandle = {
   read: () => string;
-  show: (markdown: string) => void;
+  /** Puts a text on screen, and says whether the editor now holds exactly it. */
+  show: (markdown: string) => boolean;
   focus: () => void;
 };
 
@@ -46,12 +47,15 @@ export const handleOf = (crepe: CrepeBuilder, initialMarkdown: string): EditorHa
    * others. It is not reported as an edit and cannot be undone. It does not wait for an input method to finish a word,
    * because the editor would then put this text over what was typed in the meantime.
    * @param markdown - The Markdown to show.
+   * @returns Whether the editor holds exactly this. A change that rearranges blocks, such as one inside a table, can
+   * leave it holding something else, and then its text must not be used.
    */
-  const show = (markdown: string): void => {
+  const show = (markdown: string): boolean => {
     start = blankLines(markdown);
     crepe.editor.action(
       setMarkdown(markdown, { addToHistory: false, origin: "remote", deferWhileComposing: false }),
     );
+    return read() === markdown;
   };
 
   /**
