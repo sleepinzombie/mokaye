@@ -1,5 +1,5 @@
 /**
- * @file Why a publish did not happen, and what to tell the person about it. Every message says that the edits
+ * @file Why a publish or a look for changes did not work, and what to tell the person about it. Every message says that the edits
  * are safe, because they are: a publish never changes the text on the device.
  */
 
@@ -32,14 +32,14 @@ const REASONS: Partial<Record<GitHubErrorKind, PublishFailure>> = {
 const MESSAGES: Record<PublishFailure, string> = {
   newer: "This repository was written by a newer version of Mokaye. Reload the app to update it.",
   unmerged: "Some changes clash with newer ones on GitHub and were not published.",
-  offline: "GitHub could not be reached. Publish again when you are connected.",
-  unclear: "GitHub did not confirm the publish. Publish again in a moment.",
-  "signed-out": "Sign in again to publish.",
-  busy: "GitHub is busy. Publish again in a few minutes.",
-  forbidden: "Mokaye is not allowed to write to the repository. Check the app's access on GitHub.",
+  offline: "GitHub could not be reached. Try again when you are connected.",
+  unclear: "GitHub did not confirm. Try again in a moment.",
+  "signed-out": "Sign in again to publish and to receive changes.",
+  busy: "GitHub is busy. Try again in a few minutes.",
+  forbidden: "Mokaye is not allowed to use the repository. Check the app's access on GitHub.",
   protected: "The branch is protected, so GitHub refused the publish.",
   missing: "The repository or its branch could not be found. Check the app's access on GitHub.",
-  failed: "Publishing failed. Try again.",
+  failed: "Something went wrong. Try again.",
 };
 
 /**

@@ -7,14 +7,16 @@
 import { readHead, type Head } from "@/lib/content-repo/read-head";
 import type { GitHubClient } from "@/lib/github/client";
 import type { MokayeDatabase } from "@/lib/store/db";
-import { getMeta } from "@/lib/store/meta";
+import { getMeta, setMeta } from "@/lib/store/meta";
 
+import { whilePublishing } from "./activity";
 import { bringIn } from "./bring-in";
 import { firstBatch, readChanges, recordSent, type Change } from "./changes";
 import { commitChanges, type Target } from "./commit";
 import { deviceName } from "./device-name";
 import { withSyncLock } from "./lock";
 import { failureOf, type PublishFailure } from "./problem";
+import { recordPublish } from "./record";
 import { settle } from "./settle";
 
 export type PublishResult = { ok: true } | { ok: false; reason: PublishFailure };
@@ -56,6 +58,7 @@ const send = async (
         expected = await commitChanges(client, target, expected, sending, await deviceName(db));
         // The copy matches the new commit only when nothing of the one before was left out.
         await settle(db, sending, skipped.size === 0 ? expected : null);
+        await setMeta(db, "publishedAt", Date.now());
       }
       pending = pending.slice(batch.length);
     } catch (error) {
@@ -79,6 +82,37 @@ const send = async (
 };
 
 /**
+ * Brings in what is missing and sends the changes.
+ * @param client - The GitHub client.
+ * @param db - The database.
+ * @param paths - The files to publish; everything that waits when left out.
+ * @returns Whether it happened, and why not when it did not. It does not throw.
+ */
+const attempt = async (
+  client: GitHubClient,
+  db: MokayeDatabase,
+  paths?: readonly string[],
+): Promise<PublishResult> => {
+  try {
+    const [repo, branch, headOid] = await Promise.all([
+      getMeta(db, "repo"),
+      getMeta(db, "branch"),
+      getMeta(db, "headOid"),
+    ]);
+    if (!repo || !branch || !headOid) return { ok: false, reason: "failed" };
+    if ((await readChanges(db, paths)).length === 0) return { ok: true };
+    const target = { ...repo, branch };
+    const head = await readHead(client, target);
+    const brought = head.oid === headOid ? undefined : await bringIn(client, db, target, head);
+    if (brought === null) return { ok: false, reason: "newer" };
+    const changes = await readChanges(db, paths);
+    return await send(client, db, target, head.oid, changes, brought?.skipped ?? new Set());
+  } catch (error) {
+    return { ok: false, reason: failureOf(error) };
+  }
+};
+
+/**
  * Publishes the changes of some files, or of every file.
  * @param client - The GitHub client.
  * @param db - The database.
@@ -92,22 +126,10 @@ export const publish = (
   db: MokayeDatabase,
   paths?: readonly string[],
 ): Promise<PublishResult> =>
-  withSyncLock(async (): Promise<PublishResult> => {
-    try {
-      const [repo, branch, headOid] = await Promise.all([
-        getMeta(db, "repo"),
-        getMeta(db, "branch"),
-        getMeta(db, "headOid"),
-      ]);
-      if (!repo || !branch || !headOid) return { ok: false, reason: "failed" };
-      if ((await readChanges(db, paths)).length === 0) return { ok: true };
-      const target = { ...repo, branch };
-      const head = await readHead(client, target);
-      const brought = head.oid === headOid ? undefined : await bringIn(client, db, target, head);
-      if (brought === null) return { ok: false, reason: "newer" };
-      const changes = await readChanges(db, paths);
-      return await send(client, db, target, head.oid, changes, brought?.skipped ?? new Set());
-    } catch (error) {
-      return { ok: false, reason: failureOf(error) };
-    }
-  });
+  whilePublishing(() =>
+    withSyncLock(async (): Promise<PublishResult> => {
+      const result = await attempt(client, db, paths);
+      await recordPublish(db, result.ok ? null : result.reason);
+      return result;
+    }),
+  );

@@ -4,7 +4,7 @@
  */
 
 import type { MokayeDatabase } from "@/lib/store/db";
-import { getMeta } from "@/lib/store/meta";
+import { getMeta, setMeta } from "@/lib/store/meta";
 
 /** The platforms a browser names, most specific first. */
 const PLATFORMS = ["iPhone", "iPad", "Android", "Mac", "Windows", "Linux"];
@@ -26,3 +26,14 @@ export const guessDeviceName = (userAgent: string): string =>
  */
 export const deviceName = async (db: MokayeDatabase): Promise<string> =>
   (await getMeta(db, "deviceName")) ?? guessDeviceName(navigator.userAgent);
+
+/**
+ * Keeps the name the owner typed. An empty one goes back to the guess.
+ * @param db - The database.
+ * @param name - What was typed.
+ */
+export const chooseDeviceName = async (db: MokayeDatabase, name: string): Promise<void> => {
+  const chosen = name.replace(/\s+/g, " ").trim();
+  if (chosen) await setMeta(db, "deviceName", chosen);
+  else await db.meta.delete("deviceName");
+};

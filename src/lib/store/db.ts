@@ -7,6 +7,10 @@
 
 import Dexie, { type EntityTable } from "dexie";
 
+import type { PublishFailure } from "@/lib/sync/problem";
+
+import { trackWaiting } from "./waiting";
+
 /** The name of the IndexedDB database. The device wipe removes it with every other database. */
 export const DB_NAME = "mokaye";
 
@@ -31,6 +35,8 @@ export type FileRecord = {
    * after a rollback, has none.
    */
   sent?: (string | null)[];
+  /** Since when the file has had changes GitHub does not have, in milliseconds since 1970. */
+  since?: number;
 };
 
 /** What the device remembers about the repository it follows. */
@@ -42,6 +48,16 @@ export type MetaValues = {
   formatVersion: number;
   /** The name commit messages give this device, when the owner chose one. */
   deviceName: string;
+  /** When changes were last looked for with success, in milliseconds since 1970. */
+  checkedAt: number;
+  /** When something was last published from this device, in milliseconds since 1970. */
+  publishedAt: number;
+  /** Why the last look for changes failed, or `null`. */
+  checkProblem: PublishFailure | null;
+  /** Why the last publish failed, or `null`. */
+  publishProblem: PublishFailure | null;
+  /** The files that could not be brought in. */
+  left: string[];
   /** Where the app's installation is managed on GitHub, when GitHub gave an address for it. */
   installationUrl: string;
   /** Set after Disconnect, so the next start lists the repositories instead of picking the only one. */
@@ -78,6 +94,7 @@ export const createDatabase = (name: string = DB_NAME): MokayeDatabase => {
         file.sent = [];
       }),
   );
+  trackWaiting(db);
   return db;
 };
 
