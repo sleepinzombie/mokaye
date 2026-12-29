@@ -54,9 +54,11 @@ const open = () => {
   /**
    * Changes what the editor shows.
    * @param body - The text.
+   * @returns That it holds it.
    */
-  const show = (body: string): void => {
+  const show = (body: string): boolean => {
     screen.body = body;
+    return true;
   };
   attachEditor(session, { read, show });
   return { session, screen, events };
@@ -142,5 +144,21 @@ describe("page session", () => {
     put.mockRestore();
     await flushSession(session);
     expect(await stored()).toContain("1st");
+  });
+});
+
+describe("an editor that cannot take a text", () => {
+  it("is let go, so what it holds is never saved", async () => {
+    const { session, events } = open();
+    // It still holds the old text after being given the new one.
+    const read = vi.fn().mockReturnValue(splitPage(PAGE).body);
+    attachEditor(session, { read, show: vi.fn().mockReturnValue(false) });
+    const next = PAGE.replace("First", "New");
+    await saveDownloadedBatch(db, [{ path: PATH, text: next, blobId: "2" }]);
+    await refreshSession(session);
+    expect(events.onReplace).toHaveBeenLastCalledWith(next, false);
+    expect(unsavedEdit(session)).toBeNull();
+    await flushSession(session);
+    expect(await stored()).toBe(next);
   });
 });

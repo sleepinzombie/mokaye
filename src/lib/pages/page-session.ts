@@ -19,11 +19,11 @@ export const SAVE_DELAY = 300;
  * The editor that shows the page's text. It reports an edit a moment after it is made, so the session reads the
  * text itself before it saves or replaces anything.
  */
-export type TextEditor = { read: () => string; show: (body: string) => void };
+export type TextEditor = { read: () => string; show: (body: string) => boolean };
 
 /** What a session tells the screen. */
 export type SessionEvents = {
-  /** The page on screen was replaced by a text that was not typed here. `shown` says the editor already has it. */
+  /** The page on screen was replaced by a text that was not typed here. Unless `shown`, the screen must open it anew. */
   onReplace: (text: string, shown: boolean) => void;
   /** A save finished. */
   onSaved: (ok: boolean) => void;
@@ -76,8 +76,10 @@ const pull = (session: PageSession): void => {
  * @param session - The open page.
  */
 const show = (session: PageSession): void => {
-  session.editor?.show(splitPage(session.current).body);
-  session.onReplace(session.current, session.editor !== null);
+  const shown = session.editor?.show(splitPage(session.current).body) ?? false;
+  // An editor that could not take the text is let go, so what it holds is never read or saved.
+  if (!shown) session.editor = null;
+  session.onReplace(session.current, shown);
 };
 
 /**

@@ -21,7 +21,8 @@ import { splitPage } from "@/lib/pages/front-matter";
  * @returns The screen.
  */
 export const OpenPage = ({ page }: { page: FoundPage }) => {
-  const { frame, session, text, title, readable, source, saveFailed, ...on } = useOpenPage(page);
+  const { frame, session, text, revision, title, readable, source, saveFailed, ...on } =
+    useOpenPage(page);
   const { status, publish, problem } = usePagePublish(session, page.path);
 
   return (
@@ -39,6 +40,7 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
         ) : (
           <MarkdownEditor
             initialMarkdown={splitPage(text).body}
+            revision={revision}
             onChange={on.editText}
             onReady={on.onReady}
             header={

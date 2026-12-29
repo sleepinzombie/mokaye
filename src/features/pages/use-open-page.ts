@@ -49,6 +49,8 @@ export const useOpenPage = (page: FoundPage) => {
   const frame = useRef<HTMLDivElement>(null);
   // The text the editor or the Markdown box was opened with. The editor keeps its own copy after that.
   const [text, setText] = useState(page.content);
+  // Raised to have the editor opened again, even on a text it was opened with before.
+  const [revision, setRevision] = useState(0);
   const [head, setHead] = useState(() => headOf(page.content));
   const [source, setSource] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -60,7 +62,9 @@ export const useOpenPage = (page: FoundPage) => {
    */
   const onReplace = (next: string, shown: boolean): void => {
     setHead(headOf(next));
-    if (!shown) setText(next);
+    if (shown) return;
+    setText(next);
+    setRevision((now) => now + 1);
   };
   /**
    * Says whether the page is stored.
@@ -125,7 +129,7 @@ export const useOpenPage = (page: FoundPage) => {
   };
 
   return {
-    ...{ frame, session, text, ...head, source, saveFailed },
+    ...{ frame, session, text, revision, ...head, source, saveFailed },
     ...{ rename, toggleSource, editSource, editText, onReady, focusText },
   };
 };

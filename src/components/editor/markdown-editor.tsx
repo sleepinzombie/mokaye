@@ -23,10 +23,11 @@ const Toolbar = dynamic(
 /**
  * Renders the editor and its toolbar.
  *
- * Changing `initialMarkdown` creates a new editor, so a parent must hand it the text once and keep
+ * Changing `initialMarkdown` or `revision` creates a new editor, so a parent must hand it the text once and keep
  * the latest text elsewhere instead of feeding changes back in.
  * @param props - The component props.
  * @param props.initialMarkdown - The Markdown to open.
+ * @param props.revision - Raised to open the text again.
  * @param props.header - What sits above the text and scrolls with it, such as the page's title.
  * @param props.onChange - Called with the full Markdown after every edit.
  * @param props.onReady - Called with the editor once it can be used, and with null when it goes away. It must be the
@@ -35,16 +36,18 @@ const Toolbar = dynamic(
  */
 export const MarkdownEditor = ({
   initialMarkdown,
+  revision,
   header,
   onChange,
   onReady,
 }: {
   initialMarkdown: string;
+  revision?: number;
   header?: ReactNode;
   onChange: (markdown: string) => void;
   onReady?: (editor: EditorHandle | null) => void;
 }) => {
-  const { rootRef, editor, state } = useCrepeEditor(initialMarkdown, onChange);
+  const { rootRef, editor, state } = useCrepeEditor(initialMarkdown, onChange, revision);
   const { ref, focused, onFocus, onBlur } = useFocusWithin<HTMLDivElement>();
   const {
     ref: headerRef,
