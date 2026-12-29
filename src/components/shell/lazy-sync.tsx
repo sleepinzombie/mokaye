@@ -11,3 +11,8 @@ export const LazySyncSheet = dynamic(
   () => import("@/components/shell/sync-sheet").then((module) => module.SyncSheet),
   { ssr: false },
 );
+
+export const LazyStaleNotice = dynamic(
+  () => import("@/components/shell/stale-notice").then((module) => module.StaleNotice),
+  { ssr: false },
+);

@@ -62,6 +62,7 @@ vi.mock("@/components/shell/lazy-sync", async () => ({
 
 import OfflinePage from "@/app/offline/page";
 import { AppShell } from "@/components/shell/app-shell";
+import { StaleNotice } from "@/components/shell/stale-notice";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { MissingPage } from "@/features/pages/missing-page";
 import { publishProblem } from "@/lib/sync/problem";
@@ -399,7 +400,7 @@ const withSync = (status: object, open: boolean, draw: () => string): string => 
 };
 
 /**
- * Builds the pictures of the pill, its panel and the device's name.
+ * Builds the pictures of the pill, its panel, the reminder and the device's name.
  * @param variant - The theme and mode.
  * @returns Each view's HTML.
  */
@@ -430,6 +431,15 @@ const syncPages = (variant: Variant): Record<string, string> => {
           <SourceView text={PAGE_FILE} onChange={NOOP} />
         </PageView>,
         "/page",
+      ),
+    ),
+    "sync-stale": withSync(SYNC_STATES["sync-waiting"]!, false, () =>
+      inShell(
+        <div className="flex min-h-0 flex-1 flex-col">
+          {list}
+          <StaleNotice count={2} onShow={NOOP} onClose={NOOP} />
+        </div>,
+        "/",
       ),
     ),
     "sync-device": inShell(

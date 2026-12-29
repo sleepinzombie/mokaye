@@ -174,6 +174,8 @@ pages not published, **Publish all**, when this device last published and checke
 A phone's top bar has no room for everything, so below `lg` the pill is an icon and a count, with the words kept for
 screen readers, the list leaves **Publish all** to the sheet and a page leaves "Not published" to its **Publish** button.
 
+When a change has waited more than a day, opening the app says so once, above the bottom bar.
+
 ## The editor
 
 `src/components/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
