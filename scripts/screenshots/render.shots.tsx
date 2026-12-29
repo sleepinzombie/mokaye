@@ -44,8 +44,25 @@ vi.mock("@/hooks/use-service-worker", () => ({
   useServiceWorker: () => worker,
 }));
 
+// What the pill shows, which the real hook reads from the device. Without a state there is no pill.
+const sync = vi.hoisted(() => ({ current: null as null | object }));
+
+vi.mock("@/hooks/use-sync-status", () => ({
+  /**
+   * Gives the state a picture asks for.
+   * @returns The state the pill reads.
+   */
+  useSyncStatus: () => sync.current,
+}));
+
+// A still picture cannot wait for code that loads on demand, so it is given the panel itself.
+vi.mock("@/components/shell/lazy-sync", async () => ({
+  LazySyncSheet: (await import("@/components/shell/sync-sheet")).SyncSheet,
+}));
+
 import OfflinePage from "@/app/offline/page";
 import { AppShell } from "@/components/shell/app-shell";
+import { StaleNotice } from "@/components/shell/stale-notice";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { MissingPage } from "@/features/pages/missing-page";
 import { publishProblem } from "@/lib/sync/problem";
@@ -59,7 +76,7 @@ import { ProblemScreen } from "@/features/repo-setup/problem-screen";
 import { PullFailedScreen } from "@/features/repo-setup/pull-failed-screen";
 import { PullScreen } from "@/features/repo-setup/pull-screen";
 import { SetupScreen } from "@/features/repo-setup/setup-screen";
-import { SettingsView } from "@/features/settings/settings-view";
+import { SettingsView, type SettingsViewProps } from "@/features/settings/settings-view";
 import { accountProps, confirmable } from "@/features/settings/settings-state";
 import { AuthContext } from "@/hooks/use-auth";
 import type { RepoSummary } from "@/lib/content-repo/summary";
@@ -69,6 +86,7 @@ import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
 import { PAGE_FILE, PAGE_ROWS, PAGE_TITLE, UNPUBLISHED_ROWS } from "./page-fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
+import { SYNC_STATES } from "./sync-fixtures";
 
 const CHUNKS = path.join(".next", "static", "chunks");
 
@@ -128,10 +146,17 @@ const asking = (confirming: boolean) => confirmable(confirming, false, null, NOO
  * @param summary - The repository to show.
  * @param confirming - Whether the second click of Disconnect is being asked for.
  * @param variant - The theme and mode the page is drawn in.
+ * @param device - The device's name, when the picture is about it.
  * @returns The Settings screen.
  */
-const settingsPage = (summary: RepoSummary, confirming: boolean, variant: Variant): ReactElement =>
+const settingsPage = (
+  summary: RepoSummary,
+  confirming: boolean,
+  variant: Variant,
+  device?: SettingsViewProps["device"],
+): ReactElement =>
   createElement(SettingsView, {
+    device,
     appearance: {
       mode: variant.mode,
       theme: variant.theme,
@@ -358,14 +383,86 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   ),
 });
 
+/**
+ * Draws something with the pill in a given state.
+ * @param status - The state.
+ * @param open - Whether the panel is in the page too.
+ * @param draw - Draws the page.
+ * @returns The HTML.
+ */
+const withSync = (status: object, open: boolean, draw: () => string): string => {
+  sync.current = { status, open, setOpen: NOOP, publishAll: NOOP, check: NOOP };
+  try {
+    return draw();
+  } finally {
+    sync.current = null;
+  }
+};
+
+/**
+ * Builds the pictures of the pill, its panel, the reminder and the device's name.
+ * @param variant - The theme and mode.
+ * @returns Each view's HTML.
+ */
+const syncPages = (variant: Variant): Record<string, string> => {
+  const list = createElement(PagesView, {
+    pages: UNPUBLISHED_ROWS,
+    onNew: NOOP,
+    onOpen: NOOP,
+    publish: { count: 2, busy: false, onPublishAll: NOOP },
+  });
+  return {
+    ...Object.fromEntries(
+      Object.entries(SYNC_STATES).map(([name, status]) => [
+        name,
+        withSync(status, true, () => inShell(list, "/")),
+      ]),
+    ),
+    "sync-list": withSync(SYNC_STATES["sync-waiting"]!, false, () => inShell(list, "/")),
+    "sync-page": withSync(SYNC_STATES["sync-waiting"]!, false, () =>
+      inShell(
+        <PageView
+          title={PAGE_TITLE}
+          status="Not published"
+          source
+          onToggleSource={NOOP}
+          publish={{ busy: false, onPublish: NOOP }}
+        >
+          <SourceView text={PAGE_FILE} onChange={NOOP} />
+        </PageView>,
+        "/page",
+      ),
+    ),
+    "sync-stale": withSync(SYNC_STATES["sync-waiting"]!, false, () =>
+      inShell(
+        <div className="flex min-h-0 flex-1 flex-col">
+          {list}
+          <StaleNotice count={2} onShow={NOOP} onClose={NOOP} />
+        </div>,
+        "/",
+      ),
+    ),
+    "sync-device": inShell(
+      settingsPage(REPO_SUMMARY, false, variant, {
+        name: "iPhone",
+        onChange: NOOP,
+        onDone: NOOP,
+      }),
+      "/settings",
+    ),
+  };
+};
+
 describe("screenshot pages", () => {
   it("renders every screen, in light and dark", () => {
     const assets = builtAssets();
     for (const theme of THEMES) {
       for (const mode of ["light", "dark"] as const) {
-        for (const [name, body] of Object.entries(
-          pagesFor({ theme, mode, width: "comfortable" }),
-        )) {
+        const variant: Variant = { theme, mode, width: "comfortable" };
+        for (const [name, body] of Object.entries({
+          ...pagesFor(variant),
+          ...syncPages(variant),
+        })) {
           writeFileSync(
             path.join(CHUNKS, `shot-${name}-${theme}-${mode}.html`),
             pageDocument(body, { theme, mode }, widthOf(name), assets),

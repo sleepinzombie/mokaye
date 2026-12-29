@@ -8,6 +8,7 @@ import type { Head } from "@/lib/content-repo/read-head";
 import type { GitHubClient } from "@/lib/github/client";
 import { pageTimestamp } from "@/lib/pages/timestamp";
 import type { MokayeDatabase } from "@/lib/store/db";
+import { setMeta } from "@/lib/store/meta";
 
 import { ancestorOf } from "./ancestor";
 import { applyIncoming, type Applied } from "./apply-incoming";
@@ -57,6 +58,7 @@ export const bringIn = async (
     }
     if (applied !== "applied") left[applied].add(file.path);
   }
+  await setMeta(db, "left", [...left.skipped]);
   if (left.skipped.size + left.held.size === 0) await settle(db, [], head.oid);
   return left;
 };

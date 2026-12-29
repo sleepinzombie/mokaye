@@ -137,6 +137,8 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
 | `RowLink`    | One line of a list that opens something: an icon or emoji, a label, an optional state and a quiet value.    |
 | `TitleField` | The large field that holds a page's title. It wraps, and Enter moves on to the text.                        |
+| `TextField`  | A short line of text to type, with its name above and an optional hint below. |
+| `Sheet`      | A panel over the screen, from the bottom on a phone and at the top right from `lg`. It is a native modal dialog; `bun run screenshots sync-panel` shows it. |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
 | `SegmentedControl` | A choice of one among a few short options, drawn as segments. A group of native radio buttons. |
@@ -162,6 +164,17 @@ then the title is read only and a notice says why.
 **Publish** appears in the top bar only when the page has changes GitHub does not have, and **Publish all (n)** on the list
 only when something waits. The state is always in words, "Not published", never colour alone. A publish that does not happen
 says why under the top bar, and that the edits are safe.
+
+## Sync status
+
+Every top bar ends with a pill saying where the edits are, the most pressing first: Publishing, Sign in, Offline with a
+count, Needs attention, N unpublished, or Published. It opens a `Sheet` with any problem and what to do about it, the
+pages not published, **Publish all**, when this device last published and checked, and the device's name.
+
+A phone's top bar has no room for everything, so below `lg` the pill is an icon and a count, with the words kept for
+screen readers, the list leaves **Publish all** to the sheet and a page leaves "Not published" to its **Publish** button.
+
+When a change has waited more than a day, opening the app says so once, above the bottom bar.
 
 ## The editor
 

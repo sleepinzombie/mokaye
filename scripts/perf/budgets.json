@@ -1,6 +1,6 @@
 {
   "sign-in": { "js": 232, "css": 15, "font": 220 },
-  "pages": { "js": 239, "css": 15, "font": 220 },
+  "pages": { "js": 245, "css": 15, "font": 220 },
   "editor": { "js": 655, "css": 24, "font": 300 },
-  "settings": { "js": 232, "css": 15, "font": 220 }
+  "settings": { "js": 238, "css": 15, "font": 220 }
 }

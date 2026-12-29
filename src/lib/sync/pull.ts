@@ -10,6 +10,8 @@ import { getMeta } from "@/lib/store/meta";
 import type { Brought } from "./bring-in";
 import { isHeld } from "./held";
 import { withSyncLock } from "./lock";
+import { failureOf } from "./problem";
+import { recordCheck } from "./record";
 
 /**
  * Brings the copy up to date, when the branch has moved and the first download is done.
@@ -31,9 +33,22 @@ export const pullChanges = (
       getMeta(db, "headOid"),
     ]);
     if (!repo || !branch || !headOid) return null;
-    const head = await readHead(client, { ...repo, branch });
-    if (head.oid === headOid) return null;
-    // Merging is most of the code, and is only needed once something has changed.
-    const { bringIn } = await import("./bring-in");
-    return bringIn(client, db, repo, head, held);
+    try {
+      const head = await readHead(client, { ...repo, branch });
+      let brought: Brought | null = null;
+      if (head.oid !== headOid) {
+        // Merging is most of the code, and is only needed once something has changed.
+        const { bringIn } = await import("./bring-in");
+        brought = await bringIn(client, db, repo, head, held);
+        if (brought === null) {
+          await recordCheck(db, "newer");
+          return null;
+        }
+      }
+      await recordCheck(db, null);
+      return brought;
+    } catch (error) {
+      await recordCheck(db, failureOf(error));
+      throw error;
+    }
   });

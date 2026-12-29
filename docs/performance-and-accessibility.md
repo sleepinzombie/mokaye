@@ -74,6 +74,10 @@ still stay out. Loading CodeMirror's full setup only when
 a code block appears would have kept the old budget, but only by patching Milkdown, so the budget was raised instead, with
 the same 10 KB to grow. Load times and typing did not change.
 
+The `pages` budget went up from 239 to 245 KB of JavaScript, and Settings from 232 to 238 KB, for the sync status. Every
+top bar now says where the edits are, so what draws and reads that is on every screen. The panel it opens and the reminder
+are still loaded only when shown.
+
 What the first baseline showed:
 
 - Both Geist faces are preloaded on every page, through `Link` headers, though Geist Mono (70 KB) is only drawn for

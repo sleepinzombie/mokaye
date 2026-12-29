@@ -97,7 +97,14 @@ describe("upgrade from version 1", () => {
     old.close();
 
     const upgraded = createDatabase(name);
-    expect(await upgraded.files.toArray()).toEqual(files.map((file) => ({ ...file, sent: [] })));
+    expect(await upgraded.files.toArray()).toEqual(
+      files.map((file) => ({
+        ...file,
+        sent: [],
+        // A file that already waited is counted as waiting from now.
+        ...(file.dirty ? { since: expect.any(Number) as number } : {}),
+      })),
+    );
     expect(await getMeta(upgraded, "headOid")).toBe("deadbeef");
     await upgraded.delete();
   });
