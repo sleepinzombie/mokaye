@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import { TitleField } from "@/components/ui/title-field/title-field";
+import { PageHeader } from "@/features/pages/page-header";
 import { PageView } from "@/features/pages/page-view";
 import { ConflictBanner } from "@/features/pages/conflict-banner";
 import { CONFLICT_PAGE, EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
@@ -32,7 +33,15 @@ const PAGE = (
       initialMarkdown={() => PAGE_BODY}
       onChange={IGNORE}
       header={
-        <TitleField value={PAGE_TITLE} placeholder="Untitled" onChange={IGNORE} onEnter={IGNORE} />
+        <PageHeader
+          title={PAGE_TITLE}
+          icon="🏔️"
+          onIcon={IGNORE}
+          readable
+          isNew={false}
+          onRename={IGNORE}
+          onEnter={IGNORE}
+        />
       }
     />
   </PageView>

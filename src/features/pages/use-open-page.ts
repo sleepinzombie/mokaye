@@ -24,13 +24,13 @@ import {
 import { getDatabase } from "@/lib/store/db";
 
 /**
- * Reads what the title field shows.
+ * Reads what the header shows.
  * @param text - The whole page.
- * @returns The title, empty when the page has none, and whether it can be changed.
+ * @returns The title, empty when the page has none, the icon, and whether they can be changed.
  */
 const headOf = (text: string) => {
   const { readable, texts } = readFrontMatter(text);
-  return { title: texts.title ?? "", readable };
+  return { title: texts.title ?? "", icon: texts.icon?.trim() || null, readable };
 };
 
 /**
@@ -102,7 +102,7 @@ export const useOpenPage = (page: FoundPage) => {
    * @param title - The new title.
    */
   const rename = (title: string): void => {
-    if (editTitle(session, title)) setHead({ title, readable: true });
+    if (editTitle(session, title)) setHead((now) => ({ ...now, title, readable: true }));
   };
 
   /**

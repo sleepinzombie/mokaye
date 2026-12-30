@@ -3,7 +3,15 @@
  * its file.
  */
 
-import { ArrowDown, ArrowUp, CodeXml, FilePlus2, FolderInput, PenLine } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CodeXml,
+  FilePlus2,
+  FolderInput,
+  PenLine,
+  SmilePlus,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button/button";
 
@@ -16,6 +24,9 @@ export type PageActions = {
   canDown: boolean;
   /** Whether the details at the top of the file can be changed, which they cannot while they have a mistake. */
   readable: boolean;
+  /** Whether the page has an icon. */
+  hasIcon: boolean;
+  onIcon: () => void;
   /** Whether the plain Markdown is on screen. */
   source: boolean;
   onAddSubpage: () => void;
@@ -32,6 +43,12 @@ export type PageActions = {
  */
 export const PageMenu = (props: PageActions) => {
   const items = [
+    {
+      label: props.hasIcon ? "Change icon" : "Add icon",
+      icon: SmilePlus,
+      press: props.onIcon,
+      off: !props.readable,
+    },
     { label: "Add subpage", icon: FilePlus2, press: props.onAddSubpage, off: !props.canAdd },
     {
       label: "Move to…",
