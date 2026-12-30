@@ -43,3 +43,14 @@ export const resolveConflicts = (text: string, choice: Choice): string => {
  * @returns True when a conflict marker is present.
  */
 export const hasConflicts = (text: string): boolean => text.includes("<!-- mokaye:conflict ");
+
+/** A start marker and, somewhere after it, an end marker, each on its own line. */
+const PAIRED = /^<!-- mokaye:conflict [\s\S]*?^<!-- mokaye:conflict-end -->[ \t\r]*$/m;
+
+/**
+ * Tells whether a page holds a conflict a person can settle, which a marker left without its partner is not.
+ * It needs none of the merging, so the page list can ask it of every page.
+ * @param text - The page.
+ * @returns Whether it does.
+ */
+export const needsChoice = (text: string): boolean => PAIRED.test(text);

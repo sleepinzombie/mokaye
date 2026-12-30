@@ -165,7 +165,8 @@ then the title is read only and a notice says why.
 only when something waits. The state is always in words, "Not published", never colour alone. A publish that does not happen
 says why under the top bar, and that the edits are safe.
 
-A page where two devices changed the same words says so under its title, with **Choose**. That opens a `Sheet` with a
+A page where two devices changed the same words is marked "Needs a choice" in the page list, in place of "Not published",
+and says so under its title, with **Choose**. That opens a `Sheet` with a
 card per place: each version with its device and time, **Keep this one**, and **Keep both**. In the text itself the marker
 comments are drawn as short labels, and the versions stay editable. An update the editor cannot take in place, such as
 markers appearing in a table, opens the editor again from the text.

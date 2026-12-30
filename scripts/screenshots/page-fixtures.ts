@@ -57,3 +57,9 @@ export const UNPUBLISHED_ROWS: readonly PageRow[] = PAGE_ROWS.map((row, index) =
   ...row,
   unpublished: index < 2,
 }));
+
+/** The same pages when two of them wait for a choice, one of those unpublished too. */
+export const CONFLICTED_ROWS: readonly PageRow[] = UNPUBLISHED_ROWS.map((row, index) => ({
+  ...row,
+  needsChoice: index === 1 || index === 4,
+}));

@@ -20,6 +20,8 @@ export type PageRow = {
   edited: string;
   /** Whether it has changes GitHub does not have. */
   unpublished?: boolean;
+  /** Whether two devices changed the same words and a choice is waiting. */
+  needsChoice?: boolean;
 };
 
 /**
@@ -64,7 +66,11 @@ export const PagesView = ({
               label={page.title || "Untitled"}
               quiet={page.title === ""}
               trailing={page.edited}
-              badge={page.unpublished ? "Not published" : undefined}
+              // One label fits on a phone, and a waiting choice matters more than whether it was sent.
+              badge={
+                page.needsChoice ? "Needs a choice" : page.unpublished ? "Not published" : undefined
+              }
+              badgeTone={page.needsChoice ? "warning" : "accent"}
               onClick={(event) => {
                 if (!isPlainClick(event)) return;
                 event.preventDefault();
