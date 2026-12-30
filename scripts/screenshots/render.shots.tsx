@@ -25,6 +25,32 @@ vi.mock("next/navigation", async (importOriginal) => ({
    * @returns The path.
    */
   usePathname: () => where.path,
+  /**
+   * The parameters of the address being rendered.
+   * @returns None.
+   */
+  useSearchParams: () => new URLSearchParams(),
+  /**
+   * The router, which nobody drives in a picture.
+   * @returns An empty router.
+   */
+  useRouter: () => ({}),
+}));
+
+// The tree the sidebar shows, which the real hook reads from the device. Without one there is none.
+const tree = vi.hoisted(() => ({ current: null as null | object[] }));
+
+vi.mock("@/hooks/use-sidebar-tree", () => ({
+  /**
+   * Gives the tree a picture asks for.
+   * @returns The pages the sidebar shows.
+   */
+  useSidebarTree: () => tree.current,
+}));
+
+// A still picture cannot wait for code that loads on demand, so it is given the tree itself.
+vi.mock("@/components/shell/lazy-sidebar-tree", async () => ({
+  LazySidebarTree: (await import("@/components/shell/sidebar-tree")).SidebarTree,
 }));
 
 // Whether the update notice shows, which the real hook decides from the service worker.
@@ -348,7 +374,9 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     />,
     "/",
   ),
-  "pages-tree": inShell(<PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
+  "pages-tree": withTree(() =>
+    inShell(<PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
+  ),
   "pages-conflict": inShell(<PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
   "pages-unmerged": inShell(
     <PagesView
@@ -392,6 +420,20 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     "/settings",
   ),
 });
+
+/**
+ * Draws something with the tree in the sidebar.
+ * @param draw - Draws the page.
+ * @returns The HTML.
+ */
+const withTree = (draw: () => string): string => {
+  tree.current = [...TREE_ROWS];
+  try {
+    return draw();
+  } finally {
+    tree.current = null;
+  }
+};
 
 /**
  * Draws something with the pill in a given state.
