@@ -1,35 +1,21 @@
 /**
- * @file The list of pages: every page on this device, the one edited last first, and the button that starts a
- * new one. It only draws what it is given; `use-pages.ts` reads the pages.
+ * @file The Library: every page on this device as a tree, and the button that starts a new one. It only draws what it is given; `use-pages.ts` reads the pages.
  */
 
-import { FileText } from "lucide-react";
-
+import { PageTree } from "@/components/page-tree";
 import { TopBar } from "@/components/shell/top-bar";
-import { RowLink } from "@/components/ui/row/row-link";
 import { PagesActions, type PublishAll } from "@/features/pages/pages-actions";
 import { PublishProblem } from "@/features/pages/publish-problem";
-import { isPlainClick, pageAddress } from "@/lib/pages/address";
-
-/** A page as the list shows it. */
-export type PageRow = {
-  id: string;
-  title: string;
-  icon: string | null;
-  /** When it was edited, in words, or an empty string when the page does not say. */
-  edited: string;
-  /** Whether it has changes GitHub does not have. */
-  unpublished?: boolean;
-  /** Whether two devices changed the same words and a choice is waiting. */
-  needsChoice?: boolean;
-};
+import type { TreeItem } from "@/lib/pages/tree-item";
 
 /**
  * Renders the list of pages.
  * @param props - The component props.
- * @param props.pages - The pages, in the order to show them.
+ * @param props.pages - The pages at the top of the tree.
  * @param props.onNew - Called to start a new page.
  * @param props.onOpen - Called with a page's id to open it.
+ * @param props.folded - The pages whose subpages are folded away.
+ * @param props.onToggle - Called to fold or unfold a page.
  * @param props.publish - The changes that wait to be published.
  * @param props.problem - Why the last publish did not happen.
  * @returns The screen.
@@ -38,17 +24,21 @@ export const PagesView = ({
   pages,
   onNew,
   onOpen,
+  folded = new Set(),
+  onToggle = () => {},
   publish,
   problem,
 }: {
-  pages: readonly PageRow[];
+  pages: readonly TreeItem[];
   onNew: () => void;
   onOpen: (id: string) => void;
+  folded?: ReadonlySet<string>;
+  onToggle?: (id: string) => void;
   publish?: PublishAll;
   problem?: string;
 }) => (
   <div className="flex min-h-0 flex-1 flex-col">
-    <TopBar breadcrumb={["Pages"]} actions={<PagesActions onNew={onNew} publish={publish} />} />
+    <TopBar breadcrumb={["Library"]} actions={<PagesActions onNew={onNew} publish={publish} />} />
     {problem && <PublishProblem problem={problem} />}
     <div className="min-h-0 flex-1 overflow-y-auto px-1 py-3 lg:py-8">
       {pages.length === 0 ? (
@@ -56,29 +46,7 @@ export const PagesView = ({
           No pages yet. Start one with New page.
         </p>
       ) : (
-        <ul aria-label="Pages" className="mx-auto max-w-(--content-max)">
-          {pages.map((page) => (
-            <RowLink
-              key={page.id}
-              href={pageAddress(page.id)}
-              icon={FileText}
-              emoji={page.icon}
-              label={page.title || "Untitled"}
-              quiet={page.title === ""}
-              trailing={page.edited}
-              // One label fits on a phone, and a waiting choice matters more than whether it was sent.
-              badge={
-                page.needsChoice ? "Needs a choice" : page.unpublished ? "Not published" : undefined
-              }
-              badgeTone={page.needsChoice ? "warning" : "accent"}
-              onClick={(event) => {
-                if (!isPlainClick(event)) return;
-                event.preventDefault();
-                onOpen(page.id);
-              }}
-            />
-          ))}
-        </ul>
+        <PageTree items={pages} label="Pages" folded={folded} onToggle={onToggle} onOpen={onOpen} />
       )}
     </div>
   </div>

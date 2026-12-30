@@ -7,6 +7,7 @@
 import { useEffect } from "react";
 
 import { startDraft } from "@/features/pages/draft";
+import { useFolded } from "@/hooks/use-folded";
 import { loadPageScreen } from "@/features/pages/load-page-screen";
 import { PagesView } from "@/features/pages/pages-view";
 import { usePages } from "@/features/pages/use-pages";
@@ -19,6 +20,7 @@ import { goTo, pageAddress } from "@/lib/pages/address";
  */
 export const PageList = () => {
   const pages = usePages();
+  const { folded, toggle } = useFolded();
   const { busy, problem, publish } = usePublish();
   /**
    * Publishes everything that waits.
@@ -31,7 +33,9 @@ export const PageList = () => {
   if (pages === null) return null;
   return (
     <PagesView
-      pages={pages.rows}
+      pages={pages.items}
+      folded={folded}
+      onToggle={toggle}
       publish={{ count: pages.waiting, busy, onPublishAll }}
       problem={problem}
       onNew={() => goTo(pageAddress(startDraft()))}

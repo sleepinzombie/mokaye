@@ -3,7 +3,7 @@
  * has a route, so neither bar ever shows something that cannot be opened.
  */
 
-import { FileText, Settings, type LucideIcon } from "lucide-react";
+import { Library, Settings, type LucideIcon } from "lucide-react";
 
 import { isPagesAddress, LIST_ADDRESS } from "@/lib/pages/address";
 
@@ -20,7 +20,7 @@ export type NavItem = {
 
 /** The places the owner works in, in order. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: "pages", label: "Pages", href: LIST_ADDRESS, icon: FileText },
+  { id: "pages", label: "Library", href: LIST_ADDRESS, icon: Library },
 ];
 
 /** Settings, which the sidebar keeps apart from the destinations and the bottom bar puts last. */

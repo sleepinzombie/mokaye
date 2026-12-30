@@ -86,6 +86,7 @@ import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
 import {
   CONFLICTED_ROWS,
+  TREE_ROWS,
   PAGE_FILE,
   PAGE_ROWS,
   PAGE_TITLE,
@@ -347,6 +348,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     />,
     "/",
   ),
+  "pages-tree": inShell(<PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
   "pages-conflict": inShell(<PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
   "pages-unmerged": inShell(
     <PagesView
