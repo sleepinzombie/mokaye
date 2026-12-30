@@ -4,15 +4,19 @@
  */
 
 import { createPage, type NewPage } from "@/lib/pages/create-page";
+import { setFrontMatter } from "@/lib/pages/front-matter";
 
 let draft: NewPage | null = null;
 
 /**
  * Starts a new page.
+ * @param parent - The id of the page it sits under, when it is a subpage.
  * @returns Its id, for its address.
  */
-export const startDraft = (): string => {
-  draft = createPage("");
+export const startDraft = (parent?: string): string => {
+  const page = createPage("");
+  const content = parent ? (setFrontMatter(page.content, "parent", parent) ?? page.content) : null;
+  draft = content ? { ...page, content } : page;
   return draft.id;
 };
 

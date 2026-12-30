@@ -11,7 +11,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { createElement, type ReactElement } from "react";
+import { createElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, it, vi } from "vitest";
 
@@ -92,6 +92,9 @@ import { StaleNotice } from "@/components/shell/stale-notice";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { MissingPage } from "@/features/pages/missing-page";
 import { publishProblem } from "@/lib/sync/problem";
+import { Sheet } from "@/components/ui/sheet/sheet";
+import { MovePicker } from "@/features/pages/move-picker";
+import { PageMenu } from "@/features/pages/page-menu";
 import { PageView } from "@/features/pages/page-view";
 import { PagesView } from "@/features/pages/pages-view";
 import { SourceView } from "@/features/pages/source-view";
@@ -112,6 +115,7 @@ import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
 import {
   CONFLICTED_ROWS,
+  MOVE_TARGETS,
   TREE_ROWS,
   PAGE_FILE,
   PAGE_ROWS,
@@ -127,6 +131,22 @@ const CHUNKS = path.join(".next", "static", "chunks");
  * Does nothing, for the buttons of a picture that nobody clicks.
  */
 const NOOP = (): void => {};
+
+/**
+ * A page with a sheet in front of it, as its menu opens.
+ * @param props - The component props.
+ * @param props.title - The sheet's heading.
+ * @param props.children - What the sheet holds.
+ * @returns The page.
+ */
+const SheetPage = ({ title, children }: { title: string; children: ReactNode }) => (
+  <PageView title={PAGE_TITLE} status="Saved on this device" onMenu={NOOP}>
+    <SourceView text={PAGE_FILE} onChange={NOOP} />
+    <Sheet title={title} onClose={NOOP}>
+      {children}
+    </Sheet>
+  </PageView>
+);
 
 /** The custom properties the fonts are given, one class each, which the page's root element needs. */
 const FONT_VARIABLES = [
@@ -392,17 +412,38 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     <PageView
       title={PAGE_TITLE}
       status="Not published"
-      source
-      onToggleSource={NOOP}
+      onMenu={NOOP}
       publish={{ busy: false, onPublish: NOOP }}
     >
       <SourceView text={PAGE_FILE} onChange={NOOP} />
     </PageView>,
     "/page",
   ),
+  "page-menu": inShell(
+    <SheetPage title="Page actions">
+      <PageMenu
+        canAdd
+        canUp
+        canDown={false}
+        source={false}
+        onAddSubpage={NOOP}
+        onMove={NOOP}
+        onUp={NOOP}
+        onDown={NOOP}
+        onToggleSource={NOOP}
+      />
+    </SheetPage>,
+    "/page",
+  ),
+  "page-move": inShell(
+    <SheetPage title="Move to">
+      <MovePicker targets={MOVE_TARGETS} atTop={false} onPick={NOOP} />
+    </SheetPage>,
+    "/page",
+  ),
   "page-missing": inShell(createElement(MissingPage), "/page"),
   "page-source": inShell(
-    <PageView title={PAGE_TITLE} status="Saved on this device" source onToggleSource={NOOP}>
+    <PageView title={PAGE_TITLE} status="Saved on this device" onMenu={NOOP}>
       <SourceView text={PAGE_FILE} onChange={NOOP} />
     </PageView>,
     "/page",
@@ -476,8 +517,7 @@ const syncPages = (variant: Variant): Record<string, string> => {
         <PageView
           title={PAGE_TITLE}
           status="Not published"
-          source
-          onToggleSource={NOOP}
+          onMenu={NOOP}
           publish={{ busy: false, onPublish: NOOP }}
         >
           <SourceView text={PAGE_FILE} onChange={NOOP} />

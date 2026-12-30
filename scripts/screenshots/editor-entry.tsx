@@ -27,7 +27,7 @@ if (!root) {
 
 /** A page with its title above the text, as the app shows it. */
 const PAGE = (
-  <PageView title={PAGE_TITLE} status="Saved on this device" source={false} onToggleSource={IGNORE}>
+  <PageView title={PAGE_TITLE} status="Saved on this device" onMenu={IGNORE}>
     <MarkdownEditor
       initialMarkdown={() => PAGE_BODY}
       onChange={IGNORE}
@@ -40,7 +40,7 @@ const PAGE = (
 
 /** The same page while two devices' changes wait for a choice. */
 const CONFLICTED = (
-  <PageView title={PAGE_TITLE} status="Not published" source={false} onToggleSource={IGNORE}>
+  <PageView title={PAGE_TITLE} status="Not published" onMenu={IGNORE}>
     <MarkdownEditor
       initialMarkdown={() => CONFLICT_PAGE}
       onChange={IGNORE}
