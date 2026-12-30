@@ -193,3 +193,14 @@ describe("an editor that cannot take a text", () => {
     expect(await stored()).toBe(next);
   });
 });
+
+describe("an editor that has been stopped", () => {
+  it("is not read, so nothing empty is saved over the page", async () => {
+    const { session } = open();
+    attachEditor(session, { read: vi.fn().mockReturnValue(null), show: vi.fn() });
+    attachEditor(session, null);
+    expect(unsavedEdit(session)).toBeNull();
+    await flushSession(session);
+    expect(await stored()).toBe(PAGE);
+  });
+});
