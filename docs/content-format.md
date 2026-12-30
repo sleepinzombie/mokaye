@@ -49,10 +49,19 @@ The page's text, in GitHub-flavoured Markdown.
 | `title` | The title. |
 | `icon` | An emoji, when the page has one. |
 | `created`, `updated` | Local time with its offset from UTC. |
+| `parent` | The `id` of the page this one sits under, when it sits under one. |
+| `order` | The page's place among its siblings, as text that sorts by its characters. |
 
 The file is named `<words of the title>--<id>.md`. The name follows the title until the page is first sent to GitHub, and
 never changes after that, so a new title changes one line of the file and cannot break a link or clash with an edit on
 another device. A title with no letter or digit gives `untitled`.
+
+### The tree
+
+Pages form a tree from `parent`. Moving a page changes that key and never the file's path. Siblings with an `order` come
+first, by it, then the others with the oldest first; equal values go by `id`. A page whose parent is missing shows at the
+top level, and where pages are each other's parents, the one with the lowest `id` does, so every device shows the same
+tree and no page is hidden.
 
 ### Files written by hand
 

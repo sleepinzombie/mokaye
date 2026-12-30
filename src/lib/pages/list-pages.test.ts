@@ -42,6 +42,9 @@ describe("listPages", () => {
       title: "Plan",
       icon: "🚀",
       updated: null,
+      parent: "",
+      order: "",
+      created: null,
     });
   });
 
