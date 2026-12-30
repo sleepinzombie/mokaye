@@ -44,7 +44,7 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
           </>
         ) : (
           <MarkdownEditor
-            initialMarkdown={splitPage(text).body}
+            initialMarkdown={() => splitPage(session.current).body}
             revision={revision}
             onChange={on.editText}
             onReady={on.onReady}
