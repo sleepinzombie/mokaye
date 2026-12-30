@@ -25,10 +25,11 @@ import { splitPage } from "@/lib/pages/front-matter";
  * @returns The screen.
  */
 export const OpenPage = ({ page }: { page: FoundPage }) => {
-  const { frame, session, text, revision, latest, title, readable, source, saveFailed, ...on } =
-    useOpenPage(page);
+  const { frame, session, text, revision, latest, source, saveFailed, ...on } = useOpenPage(page);
+  const { title, icon, readable } = on;
   const { status, publish, problem, ask } = usePagePublish(session, page.path);
-  const [menu, setMenu] = useState(false);
+  // What the page's sheet shows, while it is open.
+  const [menu, setMenu] = useState<"actions" | "icon" | null>(null);
   const conflicts = hasConflicts(latest) && <LazyConflictBanner text={latest} onKeep={on.settle} />;
 
   return (
@@ -36,7 +37,7 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
       <PageView
         title={title}
         status={saveFailed ? "Could not save on this device" : status}
-        onMenu={() => setMenu(true)}
+        onMenu={() => setMenu("actions")}
         publish={publish}
         problem={problem}
       >
@@ -53,6 +54,8 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
             onReady={on.onReady}
             header={
               <PageHeader
+                icon={icon}
+                onIcon={() => setMenu("icon")}
                 title={title}
                 readable={readable}
                 isNew={page.isNew}
@@ -67,10 +70,11 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
       </PageView>
       {menu && (
         <LazyPageActionsSheet
+          start={menu}
           session={session}
           source={source}
           onToggleSource={on.toggleSource}
-          onClose={() => setMenu(false)}
+          onClose={() => setMenu(null)}
         />
       )}
       {ask && <LazyParentPrompt {...ask} />}

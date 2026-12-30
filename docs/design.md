@@ -160,11 +160,15 @@ The title sits above the text in the same column and scrolls with it (`TitleFiel
 before the editor has loaded, so a new page can be named at once. The formatting toolbar shows only while the cursor is in
 the text.
 
-The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add subpage**, **Move to…**, **Move up**, **Move
-down** and **Show source**. An action that cannot be used is disabled: moving a page with no sibling that way, and
-placing a page that is not stored yet. **Move to…** lists, with a search field, **Top level** and every page except this
-one and those under it. **Show source** shows the whole file, front matter included, which is also where broken front
-matter is fixed: until then the title is read only and a notice says why.
+A page with an icon shows it above the title, and pressing it changes it.
+
+The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add icon** or **Change icon**, **Add subpage**,
+**Move to…**, **Move up**, **Move down** and **Show source**. An action that cannot be used is disabled: moving a page
+with no sibling that way, placing a page that is not stored yet, and changing a page whose front matter is broken. The
+icon choice takes an emoji typed or pasted from the device's keyboard, offers a few, and removes the icon; no emoji
+picker is downloaded. **Move to…** lists, with a search field, **Top level** and every page except this one and those
+under it. **Show source** shows the whole file, front matter included, which is also where broken front matter is fixed:
+until then the title is read only and a notice says why.
 
 **Publish** appears in the top bar only when the page has changes GitHub does not have, and **Publish all (n)** on the list
 only when something waits. The state is always in words, "Not published", never colour alone. A publish that does not happen

@@ -93,6 +93,7 @@ import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { MissingPage } from "@/features/pages/missing-page";
 import { publishProblem } from "@/lib/sync/problem";
 import { Sheet } from "@/components/ui/sheet/sheet";
+import { IconPicker } from "@/features/pages/icon-picker";
 import { MovePicker } from "@/features/pages/move-picker";
 import { PageMenu } from "@/features/pages/page-menu";
 import { PageView } from "@/features/pages/page-view";
@@ -423,6 +424,9 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "page-menu": inShell(
     <SheetPage title="Page actions">
       <PageMenu
+        readable
+        hasIcon
+        onIcon={NOOP}
         canAdd
         canUp
         canDown={false}
@@ -447,6 +451,12 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       <SourceView text={PAGE_FILE} onChange={NOOP} />
       <ParentPrompt parents={["pages/parent.md"]} onSend={NOOP} onClose={NOOP} />
     </PageView>,
+    "/page",
+  ),
+  "page-icon": inShell(
+    <SheetPage title="Page icon">
+      <IconPicker icon="✈️" onPick={NOOP} />
+    </SheetPage>,
     "/page",
   ),
   "page-missing": inShell(createElement(MissingPage), "/page"),

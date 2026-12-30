@@ -135,7 +135,7 @@ export const SHOTS = [
     ...CONFLICT,
     click: CHOOSE,
   },
-  ...["menu", "move", "parent"].flatMap((name) => [
+  ...["menu", "move", "parent", "icon"].flatMap((name) => [
     { name: `page-${name}`, width: 1440, height: 900, modal: true },
     {
       name: `page-${name}-phone`,
