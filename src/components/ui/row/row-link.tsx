@@ -6,7 +6,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { MouseEventHandler } from "react";
 
-import { Chip } from "@/components/ui/chip/chip";
+import { Chip, type ChipTone } from "@/components/ui/chip/chip";
 
 /**
  * Renders a row that is a link.
@@ -18,6 +18,7 @@ import { Chip } from "@/components/ui/chip/chip";
  * @param props.quiet - Whether to draw the label in the quieter colour, for a stand-in such as "Untitled".
  * @param props.trailing - A short text at the end.
  * @param props.badge - A short state, such as "Not published", before it.
+ * @param props.badgeTone - How the state is coloured.
  * @param props.onClick - Called when it is followed, for a screen that opens it without loading a page.
  * @returns The list item.
  * @example
@@ -31,6 +32,7 @@ export const RowLink = ({
   quiet = false,
   trailing,
   badge,
+  badgeTone = "accent",
   onClick,
 }: {
   href: string;
@@ -40,6 +42,7 @@ export const RowLink = ({
   quiet?: boolean;
   trailing?: string;
   badge?: string;
+  badgeTone?: ChipTone;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }) => (
   <li>
@@ -60,7 +63,7 @@ export const RowLink = ({
       >
         {label}
       </span>
-      {badge && <Chip tone="accent">{badge}</Chip>}
+      {badge && <Chip tone={badgeTone}>{badge}</Chip>}
       {trailing && <span className="text-muted-foreground shrink-0 text-[13px]">{trailing}</span>}
     </a>
   </li>

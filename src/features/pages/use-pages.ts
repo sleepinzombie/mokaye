@@ -12,6 +12,7 @@ import { preparePages } from "@/features/pages/prepare";
 import { editedLabel } from "@/lib/pages/edited";
 import { listPages } from "@/lib/pages/list-pages";
 import { PAGES_FOLDER } from "@/lib/pages/page-path";
+import { needsChoice } from "@/lib/merge/conflicts";
 import { getDatabase } from "@/lib/store/db";
 
 /** What the list screen shows. */
@@ -31,12 +32,16 @@ const readPages = async (): Promise<Pages> => {
   const waiting = await db.files.filter((file) => file.dirty).count();
   const changed = new Set(files.filter((file) => file.dirty).map((file) => file.path));
   const now = new Date();
+  const conflicted = new Set(
+    files.filter((file) => needsChoice(file.content ?? "")).map((file) => file.path),
+  );
   const rows = listPages(files).map(({ id, path, title, icon, updated }) => ({
     id,
     title,
     icon,
     edited: editedLabel(updated, now),
     unpublished: changed.has(path),
+    needsChoice: conflicted.has(path),
   }));
   return { rows, waiting };
 };

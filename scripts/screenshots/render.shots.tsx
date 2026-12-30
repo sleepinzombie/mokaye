@@ -84,7 +84,13 @@ import { DEFAULT_ACCENT, THEMES, type ThemeName, type Width } from "@/lib/theme/
 
 import { ComponentsGallery } from "./gallery";
 import { LOGIN, PULL_TARGET, REPOS } from "./fixtures";
-import { PAGE_FILE, PAGE_ROWS, PAGE_TITLE, UNPUBLISHED_ROWS } from "./page-fixtures";
+import {
+  CONFLICTED_ROWS,
+  PAGE_FILE,
+  PAGE_ROWS,
+  PAGE_TITLE,
+  UNPUBLISHED_ROWS,
+} from "./page-fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
 import { SYNC_STATES } from "./sync-fixtures";
 
@@ -341,6 +347,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     />,
     "/",
   ),
+  "pages-conflict": inShell(<PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
   "pages-unmerged": inShell(
     <PagesView
       pages={UNPUBLISHED_ROWS}
