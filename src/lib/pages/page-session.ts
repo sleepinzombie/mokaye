@@ -8,7 +8,7 @@ import { conflictsIn, settleConflict, type Conflict, type Keep } from "@/lib/mer
 import type { MokayeDatabase } from "@/lib/store/db";
 
 import { locateFile } from "./find-page";
-import { setFrontMatter, splitPage } from "./front-matter";
+import { readFrontMatter, setFrontMatter, splitPage } from "./front-matter";
 import { mergeEdit } from "./merge-edit";
 import { savePage, type PageEdit } from "./save-page";
 import { pageTimestamp } from "./timestamp";
@@ -171,6 +171,24 @@ const schedule = (session: PageSession): void => {
 export const editPage = (session: PageSession, text: string): void => {
   if (text === session.current) return;
   session.current = text;
+  schedule(session);
+};
+
+/**
+ * Sets a front matter key that the screen has no field for, such as the page's place in the tree. An empty value is
+ * only written where the key already is.
+ * @param session - The open page.
+ * @param key - The key.
+ * @param value - The value.
+ */
+export const setInPage = (session: PageSession, key: string, value: string): void => {
+  const text = sessionText(session);
+  if (value === "" && readFrontMatter(text).texts[key] === undefined) return;
+  const next = setFrontMatter(text, key, value);
+  if (next === null || next === text) return;
+  session.current = next;
+  // The editor shows only the body, which is unchanged. The Markdown box shows the whole file.
+  session.onReplace(next, session.editor !== null);
   schedule(session);
 };
 

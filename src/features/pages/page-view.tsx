@@ -3,8 +3,11 @@
  * draws what it is given; `use-page.ts` loads the page and saves its edits.
  */
 
+import { Ellipsis } from "lucide-react";
+
 import { TopBar } from "@/components/shell/top-bar";
 import { Button } from "@/components/ui/button/button";
+import { IconButton } from "@/components/ui/icon-button/icon-button";
 import { PublishProblem } from "@/features/pages/publish-problem";
 import { LIST_ADDRESS } from "@/lib/pages/address";
 
@@ -13,8 +16,7 @@ import { LIST_ADDRESS } from "@/lib/pages/address";
  * @param props - The component props.
  * @param props.title - The page's title.
  * @param props.status - Where the page is saved.
- * @param props.source - Whether the plain Markdown is shown instead of the editor.
- * @param props.onToggleSource - Called to switch between the two.
+ * @param props.onMenu - Called to open the page's menu.
  * @param props.publish - Given when the page has changes GitHub does not have.
  * @param props.publish.busy - Whether they are being published.
  * @param props.publish.onPublish - Called to publish them.
@@ -25,16 +27,14 @@ import { LIST_ADDRESS } from "@/lib/pages/address";
 export const PageView = ({
   title,
   status,
-  source,
-  onToggleSource,
+  onMenu,
   publish,
   problem,
   children,
 }: {
   title: string;
   status: string;
-  source: boolean;
-  onToggleSource: () => void;
+  onMenu: () => void;
   publish?: { busy: boolean; onPublish: () => void };
   problem?: string;
   children: React.ReactNode;
@@ -47,14 +47,18 @@ export const PageView = ({
       wideStatus={status === "Not published"}
       actions={
         <>
-          <Button variant="ghost" size="sm" onClick={onToggleSource}>
-            {source ? "Rich editor" : "Source"}
-          </Button>
           {publish && (
             <Button variant="primary" size="sm" busy={publish.busy} onClick={publish.onPublish}>
               Publish
             </Button>
           )}
+          <IconButton
+            icon={Ellipsis}
+            label="Page actions"
+            compact
+            aria-haspopup="dialog"
+            onClick={onMenu}
+          />
         </>
       }
     />

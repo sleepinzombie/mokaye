@@ -17,8 +17,11 @@ export type ButtonSize = "md" | "sm" | "glyph" | "square" | "square-sm";
 /** The corners: most buttons are rounded rectangles, and the capture button is a circle. */
 export type ButtonShape = "rounded" | "round";
 
-/** Where the content sits: together in the middle, or pushed to the two ends across the full width. */
-export type ButtonAlign = "center" | "between";
+/**
+ * Where the content sits: together in the middle, pushed to the two ends across the full width, or at the start of
+ * the full width, as in a menu.
+ */
+export type ButtonAlign = "center" | "between" | "start";
 
 /** What every button has: its layout, its transition and how it looks when it cannot be used. */
 const BASE =
@@ -45,6 +48,7 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
 const ALIGN_CLASSES: Record<ButtonAlign, string> = {
   center: "justify-center",
   between: "w-full justify-between",
+  start: "w-full justify-start",
 };
 
 const SHAPE_CLASSES: Record<ButtonShape, string> = {

@@ -63,6 +63,10 @@ first, by it, then the others with the oldest first; equal values go by `id`. A 
 top level, and where pages are each other's parents, the one with the lowest `id` does, so every device shows the same
 tree and no page is hidden.
 
+Moving a page under another writes its `parent`, and empties its `order` so that it takes its place among its new
+siblings by age. Moving it to the top level leaves `parent` empty. Moving it up or down writes an `order` key to it, and
+to siblings that need one, which then have changes to publish too.
+
 ### Files written by hand
 
 Every key is optional, and a file that is missing some, or has mistakes, still lists and opens:

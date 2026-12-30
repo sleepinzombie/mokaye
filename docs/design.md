@@ -158,12 +158,18 @@ every component and state in all four variants.
 
 The title sits above the text in the same column and scrolls with it (`TitleField`, in the editor's `header`). It is there
 before the editor has loaded, so a new page can be named at once. The formatting toolbar shows only while the cursor is in
-the text. **Source** shows the whole file, front matter included, which is also where broken front matter is fixed: until
-then the title is read only and a notice says why.
+the text.
+
+The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add subpage**, **Move to…**, **Move up**, **Move
+down** and **Show source**. An action that cannot be used is disabled: moving a page with no sibling that way, and
+placing a page that is not stored yet. **Move to…** lists, with a search field, **Top level** and every page except this
+one and those under it. **Show source** shows the whole file, front matter included, which is also where broken front
+matter is fixed: until then the title is read only and a notice says why.
 
 **Publish** appears in the top bar only when the page has changes GitHub does not have, and **Publish all (n)** on the list
 only when something waits. The state is always in words, "Not published", never colour alone. A publish that does not happen
-says why under the top bar, and that the edits are safe.
+says why under the top bar, and that the edits are safe. Publishing a page under one that was never published asks first:
+**Publish both**, or **Only this page**, which other devices show at the top level until its parent arrives.
 
 A page where two devices changed the same words is marked "Needs a choice" in the page list, in place of "Not published",
 and says so under its title, with **Choose**. That opens a `Sheet` with a

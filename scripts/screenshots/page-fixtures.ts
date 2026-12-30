@@ -2,6 +2,7 @@
  * @file Made-up pages for the pictures of the page list and of one page.
  */
 
+import type { MoveTarget } from "@/features/pages/move-picker";
 import type { TreeItem } from "@/lib/pages/tree-item";
 
 /** The pages the list shows, with the odd ones: no icon, no title, a long title and no known date. */
@@ -82,3 +83,18 @@ export const TREE_ROWS: readonly TreeItem[] = (() => {
     old!,
   ];
 })();
+
+/** Where a page can be moved: the tree without it, two levels deep, and where it is now. */
+export const MOVE_TARGETS: readonly MoveTarget[] = [
+  { id: "a", title: "Weekend in the hills", icon: "🏔️", depth: 0, current: true },
+  { id: "b", title: "Recipes to try this winter", icon: "🍲", depth: 1, current: false },
+  { id: "c", title: "Reading list", icon: null, depth: 0, current: false },
+  {
+    id: "d",
+    title: "Everything to sort out before the move, room by room, with who does what",
+    icon: null,
+    depth: 1,
+    current: false,
+  },
+  { id: "e", title: "", icon: null, depth: 2, current: false },
+];

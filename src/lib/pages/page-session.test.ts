@@ -20,6 +20,7 @@ import {
   openSession,
   refreshSession,
   SAVE_DELAY,
+  setInPage,
   settleInPage,
   unsavedEdit,
 } from "./page-session";
@@ -149,6 +150,27 @@ describe("page session", () => {
     put.mockRestore();
     await flushSession(session);
     expect(await stored()).toContain("1st");
+  });
+});
+
+describe("setting a key the screen has no field for", () => {
+  it("stores it with what was typed, and leaves the editor as it is", async () => {
+    const { session, screen, events } = open();
+    screen.body = screen.body.replace("First", "1st");
+    setInPage(session, "parent", "abc");
+    await flushSession(session);
+
+    expect(await stored()).toContain("parent: abc\n");
+    expect(await stored()).toContain("1st line.");
+    expect(events.onReplace).toHaveBeenCalledWith(expect.stringContaining("parent: abc"), true);
+  });
+
+  it("does not add a key only to empty it", async () => {
+    const { session } = open();
+    setInPage(session, "order", "");
+    await flushSession(session);
+
+    expect(await stored()).toBe(PAGE);
   });
 });
 
