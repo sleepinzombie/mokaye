@@ -168,7 +168,8 @@ matter is fixed: until then the title is read only and a notice says why.
 
 **Publish** appears in the top bar only when the page has changes GitHub does not have, and **Publish all (n)** on the list
 only when something waits. The state is always in words, "Not published", never colour alone. A publish that does not happen
-says why under the top bar, and that the edits are safe.
+says why under the top bar, and that the edits are safe. Publishing a page under one that was never published asks first:
+**Publish both**, or **Only this page**, which other devices show at the top level until its parent arrives.
 
 A page where two devices changed the same words is marked "Needs a choice" in the page list, in place of "Not published",
 and says so under its title, with **Choose**. That opens a `Sheet` with a

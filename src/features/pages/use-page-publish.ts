@@ -21,6 +21,8 @@ import { getDatabase } from "@/lib/store/db";
 export const usePagePublish = (session: PageSession, path: string) => {
   const [state, setState] = useState<"new" | "waiting" | "published">("new");
   const { busy, problem, publish } = usePublish();
+  // The pages above this one that would have to go with it, while the owner is asked.
+  const [parents, setParents] = useState<string[] | null>(null);
 
   useEffect(() => {
     /**
@@ -35,12 +37,29 @@ export const usePagePublish = (session: PageSession, path: string) => {
   }, [path]);
 
   /**
-   * Stores what is on screen, then publishes this page.
+   * Stores what is on screen, then publishes this page, asking first when the page above it was never published.
    */
   const onPublish = async (): Promise<void> => {
     await flushSession(session);
-    await publish([session.path]);
+    const { unpublishedParents } = await import("@/lib/pages/arrange");
+    const above = await unpublishedParents(getDatabase(), session.path);
+    if (above.length > 0) setParents(above);
+    else await publish([session.path]);
   };
+
+  /**
+   * Publishes once the owner has chosen what goes with the page.
+   * @param above - The pages above it to publish too.
+   */
+  const send = (above: readonly string[]): void => {
+    setParents(null);
+    void publish([session.path, ...above]);
+  };
+
+  /**
+   * Publishes nothing.
+   */
+  const dismiss = (): void => setParents(null);
 
   /**
    * Starts publishing from the button.
@@ -51,5 +70,6 @@ export const usePagePublish = (session: PageSession, path: string) => {
     status: { new: "", waiting: "Not published", published: "Published" }[state],
     publish: state === "waiting" || busy ? { busy, onPublish: press } : undefined,
     problem,
+    ask: parents && { parents, onSend: send, onClose: dismiss },
   };
 };

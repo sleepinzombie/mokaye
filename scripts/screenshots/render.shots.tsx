@@ -96,6 +96,7 @@ import { Sheet } from "@/components/ui/sheet/sheet";
 import { MovePicker } from "@/features/pages/move-picker";
 import { PageMenu } from "@/features/pages/page-menu";
 import { PageView } from "@/features/pages/page-view";
+import { ParentPrompt } from "@/features/pages/parent-prompt";
 import { PagesView } from "@/features/pages/pages-view";
 import { SourceView } from "@/features/pages/source-view";
 import { ChooseScreen } from "@/features/repo-setup/choose-screen";
@@ -439,6 +440,13 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     <SheetPage title="Move to">
       <MovePicker targets={MOVE_TARGETS} atTop={false} onPick={NOOP} />
     </SheetPage>,
+    "/page",
+  ),
+  "page-parent": inShell(
+    <PageView title={PAGE_TITLE} status="Saved on this device" onMenu={NOOP}>
+      <SourceView text={PAGE_FILE} onChange={NOOP} />
+      <ParentPrompt parents={["pages/parent.md"]} onSend={NOOP} onClose={NOOP} />
+    </PageView>,
     "/page",
   ),
   "page-missing": inShell(createElement(MissingPage), "/page"),

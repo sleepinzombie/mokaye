@@ -8,7 +8,7 @@ import { useState } from "react";
 
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import { LazyConflictBanner } from "@/features/pages/lazy-conflict-banner";
-import { LazyPageActionsSheet } from "@/features/pages/lazy-page-sheets";
+import { LazyPageActionsSheet, LazyParentPrompt } from "@/features/pages/lazy-page-sheets";
 import { PageHeader } from "@/features/pages/page-header";
 import { PageView } from "@/features/pages/page-view";
 import { SourceView } from "@/features/pages/source-view";
@@ -27,7 +27,7 @@ import { splitPage } from "@/lib/pages/front-matter";
 export const OpenPage = ({ page }: { page: FoundPage }) => {
   const { frame, session, text, revision, latest, title, readable, source, saveFailed, ...on } =
     useOpenPage(page);
-  const { status, publish, problem } = usePagePublish(session, page.path);
+  const { status, publish, problem, ask } = usePagePublish(session, page.path);
   const [menu, setMenu] = useState(false);
   const conflicts = hasConflicts(latest) && <LazyConflictBanner text={latest} onKeep={on.settle} />;
 
@@ -73,6 +73,7 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
           onClose={() => setMenu(false)}
         />
       )}
+      {ask && <LazyParentPrompt {...ask} />}
     </div>
   );
 };
