@@ -14,9 +14,9 @@ import type { RunningEditor } from "@/components/editor/start-editor";
 /**
  * Creates an editor in a host element and tells the caller about its edits and its state.
  *
- * Changing `initialMarkdown` creates a new editor, so a caller must hand it the text once and keep
- * the latest text elsewhere instead of feeding changes back in.
- * @param initialMarkdown - The Markdown to open.
+ * The text is asked for each time an editor is created, so an editor made again, after a change of `revision` or a
+ * hot reload in development, opens the text as it is then and not as it was at first.
+ * @param initialMarkdown - Gives the Markdown to open.
  * @param onChange - Called with the full Markdown after every edit.
  * @param revision - Raised to create a new editor for a text it has held before.
  * @returns The ref for the element that holds the editor, the editor once it is ready, and its
@@ -26,17 +26,19 @@ import type { RunningEditor } from "@/components/editor/start-editor";
  * // <div ref={rootRef} />, with a toolbar that takes editor.crepe and state.
  */
 export const useCrepeEditor = (
-  initialMarkdown: string,
+  initialMarkdown: () => string,
   onChange: (markdown: string) => void,
   revision = 0,
 ) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
+  const initialRef = useRef(initialMarkdown);
   const [editor, setEditor] = useState<RunningEditor | null>(null);
   const [state, setState] = useState<EditorState | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onChange;
+    initialRef.current = initialMarkdown;
   });
 
   useEffect(() => {
@@ -60,7 +62,7 @@ export const useCrepeEditor = (
     };
     const started = import("@/components/editor/start-editor").then(async ({ startEditor }) => {
       if (!active) return null;
-      const running = await startEditor(root, initialMarkdown, { onEdit, onState });
+      const running = await startEditor(root, initialRef.current(), { onEdit, onState });
       if (active) setEditor(running);
       return running;
     });
@@ -70,7 +72,7 @@ export const useCrepeEditor = (
       setState(null);
       void started.then((running) => running?.stop());
     };
-  }, [initialMarkdown, revision]);
+  }, [revision]);
 
   return { rootRef, editor, state };
 };

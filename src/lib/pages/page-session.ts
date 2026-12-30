@@ -20,7 +20,11 @@ export const SAVE_DELAY = 300;
  * The editor that shows the page's text. It reports an edit a moment after it is made, so the session reads the
  * text itself before it saves or replaces anything.
  */
-export type TextEditor = { read: () => string; show: (body: string) => boolean };
+export type TextEditor = {
+  /** Gives the text it holds, or `null` when it can no longer be read. */
+  read: () => string | null;
+  show: (body: string) => boolean;
+};
 
 /** What a session tells the screen. */
 export type SessionEvents = {
@@ -67,9 +71,8 @@ export const openSession = (
  * @param session - The open page.
  */
 const pull = (session: PageSession): void => {
-  if (session.editor) {
-    session.current = splitPage(session.current).front + session.editor.read();
-  }
+  const body = session.editor?.read() ?? null;
+  if (body !== null) session.current = splitPage(session.current).front + body;
 };
 
 /**

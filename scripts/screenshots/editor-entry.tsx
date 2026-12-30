@@ -29,7 +29,7 @@ if (!root) {
 const PAGE = (
   <PageView title={PAGE_TITLE} status="Saved on this device" source={false} onToggleSource={IGNORE}>
     <MarkdownEditor
-      initialMarkdown={PAGE_BODY}
+      initialMarkdown={() => PAGE_BODY}
       onChange={IGNORE}
       header={
         <TitleField value={PAGE_TITLE} placeholder="Untitled" onChange={IGNORE} onEnter={IGNORE} />
@@ -42,7 +42,7 @@ const PAGE = (
 const CONFLICTED = (
   <PageView title={PAGE_TITLE} status="Not published" source={false} onToggleSource={IGNORE}>
     <MarkdownEditor
-      initialMarkdown={CONFLICT_PAGE}
+      initialMarkdown={() => CONFLICT_PAGE}
       onChange={IGNORE}
       header={
         <>
@@ -67,7 +67,7 @@ createRoot(root).render(
       PAGE
     ) : (
       <MarkdownEditor
-        initialMarkdown={root.dataset.page === "menu" ? EDITOR_MENU_PAGE : EDITOR_PAGE}
+        initialMarkdown={() => (root.dataset.page === "menu" ? EDITOR_MENU_PAGE : EDITOR_PAGE)}
         onChange={IGNORE}
       />
     )}

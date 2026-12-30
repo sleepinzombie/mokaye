@@ -23,10 +23,10 @@ const Toolbar = dynamic(
 /**
  * Renders the editor and its toolbar.
  *
- * Changing `initialMarkdown` or `revision` creates a new editor, so a parent must hand it the text once and keep
- * the latest text elsewhere instead of feeding changes back in.
+ * Changing `revision` creates a new editor. It opens what `initialMarkdown` gives at that moment, so a parent keeps
+ * the latest text and hands it over there, instead of feeding changes back in.
  * @param props - The component props.
- * @param props.initialMarkdown - The Markdown to open.
+ * @param props.initialMarkdown - Gives the Markdown to open, asked each time an editor is created.
  * @param props.revision - Raised to open the text again.
  * @param props.header - What sits above the text and scrolls with it, such as the page's title.
  * @param props.onChange - Called with the full Markdown after every edit.
@@ -41,7 +41,7 @@ export const MarkdownEditor = ({
   onChange,
   onReady,
 }: {
-  initialMarkdown: string;
+  initialMarkdown: () => string;
   revision?: number;
   header?: ReactNode;
   onChange: (markdown: string) => void;

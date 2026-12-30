@@ -65,14 +65,17 @@ export const startEditor = async (
   };
   document.addEventListener("selectionchange", refresh);
 
+  const handle = handleOf(crepe, initialMarkdown);
+
   /**
    * Removes the editor.
    */
   const stop = async (): Promise<void> => {
+    handle.release();
     cancelAnimationFrame(frame);
     document.removeEventListener("selectionchange", refresh);
     await crepe.destroy();
     host.remove();
   };
-  return { crepe, handle: handleOf(crepe, initialMarkdown), stop };
+  return { crepe, handle, stop };
 };
