@@ -33,6 +33,7 @@
     "@milkdown/crepe": "^7.27.0",
     "@milkdown/kit": "^7.27.0",
     "dexie": "^4.4.7",
+    "fractional-indexing": "^4.0.0",
     "geist": "^1.10.0",
     "iron-session": "9.1.1",
     "lucide-react": "^1.96.0",
