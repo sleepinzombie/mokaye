@@ -13,7 +13,8 @@ import { MovePicker } from "@/features/pages/move-picker";
 import { PageMenu } from "@/features/pages/page-menu";
 import { goTo, pageAddress } from "@/lib/pages/address";
 import { readArrangement, writeOrders, type Arrangement } from "@/lib/pages/arrange";
-import { flushSession, setInPage, type PageSession } from "@/lib/pages/page-session";
+import { readFrontMatter } from "@/lib/pages/front-matter";
+import { flushSession, sessionText, setInPage, type PageSession } from "@/lib/pages/page-session";
 import { reorder } from "@/lib/pages/place";
 import { getDatabase } from "@/lib/store/db";
 
@@ -68,6 +69,7 @@ export const PageActionsSheet = ({
 }) => {
   const [place, setPlace] = useState<Arrangement | null>(null);
   const [moving, setMoving] = useState(false);
+  const { readable } = readFrontMatter(sessionText(session));
 
   useEffect(() => {
     // What is on screen is stored first, so the tree read here has it.
@@ -98,6 +100,7 @@ export const PageActionsSheet = ({
         />
       ) : (
         <PageMenu
+          readable={readable}
           canAdd={place !== null}
           canUp={place !== null && place.at > 0}
           canDown={place !== null && place.at < place.siblings.length - 1}

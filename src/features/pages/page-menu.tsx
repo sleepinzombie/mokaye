@@ -14,6 +14,8 @@ export type PageActions = {
   /** Whether there is a sibling before it, and one after it. */
   canUp: boolean;
   canDown: boolean;
+  /** Whether the details at the top of the file can be changed, which they cannot while they have a mistake. */
+  readable: boolean;
   /** Whether the plain Markdown is on screen. */
   source: boolean;
   onAddSubpage: () => void;
@@ -31,9 +33,19 @@ export type PageActions = {
 export const PageMenu = (props: PageActions) => {
   const items = [
     { label: "Add subpage", icon: FilePlus2, press: props.onAddSubpage, off: !props.canAdd },
-    { label: "Move to…", icon: FolderInput, press: props.onMove, off: !props.canAdd },
-    { label: "Move up", icon: ArrowUp, press: props.onUp, off: !props.canUp },
-    { label: "Move down", icon: ArrowDown, press: props.onDown, off: !props.canDown },
+    {
+      label: "Move to…",
+      icon: FolderInput,
+      press: props.onMove,
+      off: !props.canAdd || !props.readable,
+    },
+    { label: "Move up", icon: ArrowUp, press: props.onUp, off: !props.canUp || !props.readable },
+    {
+      label: "Move down",
+      icon: ArrowDown,
+      press: props.onDown,
+      off: !props.canDown || !props.readable,
+    },
     {
       label: props.source ? "Show the editor" : "Show source",
       icon: props.source ? PenLine : CodeXml,

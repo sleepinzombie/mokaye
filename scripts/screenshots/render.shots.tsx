@@ -423,6 +423,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "page-menu": inShell(
     <SheetPage title="Page actions">
       <PageMenu
+        readable
         canAdd
         canUp
         canDown={false}

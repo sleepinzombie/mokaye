@@ -162,7 +162,7 @@ the text.
 
 The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add subpage**, **Move to…**, **Move up**, **Move
 down** and **Show source**. An action that cannot be used is disabled: moving a page with no sibling that way, and
-placing a page that is not stored yet. **Move to…** lists, with a search field, **Top level** and every page except this
+placing a page that is not stored yet, or whose front matter is broken. **Move to…** lists, with a search field, **Top level** and every page except this
 one and those under it. **Show source** shows the whole file, front matter included, which is also where broken front
 matter is fixed: until then the title is read only and a notice says why.
 
