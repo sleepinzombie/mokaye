@@ -41,7 +41,7 @@ export const PageView = ({
 }) => (
   <div className="flex min-h-0 flex-1 flex-col">
     <TopBar
-      breadcrumb={["Pages", title || "Untitled"]}
+      breadcrumb={["Library", title || "Untitled"]}
       back={LIST_ADDRESS}
       status={status}
       wideStatus={status === "Not published"}

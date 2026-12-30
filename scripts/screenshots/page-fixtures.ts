@@ -2,10 +2,10 @@
  * @file Made-up pages for the pictures of the page list and of one page.
  */
 
-import type { PageRow } from "@/features/pages/pages-view";
+import type { TreeItem } from "@/lib/pages/tree-item";
 
 /** The pages the list shows, with the odd ones: no icon, no title, a long title and no known date. */
-export const PAGE_ROWS: readonly PageRow[] = [
+const FLAT: readonly Omit<TreeItem, "children">[] = [
   { id: "a1b2c3d4e5", title: "Weekend in the hills", icon: "🏔️", edited: "14:05" },
   { id: "b1b2c3d4e5", title: "Reading list", icon: null, edited: "09:30" },
   { id: "c1b2c3d4e5", title: "", icon: null, edited: "Yesterday" },
@@ -19,6 +19,9 @@ export const PAGE_ROWS: readonly PageRow[] = [
   { id: "f1b2c3d4e5", title: "Bike repairs", icon: "🚲", edited: "18 Nov 2025" },
   { id: "g1b2c3d4e5", title: "notes from an old folder", icon: null, edited: "" },
 ];
+
+/** The pages as a list without subpages. */
+export const PAGE_ROWS: readonly TreeItem[] = FLAT.map((row) => ({ ...row, children: [] }));
 
 /** The title of the page the page views open. */
 export const PAGE_TITLE = "Weekend in the hills";
@@ -53,13 +56,29 @@ updated: 2026-12-26T14:05:45+04:00
 ${PAGE_BODY}`;
 
 /** The pages with two that have changes to publish. */
-export const UNPUBLISHED_ROWS: readonly PageRow[] = PAGE_ROWS.map((row, index) => ({
+export const UNPUBLISHED_ROWS: readonly TreeItem[] = PAGE_ROWS.map((row, index) => ({
   ...row,
   unpublished: index < 2,
 }));
 
 /** The same pages when two of them wait for a choice, one of those unpublished too. */
-export const CONFLICTED_ROWS: readonly PageRow[] = UNPUBLISHED_ROWS.map((row, index) => ({
+export const CONFLICTED_ROWS: readonly TreeItem[] = UNPUBLISHED_ROWS.map((row, index) => ({
   ...row,
   needsChoice: index === 1 || index === 4,
 }));
+
+/** The same pages as a tree: two branches, one of them two levels deep, and a long title under a page. */
+export const TREE_ROWS: readonly TreeItem[] = (() => {
+  const [trip, reading, untitled, recipes, move, bike, old] = CONFLICTED_ROWS;
+  return [
+    {
+      ...trip!,
+      children: [
+        { ...recipes!, children: [] },
+        { ...bike!, children: [] },
+      ],
+    },
+    { ...reading!, children: [{ ...move!, children: [{ ...untitled!, children: [] }] }] },
+    old!,
+  ];
+})();

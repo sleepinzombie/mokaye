@@ -78,6 +78,9 @@ The `pages` budget went up from 239 to 245 KB of JavaScript, and Settings from 2
 top bar now says where the edits are, so what draws and reads that is on every screen. The panel it opens and the reminder
 are still loaded only when shown.
 
+For the page tree, sign-in went up to 235 KB, `pages` to 253, the editor to 662 and Settings to 244. The list became a
+tree, and on wide screens the sidebar shows it on every screen. A phone does not download the sidebar's tree.
+
 What the first baseline showed:
 
 - Both Geist faces are preloaded on every page, through `Link` headers, though Geist Mono (70 KB) is only drawn for

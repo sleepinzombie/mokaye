@@ -171,6 +171,12 @@ card per place: each version with its device and time, **Keep this one**, and **
 comments are drawn as short labels, and the versions stay editable. An update the editor cannot take in place, such as
 markers appearing in a table, opens the editor again from the text.
 
+## Library
+
+The pages show as a tree, in the Library and, from `lg`, in the sidebar. Each level is a list inside its page's row, with
+a button before the link to fold it, which the device remembers. A list without subpages keeps no room for the buttons.
+The sidebar's tree is downloaded only on a screen wide enough to have a sidebar.
+
 ## Sync status
 
 Every top bar ends with a pill saying where the edits are, the most pressing first: Publishing, Sign in, Offline with a

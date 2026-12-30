@@ -16,6 +16,12 @@ export type PageSummary = {
   icon: string | null;
   /** When it was last edited, in milliseconds since 1970, or `null` when the page does not say. */
   updated: number | null;
+  /** The id of the page it sits under, or an empty string. */
+  parent: string;
+  /** Its place among its siblings, or an empty string when it was never given one. */
+  order: string;
+  /** When it was made, in milliseconds since 1970, or `null` when the page does not say. */
+  created: number | null;
 };
 
 /** The parts of a stored file that listing needs. `null` content is a file deleted on this device. */
@@ -46,6 +52,9 @@ const readPage = (path: string, content: string): Read => {
     title: texts.title ?? fallbackTitle(path, splitPage(content).body),
     icon: texts.icon?.trim() || null,
     updated: Date.parse(texts.updated ?? "") || null,
+    parent: texts.parent?.trim() ?? "",
+    order: texts.order?.trim() ?? "",
+    created: Date.parse(texts.created ?? "") || null,
     ownId: texts.id?.trim() ?? "",
   };
 };

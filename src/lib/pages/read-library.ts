@@ -1,0 +1,47 @@
+/**
+ * @file Reads the pages on this device as a tree, with what each row shows.
+ */
+
+import { needsChoice } from "@/lib/merge/conflicts";
+import type { MokayeDatabase } from "@/lib/store/db";
+
+import { editedLabel } from "./edited";
+import { listPages } from "./list-pages";
+import { PAGES_FOLDER } from "./page-path";
+import { pageTree, type PageNode } from "./tree";
+import type { TreeItem } from "./tree-item";
+
+/** What the list screen and the sidebar show. */
+export type Library = {
+  items: TreeItem[];
+  /** How many files have changes GitHub does not have, pages and others. */
+  waiting: number;
+};
+
+/**
+ * Reads the pages.
+ * @param db - The database.
+ * @param now - The time, to say when each page was edited.
+ * @returns The tree and how much waits to be published.
+ */
+export const readLibrary = async (db: MokayeDatabase, now: Date = new Date()): Promise<Library> => {
+  const files = await db.files.where("path").startsWith(PAGES_FOLDER).toArray();
+  const waiting = await db.files.filter((file) => file.dirty).count();
+  const byPath = new Map(files.map((file) => [file.path, file]));
+  /**
+   * Turns branches of the tree into rows.
+   * @param nodes - The branches.
+   * @returns The rows.
+   */
+  const rows = (nodes: readonly PageNode[]): TreeItem[] =>
+    nodes.map(({ page: { id, path, title, icon, updated }, children }) => ({
+      id,
+      title,
+      icon,
+      edited: editedLabel(updated, now),
+      unpublished: byPath.get(path)?.dirty ?? false,
+      needsChoice: needsChoice(byPath.get(path)?.content ?? ""),
+      children: rows(children),
+    }));
+  return { items: rows(pageTree(listPages(files))), waiting };
+};
