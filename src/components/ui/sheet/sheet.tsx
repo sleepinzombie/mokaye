@@ -6,7 +6,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, type ReactNode } from "react";
 
 import { IconButton } from "@/components/ui/icon-button/icon-button";
 
@@ -31,10 +31,13 @@ export const Sheet = ({
 }) => {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
+  // A new `onClose` on a later render must not reopen the dialog, which would move focus back to the panel.
+  const close = useEffectEvent(onClose);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
+    const opener = document.activeElement;
     if (!dialog.open) dialog.showModal();
     // The panel itself takes focus, not its first button, so nothing looks chosen before a key is pressed.
     dialog.focus();
@@ -44,14 +47,16 @@ export const Sheet = ({
      * @param event - The press.
      */
     const outside = (event: MouseEvent): void => {
-      if (event.target === dialog) onClose();
+      if (event.target === dialog) close();
     };
     dialog.addEventListener("click", outside);
     return () => {
       dialog.removeEventListener("click", outside);
       dialog.close();
+      // The dialog is already off the page here, so the browser cannot give focus back by itself.
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <dialog
