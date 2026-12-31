@@ -85,6 +85,9 @@ export const TREE_ROWS: readonly TreeItem[] = (() => {
 })();
 
 /** Where a page can be moved: the tree without it, two levels deep, and where it is now. */
+/** Two pages marked as favourites, one of them a subpage in the tree. */
+export const FAVOURITE_ROWS: readonly TreeItem[] = [PAGE_ROWS[0]!, PAGE_ROWS[3]!];
+
 export const MOVE_TARGETS: readonly MoveTarget[] = [
   { id: "a", title: "Weekend in the hills", icon: "🏔️", depth: 0, current: true },
   { id: "b", title: "Recipes to try this winter", icon: "🍲", depth: 1, current: false },

@@ -2,7 +2,7 @@
  * @file The Library: every page on this device as a tree, and the button that starts a new one. It only draws what it is given; `use-pages.ts` reads the pages.
  */
 
-import { PageTree } from "@/components/page-tree";
+import { PageLists } from "@/components/page-lists";
 import { TopBar } from "@/components/shell/top-bar";
 import { PagesActions, type PublishAll } from "@/features/pages/pages-actions";
 import { PublishProblem } from "@/features/pages/publish-problem";
@@ -12,6 +12,7 @@ import type { TreeItem } from "@/lib/pages/tree-item";
  * Renders the list of pages.
  * @param props - The component props.
  * @param props.pages - The pages at the top of the tree.
+ * @param props.favourites - The favourite pages.
  * @param props.onNew - Called to start a new page.
  * @param props.onOpen - Called with a page's id to open it.
  * @param props.folded - The pages whose subpages are folded away.
@@ -22,6 +23,7 @@ import type { TreeItem } from "@/lib/pages/tree-item";
  */
 export const PagesView = ({
   pages,
+  favourites = [],
   onNew,
   onOpen,
   folded = new Set(),
@@ -30,6 +32,7 @@ export const PagesView = ({
   problem,
 }: {
   pages: readonly TreeItem[];
+  favourites?: readonly TreeItem[];
   onNew: () => void;
   onOpen: (id: string) => void;
   folded?: ReadonlySet<string>;
@@ -46,7 +49,14 @@ export const PagesView = ({
           No pages yet. Start one with New page.
         </p>
       ) : (
-        <PageTree items={pages} label="Pages" folded={folded} onToggle={onToggle} onOpen={onOpen} />
+        <PageLists
+          items={pages}
+          favourites={favourites}
+          label="Pages"
+          folded={folded}
+          onToggle={onToggle}
+          onOpen={onOpen}
+        />
       )}
     </div>
   </div>

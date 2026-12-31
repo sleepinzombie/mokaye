@@ -38,7 +38,7 @@ vi.mock("next/navigation", async (importOriginal) => ({
 }));
 
 // The tree the sidebar shows, which the real hook reads from the device. Without one there is none.
-const tree = vi.hoisted(() => ({ current: null as null | object[] }));
+const tree = vi.hoisted(() => ({ current: null as null | object }));
 
 vi.mock("@/hooks/use-sidebar-tree", () => ({
   /**
@@ -119,6 +119,7 @@ import {
   CONFLICTED_ROWS,
   MOVE_TARGETS,
   TREE_ROWS,
+  FAVOURITE_ROWS,
   PAGE_FILE,
   PAGE_ROWS,
   PAGE_TITLE,
@@ -399,6 +400,12 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "pages-tree": withTree(() =>
     inShell(<PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
   ),
+  "pages-favourites": withTree(() =>
+    inShell(
+      <PagesView pages={TREE_ROWS} favourites={FAVOURITE_ROWS} onNew={NOOP} onOpen={NOOP} />,
+      "/",
+    ),
+  ),
   "pages-conflict": inShell(<PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
   "pages-unmerged": inShell(
     <PagesView
@@ -424,6 +431,8 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "page-menu": inShell(
     <SheetPage title="Page actions">
       <PageMenu
+        favourite={false}
+        onFavourite={NOOP}
         readable
         hasIcon
         onIcon={NOOP}
@@ -486,7 +495,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
  * @returns The HTML.
  */
 const withTree = (draw: () => string): string => {
-  tree.current = [...TREE_ROWS];
+  tree.current = { items: [...TREE_ROWS], favourites: [...FAVOURITE_ROWS], waiting: 0 };
   try {
     return draw();
   } finally {

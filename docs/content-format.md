@@ -15,6 +15,18 @@ format: 1
 `format` is a positive whole number. The file may hold other settings beside it; readers ignore keys they do not
 know and keep them when they rewrite the file.
 
+`favourites` lists the ids of the favourite pages, in the order they were added:
+
+```yaml
+format: 1
+favourites:
+  - k3f9x2a7qd
+```
+
+The app writes only the lines of that key, and leaves an empty list behind when the last favourite is taken out. When
+two devices change the list, the merge keeps what either added and drops what either took out. An id with no page on
+the device is not shown.
+
 ## What the app does with a version
 
 | Marker                                      | State       | The app                                          |

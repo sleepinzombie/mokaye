@@ -88,6 +88,8 @@ export const SHOTS = [
   { name: "pages-unpublished-phone", file: "pages-unpublished", width: 390, height: 844 },
   { name: "pages-tree", width: 1440, height: 900 },
   { name: "pages-tree-phone", file: "pages-tree", width: 390, height: 844 },
+  { name: "pages-favourites", width: 1440, height: 900 },
+  { name: "pages-favourites-phone", file: "pages-favourites", width: 390, height: 844 },
   { name: "pages-conflict", width: 1440, height: 900 },
   { name: "pages-conflict-phone", file: "pages-conflict", width: 390, height: 844 },
   { name: "pages-unmerged-phone", file: "pages-unmerged", width: 390, height: 844 },

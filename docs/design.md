@@ -162,7 +162,8 @@ the text.
 
 A page with an icon shows it above the title, and pressing it changes it.
 
-The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add icon** or **Change icon**, **Add subpage**,
+The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add to favourites**
+or **Remove from favourites**, **Add icon** or **Change icon**, **Add subpage**,
 **Move to…**, **Move up**, **Move down** and **Show source**. An action that cannot be used is disabled: moving a page
 with no sibling that way, placing a page that is not stored yet, and changing a page whose front matter is broken. The
 icon choice takes an emoji typed or pasted from the device's keyboard, offers a few, and removes the icon; no emoji
@@ -186,6 +187,9 @@ markers appearing in a table, opens the editor again from the text.
 The pages show as a tree, in the Library and, from `lg`, in the sidebar. Each level is a list inside its page's row, with
 a button before the link to fold it, which the device remembers. A list without subpages keeps no room for the buttons.
 The sidebar's tree is downloaded only on a screen wide enough to have a sidebar.
+
+Favourite pages are also listed flat above the tree, under **Favourites**, with the tree then headed **All pages**. With
+no favourite there are no headings.
 
 ## Sync status
 

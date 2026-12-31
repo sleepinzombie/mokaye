@@ -5,58 +5,20 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Sheet } from "@/components/ui/sheet/sheet";
 import { startDraft } from "@/features/pages/draft";
 import { IconPicker } from "@/features/pages/icon-picker";
 import { MovePicker } from "@/features/pages/move-picker";
+import { choose, move, step } from "@/features/pages/page-actions";
 import { PageMenu } from "@/features/pages/page-menu";
+import { usePagePlace } from "@/features/pages/use-page-place";
 import { goTo, pageAddress } from "@/lib/pages/address";
-import { readArrangement, writeOrders, type Arrangement } from "@/lib/pages/arrange";
 import { readFrontMatter } from "@/lib/pages/front-matter";
-import { flushSession, sessionText, setInPage, type PageSession } from "@/lib/pages/page-session";
-import { reorder } from "@/lib/pages/place";
+import { sessionText, type PageSession } from "@/lib/pages/page-session";
+import { saveFavourite } from "@/lib/pages/set-favourite";
 import { getDatabase } from "@/lib/store/db";
-
-/**
- * Moves the open page one place among its siblings, giving keys to the others that need one.
- * @param session - The open page.
- * @param place - Where it is.
- * @param by - `-1` for up, `1` for down.
- */
-const step = async (session: PageSession, place: Arrangement, by: -1 | 1): Promise<void> => {
-  const keys = reorder(place, by);
-  const own = keys.get(place.id);
-  keys.delete(place.id);
-  const others = new Map(
-    place.siblings.flatMap(({ id, path }) => (keys.has(id) ? [[path, keys.get(id)!]] : [])),
-  );
-  if (own !== undefined) setInPage(session, "order", own);
-  await writeOrders(getDatabase(), others);
-  await flushSession(session);
-};
-
-/**
- * Puts the open page under another, or at the top level. It takes its place among the pages there by age.
- * @param session - The open page.
- * @param parent - The new parent's id, or an empty string.
- */
-const move = async (session: PageSession, parent: string): Promise<void> => {
-  setInPage(session, "parent", parent);
-  setInPage(session, "order", "");
-  await flushSession(session);
-};
-
-/**
- * Gives the open page an icon, or takes its icon away.
- * @param session - The open page.
- * @param icon - An emoji, or an empty string.
- */
-const choose = async (session: PageSession, icon: string): Promise<void> => {
-  setInPage(session, "icon", icon);
-  await flushSession(session);
-};
 
 const TITLES = { actions: "Page actions", move: "Move to", icon: "Page icon" };
 
@@ -83,17 +45,10 @@ export const PageActionsSheet = ({
   onToggleSource: () => void;
   onClose: () => void;
 }) => {
-  const [place, setPlace] = useState<Arrangement | null>(null);
+  const { place, favourite } = usePagePlace(session);
   const [view, setView] = useState<keyof typeof TITLES>(start);
   const { readable, texts } = readFrontMatter(sessionText(session));
   const icon = texts.icon?.trim() || null;
-
-  useEffect(() => {
-    // What is on screen is stored first, so the tree read here has it.
-    void flushSession(session)
-      .then(() => readArrangement(getDatabase(), session.path))
-      .then(setPlace);
-  }, [session]);
 
   /**
    * Does something and closes the menu.
@@ -121,6 +76,8 @@ export const PageActionsSheet = ({
       )}
       {view === "actions" && (
         <PageMenu
+          favourite={favourite}
+          onFavourite={() => run(() => saveFavourite(getDatabase(), place!.id, !favourite))}
           readable={readable}
           hasIcon={icon !== null}
           onIcon={() => setView("icon")}
