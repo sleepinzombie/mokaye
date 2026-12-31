@@ -44,6 +44,7 @@ describe("listPages", () => {
       updated: null,
       parent: "",
       order: "",
+      trashed: "",
       created: null,
     });
   });

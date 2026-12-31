@@ -20,6 +20,8 @@ export type PageSummary = {
   parent: string;
   /** Its place among its siblings, or an empty string when it was never given one. */
   order: string;
+  /** When it was moved to the Trash, as the file says it, or an empty string. */
+  trashed: string;
   /** When it was made, in milliseconds since 1970, or `null` when the page does not say. */
   created: number | null;
 };
@@ -54,6 +56,7 @@ const readPage = (path: string, content: string): Read => {
     updated: Date.parse(texts.updated ?? "") || null,
     parent: texts.parent?.trim() ?? "",
     order: texts.order?.trim() ?? "",
+    trashed: texts.trashed?.trim() ?? "",
     created: Date.parse(texts.created ?? "") || null,
     ownId: texts.id?.trim() ?? "",
   };

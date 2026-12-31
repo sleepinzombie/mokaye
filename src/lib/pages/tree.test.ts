@@ -16,7 +16,7 @@ import { pageTree, type PageNode } from "./tree";
  */
 const page = (id: string, more: Partial<PageSummary> = {}): PageSummary => ({
   ...{ id, path: `pages/${id}.md`, title: id, icon: null, updated: null },
-  ...{ parent: "", order: "", created: null },
+  ...{ parent: "", order: "", trashed: "", created: null },
   ...more,
 });
 
