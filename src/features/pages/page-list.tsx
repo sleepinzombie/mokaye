@@ -34,6 +34,7 @@ export const PageList = () => {
   return (
     <PagesView
       pages={pages.items}
+      favourites={pages.favourites}
       folded={folded}
       onToggle={toggle}
       publish={{ count: pages.waiting, busy, onPublishAll }}

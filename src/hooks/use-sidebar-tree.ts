@@ -7,14 +7,14 @@
 
 import { useEffect, useState } from "react";
 
-import type { TreeItem } from "@/lib/pages/tree-item";
+import type { Library } from "@/lib/pages/read-library";
 
 /**
  * Follows the tree for the sidebar.
- * @returns The pages, or `null` while there is nothing to show.
+ * @returns The pages and favourites, or `null` while there is nothing to show.
  */
-export const useSidebarTree = (): TreeItem[] | null => {
-  const [items, setItems] = useState<TreeItem[] | null>(null);
+export const useSidebarTree = (): Library | null => {
+  const [library, setLibrary] = useState<Library | null>(null);
 
   useEffect(() => {
     let stop: (() => void) | undefined;
@@ -31,11 +31,10 @@ export const useSidebarTree = (): TreeItem[] | null => {
        */
       const read = () => readLibrary(getDatabase());
       /**
-       * Takes a tree that was read.
-       * @param library - What was read.
-       * @param library.items - The pages.
+       * Takes what was read.
+       * @param read - The pages.
        */
-      const next = ({ items: read }: { items: TreeItem[] }): void => setItems(read);
+      const next = (read: Library): void => setLibrary(read);
       const subscription = liveQuery(read).subscribe({ next });
       stop = subscription.unsubscribe.bind(subscription);
     });
@@ -45,5 +44,5 @@ export const useSidebarTree = (): TreeItem[] | null => {
     };
   }, []);
 
-  return items;
+  return library;
 };

@@ -8,12 +8,15 @@ import type { MokayeDatabase } from "@/lib/store/db";
 import { editedLabel } from "./edited";
 import { listPages } from "./list-pages";
 import { PAGES_FOLDER } from "./page-path";
+import { storedFavourites } from "./read-favourites";
 import { pageTree, type PageNode } from "./tree";
 import type { TreeItem } from "./tree-item";
 
 /** What the list screen and the sidebar show. */
 export type Library = {
   items: TreeItem[];
+  /** The favourite pages that are on this device, in the order they were added, without their subpages. */
+  favourites: TreeItem[];
   /** How many files have changes GitHub does not have, pages and others. */
   waiting: number;
 };
@@ -28,20 +31,30 @@ export const readLibrary = async (db: MokayeDatabase, now: Date = new Date()): P
   const files = await db.files.where("path").startsWith(PAGES_FOLDER).toArray();
   const waiting = await db.files.filter((file) => file.dirty).count();
   const byPath = new Map(files.map((file) => [file.path, file]));
+  const found = new Map<string, TreeItem>();
   /**
    * Turns branches of the tree into rows.
    * @param nodes - The branches.
    * @returns The rows.
    */
   const rows = (nodes: readonly PageNode[]): TreeItem[] =>
-    nodes.map(({ page: { id, path, title, icon, updated }, children }) => ({
-      id,
-      title,
-      icon,
-      edited: editedLabel(updated, now),
-      unpublished: byPath.get(path)?.dirty ?? false,
-      needsChoice: needsChoice(byPath.get(path)?.content ?? ""),
-      children: rows(children),
-    }));
-  return { items: rows(pageTree(listPages(files))), waiting };
+    nodes.map(({ page: { id, path, title, icon, updated }, children }) => {
+      const item = {
+        id,
+        title,
+        icon,
+        edited: editedLabel(updated, now),
+        unpublished: byPath.get(path)?.dirty ?? false,
+        needsChoice: needsChoice(byPath.get(path)?.content ?? ""),
+        children: rows(children),
+      };
+      found.set(id, item);
+      return item;
+    });
+  const items = rows(pageTree(listPages(files)));
+  const favourites = (await storedFavourites(db)).flatMap((id) => {
+    const item = found.get(id);
+    return item ? [{ ...item, children: [] }] : [];
+  });
+  return { items, favourites, waiting };
 };

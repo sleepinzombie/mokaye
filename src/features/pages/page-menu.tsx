@@ -11,6 +11,8 @@ import {
   FolderInput,
   PenLine,
   SmilePlus,
+  Star,
+  StarOff,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button/button";
@@ -24,6 +26,9 @@ export type PageActions = {
   canDown: boolean;
   /** Whether the details at the top of the file can be changed, which they cannot while they have a mistake. */
   readable: boolean;
+  /** Whether the page is a favourite, or `null` when that cannot be changed. */
+  favourite: boolean | null;
+  onFavourite: () => void;
   /** Whether the page has an icon. */
   hasIcon: boolean;
   onIcon: () => void;
@@ -43,6 +48,12 @@ export type PageActions = {
  */
 export const PageMenu = (props: PageActions) => {
   const items = [
+    {
+      label: props.favourite ? "Remove from favourites" : "Add to favourites",
+      icon: props.favourite ? StarOff : Star,
+      press: props.onFavourite,
+      off: props.favourite === null,
+    },
     {
       label: props.hasIcon ? "Change icon" : "Add icon",
       icon: SmilePlus,
