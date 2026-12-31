@@ -1,10 +1,14 @@
 /**
- * @file What is done to the open page from its menu: moving it, placing it and giving it an icon.
+ * @file What is done to the open page: moving it, giving it an icon and moving it to the Trash.
  */
 
+import { noteTrashed } from "@/features/pages/just-trashed";
+import { goTo, LIST_ADDRESS } from "@/lib/pages/address";
 import { writeOrders, type Arrangement } from "@/lib/pages/arrange";
-import { flushSession, setInPage, type PageSession } from "@/lib/pages/page-session";
+import { readFrontMatter } from "@/lib/pages/front-matter";
+import { flushSession, sessionText, setInPage, type PageSession } from "@/lib/pages/page-session";
 import { reorder } from "@/lib/pages/place";
+import { pageTimestamp } from "@/lib/pages/timestamp";
 import { getDatabase } from "@/lib/store/db";
 
 /**
@@ -44,4 +48,16 @@ export const move = async (session: PageSession, parent: string): Promise<void> 
 export const choose = async (session: PageSession, icon: string): Promise<void> => {
   setInPage(session, "icon", icon);
   await flushSession(session);
+};
+
+/**
+ * Moves the open page to the Trash and goes to the list, which offers to undo it.
+ * @param session - The open page.
+ * @param id - The page's id.
+ */
+export const moveToTrash = async (session: PageSession, id: string): Promise<void> => {
+  setInPage(session, "trashed", pageTimestamp(new Date()));
+  await flushSession(session);
+  noteTrashed({ id, title: readFrontMatter(sessionText(session)).texts.title ?? "" });
+  goTo(LIST_ADDRESS);
 };

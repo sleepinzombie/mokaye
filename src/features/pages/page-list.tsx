@@ -7,7 +7,9 @@
 import { useEffect } from "react";
 
 import { startDraft } from "@/features/pages/draft";
+import { useJustTrashed } from "@/features/pages/just-trashed";
 import { useFolded } from "@/hooks/use-folded";
+import { LazyTrashToast } from "@/features/pages/lazy-page-sheets";
 import { loadPageScreen } from "@/features/pages/load-page-screen";
 import { PagesView } from "@/features/pages/pages-view";
 import { usePages } from "@/features/pages/use-pages";
@@ -22,6 +24,7 @@ export const PageList = () => {
   const pages = usePages();
   const { folded, toggle } = useFolded();
   const { busy, problem, publish } = usePublish();
+  const trashed = useJustTrashed();
   /**
    * Publishes everything that waits.
    */
@@ -35,6 +38,8 @@ export const PageList = () => {
     <PagesView
       pages={pages.items}
       favourites={pages.favourites}
+      trashed={pages.trashed}
+      toast={trashed && <LazyTrashToast trashed={trashed} />}
       folded={folded}
       onToggle={toggle}
       publish={{ count: pages.waiting, busy, onPublishAll }}

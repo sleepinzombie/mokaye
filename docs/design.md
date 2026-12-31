@@ -147,6 +147,7 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `MessagePanel` | The one card for a screen that fills the window: an icon, a title, words and stacked actions. Sign-in, every setup step, the errors and the offline page use it. |
 | `Steps`      | Numbered steps showing where someone is in a short sequence; the current one is marked for assistive technology. |
 | `ProgressBar` | A named progress bar, with a value when it is known and an indeterminate bar when it is not. |
+| `Toast`      | What was just done, with a button to take it back and one to put it away. It stays until then. |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 
@@ -164,7 +165,7 @@ A page with an icon shows it above the title, and pressing it changes it.
 
 The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add to favourites**
 or **Remove from favourites**, **Add icon** or **Change icon**, **Add subpage**,
-**Move to…**, **Move up**, **Move down** and **Show source**. An action that cannot be used is disabled: moving a page
+**Move to…**, **Move up**, **Move down**, **Show source** and **Move to Trash**. An action that cannot be used is disabled: moving a page
 with no sibling that way, placing a page that is not stored yet, and changing a page whose front matter is broken. The
 icon choice takes an emoji typed or pasted from the device's keyboard, offers a few, and removes the icon; no emoji
 picker is downloaded. **Move to…** lists, with a search field, **Top level** and every page except this one and those
@@ -190,6 +191,10 @@ The sidebar's tree is downloaded only on a screen wide enough to have a sidebar.
 
 Favourite pages are also listed flat above the tree, under **Favourites**, with the tree then headed **All pages**. With
 no favourite there are no headings.
+
+**Move to Trash** goes back to the Library, where a `Toast` offers **Undo** until it is put away. A **Trash** link with a
+count shows under the list and in the sidebar while the Trash holds anything. The Trash lists each page with when it was
+moved and **Restore**. A page that is open while in the Trash says so under its title, with **Restore**.
 
 ## Sync status
 

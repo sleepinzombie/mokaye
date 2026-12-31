@@ -63,6 +63,7 @@ The page's text, in GitHub-flavoured Markdown.
 | `created`, `updated` | Local time with its offset from UTC. |
 | `parent` | The `id` of the page this one sits under, when it sits under one. |
 | `order` | The page's place among its siblings, as text that sorts by its characters. |
+| `trashed` | When the page was moved to the Trash. Empty, or not there, for a page that is not in it. |
 
 The file is named `<words of the title>--<id>.md`. The name follows the title until the page is first sent to GitHub, and
 never changes after that, so a new title changes one line of the file and cannot break a link or clash with an edit on
@@ -78,6 +79,12 @@ tree and no page is hidden.
 Moving a page under another writes its `parent`, and empties its `order` so that it takes its place among its new
 siblings by age. Moving it to the top level leaves `parent` empty. Moving it up or down writes an `order` key to it, and
 to siblings that need one, which then have changes to publish too.
+
+### The Trash
+
+Moving a page to the Trash writes `trashed`, and restoring it empties that key. The file stays where it is. The pages
+under it are not changed: they are out of sight because their parent is. A page restored while a page above it is still
+in the Trash goes to the top level.
 
 ### Files written by hand
 

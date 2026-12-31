@@ -7,6 +7,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { PageLists } from "@/components/page-lists";
+import { TrashLink } from "@/components/trash-link";
 import { useFolded } from "@/hooks/use-folded";
 import { useSidebarTree } from "@/hooks/use-sidebar-tree";
 import { goTo, isPagesAddress, pageAddress } from "@/lib/pages/address";
@@ -20,7 +21,7 @@ export const SidebarTree = () => {
   const { folded, toggle } = useFolded();
   const router = useRouter();
   const current = useSearchParams()?.get("id") ?? undefined;
-  if (!library?.items.length) return null;
+  if (!library || (library.items.length === 0 && library.trashed === 0)) return null;
   /**
    * Opens a page, without loading anything when the pages screen is already open.
    * @param id - The page.
@@ -41,6 +42,7 @@ export const SidebarTree = () => {
         current={current}
         compact
       />
+      {library.trashed > 0 && <TrashLink count={library.trashed} compact />}
     </div>
   );
 };

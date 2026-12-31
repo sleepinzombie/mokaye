@@ -6,6 +6,7 @@ import type { MokayeDatabase } from "@/lib/store/db";
 
 import { locateFile } from "./find-page";
 import { setFrontMatter } from "./front-matter";
+import { outsideTrash } from "./in-trash";
 import { listPages } from "./list-pages";
 import { PAGES_FOLDER } from "./page-path";
 import { placeOf, targetsFor, type Place, type Target } from "./place";
@@ -29,7 +30,7 @@ const readPages = async (db: MokayeDatabase) => {
  * Reads where a page sits.
  * @param db - The database.
  * @param path - The path the page was last known by.
- * @returns Its place, or `null` when the page is not stored yet.
+ * @returns Its place, or `null` when the page is not stored yet or is in the Trash.
  */
 export const readArrangement = async (
   db: MokayeDatabase,
@@ -37,9 +38,10 @@ export const readArrangement = async (
 ): Promise<Arrangement | null> => {
   const file = await locateFile(db, path);
   const { pages } = await readPages(db);
-  const id = pages.find((page) => page.path === file?.path)?.id;
+  const shown = outsideTrash(pages);
+  const id = shown.find((page) => page.path === file?.path)?.id;
   if (id === undefined) return null;
-  const tree = pageTree(pages);
+  const tree = pageTree(shown);
   return { id, ...placeOf(tree, id)!, targets: targetsFor(tree, id) };
 };
 

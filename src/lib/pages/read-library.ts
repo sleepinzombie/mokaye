@@ -6,6 +6,7 @@ import { needsChoice } from "@/lib/merge/conflicts";
 import type { MokayeDatabase } from "@/lib/store/db";
 
 import { editedLabel } from "./edited";
+import { outsideTrash } from "./in-trash";
 import { listPages } from "./list-pages";
 import { PAGES_FOLDER } from "./page-path";
 import { storedFavourites } from "./read-favourites";
@@ -17,6 +18,8 @@ export type Library = {
   items: TreeItem[];
   /** The favourite pages that are on this device, in the order they were added, without their subpages. */
   favourites: TreeItem[];
+  /** How many pages were moved to the Trash. */
+  trashed: number;
   /** How many files have changes GitHub does not have, pages and others. */
   waiting: number;
 };
@@ -51,10 +54,12 @@ export const readLibrary = async (db: MokayeDatabase, now: Date = new Date()): P
       found.set(id, item);
       return item;
     });
-  const items = rows(pageTree(listPages(files)));
+  const pages = listPages(files);
+  const items = rows(pageTree(outsideTrash(pages)));
+  const trashed = pages.filter((page) => page.trashed !== "").length;
   const favourites = (await storedFavourites(db)).flatMap((id) => {
     const item = found.get(id);
     return item ? [{ ...item, children: [] }] : [];
   });
-  return { items, favourites, waiting };
+  return { items, favourites, trashed, waiting };
 };
