@@ -39,6 +39,7 @@ import { Row } from "@/components/ui/row/row";
 import { RowLink } from "@/components/ui/row/row-link";
 import { TitleField } from "@/components/ui/title-field/title-field";
 import { TextField } from "@/components/ui/text-field/text-field";
+import { Toast } from "@/components/ui/toast/toast";
 import { Section } from "@/components/ui/section/section";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "destructive"];
@@ -226,6 +227,14 @@ export const ComponentsGallery = () => (
           A new version of Mokaye is ready.
         </Notice>
         <Notice bar>A notice as a bar along the bottom of the screen.</Notice>
+      </Section>
+      <Section title="Toast">
+        <Toast
+          message="Moved “Packing list” to Trash"
+          action="Undo"
+          onAction={NOOP}
+          onClose={NOOP}
+        />
       </Section>
       <Section title="Cards and rows">
         <Card>

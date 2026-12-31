@@ -149,7 +149,7 @@ const waitForWorker = (browser, sessionId) =>
         }
         for (;;) {
           const kept = (await (await caches.open("pages")).keys()).map((r) => new URL(r.url).pathname);
-          if (["/", "/page", "/settings"].every((route) => kept.includes(route))) return true;
+          if (["/", "/page", "/trash", "/settings"].every((route) => kept.includes(route))) return true;
           await new Promise((resolve) => setTimeout(resolve, 200));
         }
       })();
@@ -216,6 +216,7 @@ const check = async (browser, server, origin) => {
     "app",
     "A page of notes that was never opened opens too.",
   );
+  await expectPage("/trash", "app", "The Trash opens too.");
   await expectPage(
     "/never-opened",
     "offline-page",

@@ -3,6 +3,7 @@
  */
 
 import { PageLists } from "@/components/page-lists";
+import { TrashLink } from "@/components/trash-link";
 import { TopBar } from "@/components/shell/top-bar";
 import { PagesActions, type PublishAll } from "@/features/pages/pages-actions";
 import { PublishProblem } from "@/features/pages/publish-problem";
@@ -13,6 +14,8 @@ import type { TreeItem } from "@/lib/pages/tree-item";
  * @param props - The component props.
  * @param props.pages - The pages at the top of the tree.
  * @param props.favourites - The favourite pages.
+ * @param props.trashed - How many pages are in the Trash.
+ * @param props.toast - A message about something just done.
  * @param props.onNew - Called to start a new page.
  * @param props.onOpen - Called with a page's id to open it.
  * @param props.folded - The pages whose subpages are folded away.
@@ -24,6 +27,8 @@ import type { TreeItem } from "@/lib/pages/tree-item";
 export const PagesView = ({
   pages,
   favourites = [],
+  trashed = 0,
+  toast,
   onNew,
   onOpen,
   folded = new Set(),
@@ -33,6 +38,8 @@ export const PagesView = ({
 }: {
   pages: readonly TreeItem[];
   favourites?: readonly TreeItem[];
+  trashed?: number;
+  toast?: React.ReactNode;
   onNew: () => void;
   onOpen: (id: string) => void;
   folded?: ReadonlySet<string>;
@@ -58,6 +65,8 @@ export const PagesView = ({
           onOpen={onOpen}
         />
       )}
+      {trashed > 0 && <TrashLink count={trashed} />}
     </div>
+    {toast}
   </div>
 );

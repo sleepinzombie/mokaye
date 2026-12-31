@@ -11,7 +11,7 @@ import { Sheet } from "@/components/ui/sheet/sheet";
 import { startDraft } from "@/features/pages/draft";
 import { IconPicker } from "@/features/pages/icon-picker";
 import { MovePicker } from "@/features/pages/move-picker";
-import { choose, move, step } from "@/features/pages/page-actions";
+import { choose, move, moveToTrash, step } from "@/features/pages/page-actions";
 import { PageMenu } from "@/features/pages/page-menu";
 import { usePagePlace } from "@/features/pages/use-page-place";
 import { goTo, pageAddress } from "@/lib/pages/address";
@@ -76,6 +76,7 @@ export const PageActionsSheet = ({
       )}
       {view === "actions" && (
         <PageMenu
+          onTrash={() => run(() => moveToTrash(session, place!.id))}
           favourite={favourite}
           onFavourite={() => run(() => saveFavourite(getDatabase(), place!.id, !favourite))}
           readable={readable}

@@ -9,6 +9,9 @@ export const LIST_ADDRESS = "/";
 
 const PAGE_ROUTE = "/page";
 
+/** The address of the Trash. */
+export const TRASH_ADDRESS = "/trash";
+
 /**
  * Builds the address of a page.
  * @param id - The page's id.
@@ -19,10 +22,10 @@ export const pageAddress = (id: string): string => `${PAGE_ROUTE}?id=${encodeURI
 /**
  * Tells whether an address is drawn by the pages screen.
  * @param pathname - The path of the address, without its query.
- * @returns Whether it is the page list or a page.
+ * @returns Whether it is the page list, a page or the Trash.
  */
 export const isPagesAddress = (pathname: string): boolean =>
-  pathname === LIST_ADDRESS || pathname === PAGE_ROUTE;
+  [LIST_ADDRESS, PAGE_ROUTE, TRASH_ADDRESS].includes(pathname);
 
 /**
  * Moves to another address of the pages screen, as a new entry in the browser's history.

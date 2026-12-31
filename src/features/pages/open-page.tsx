@@ -12,6 +12,7 @@ import { LazyPageActionsSheet, LazyParentPrompt } from "@/features/pages/lazy-pa
 import { PageHeader } from "@/features/pages/page-header";
 import { PageView } from "@/features/pages/page-view";
 import { SourceView } from "@/features/pages/source-view";
+import { TrashBanner } from "@/features/pages/trash-banner";
 import type { FoundPage } from "@/features/pages/use-found-page";
 import { useOpenPage } from "@/features/pages/use-open-page";
 import { usePagePublish } from "@/features/pages/use-page-publish";
@@ -43,7 +44,10 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
       >
         {source ? (
           <>
-            {conflicts && <div className="px-4">{conflicts}</div>}
+            <div className="px-4 empty:hidden">
+              <TrashBanner session={session} />
+              {conflicts}
+            </div>
             <SourceView text={text} onChange={on.editSource} />
           </>
         ) : (
@@ -62,6 +66,7 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
                 onRename={on.rename}
                 onEnter={on.focusText}
               >
+                <TrashBanner session={session} />
                 {conflicts}
               </PageHeader>
             }

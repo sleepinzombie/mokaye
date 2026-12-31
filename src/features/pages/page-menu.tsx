@@ -13,6 +13,7 @@ import {
   SmilePlus,
   Star,
   StarOff,
+  Trash2,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button/button";
@@ -32,6 +33,7 @@ export type PageActions = {
   /** Whether the page has an icon. */
   hasIcon: boolean;
   onIcon: () => void;
+  onTrash: () => void;
   /** Whether the plain Markdown is on screen. */
   source: boolean;
   onAddSubpage: () => void;
@@ -78,6 +80,12 @@ export const PageMenu = (props: PageActions) => {
       label: props.source ? "Show the editor" : "Show source",
       icon: props.source ? PenLine : CodeXml,
       press: props.onToggleSource,
+    },
+    {
+      label: "Move to Trash",
+      icon: Trash2,
+      press: props.onTrash,
+      off: !props.canAdd || !props.readable,
     },
   ];
   return (

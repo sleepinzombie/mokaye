@@ -92,6 +92,7 @@ import { StaleNotice } from "@/components/shell/stale-notice";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { MissingPage } from "@/features/pages/missing-page";
 import { publishProblem } from "@/lib/sync/problem";
+import { Toast } from "@/components/ui/toast/toast";
 import { Sheet } from "@/components/ui/sheet/sheet";
 import { IconPicker } from "@/features/pages/icon-picker";
 import { MovePicker } from "@/features/pages/move-picker";
@@ -99,6 +100,8 @@ import { PageMenu } from "@/features/pages/page-menu";
 import { PageView } from "@/features/pages/page-view";
 import { ParentPrompt } from "@/features/pages/parent-prompt";
 import { PagesView } from "@/features/pages/pages-view";
+import { TrashNotice } from "@/features/pages/trash-notice";
+import { TrashView } from "@/features/pages/trash-view";
 import { SourceView } from "@/features/pages/source-view";
 import { ChooseScreen } from "@/features/repo-setup/choose-screen";
 import { ErrorScreen } from "@/features/repo-setup/error-screen";
@@ -406,6 +409,46 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       "/",
     ),
   ),
+  "pages-trashed": withTree(
+    () =>
+      inShell(
+        <PagesView
+          pages={TREE_ROWS}
+          trashed={2}
+          toast={
+            <Toast
+              message="Moved “Bike repairs” to Trash"
+              action="Undo"
+              onAction={NOOP}
+              onClose={NOOP}
+            />
+          }
+          onNew={NOOP}
+          onOpen={NOOP}
+        />,
+        "/",
+      ),
+    2,
+  ),
+  trash: inShell(
+    <TrashView
+      pages={[
+        { id: "a", title: "Bike repairs", icon: "🚲", moved: "today" },
+        { id: "b", title: "Old packing list", icon: null, moved: "3 Dec" },
+      ]}
+      onRestore={NOOP}
+    />,
+    "/",
+  ),
+  "page-trashed": inShell(
+    <PageView title={PAGE_TITLE} status="Not published" onMenu={NOOP}>
+      <div className="px-4 py-3">
+        <TrashNotice under={false} onRestore={NOOP} />
+      </div>
+      <SourceView text={PAGE_FILE} onChange={NOOP} />
+    </PageView>,
+    "/page",
+  ),
   "pages-conflict": inShell(<PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
   "pages-unmerged": inShell(
     <PagesView
@@ -431,6 +474,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   "page-menu": inShell(
     <SheetPage title="Page actions">
       <PageMenu
+        onTrash={NOOP}
         favourite={false}
         onFavourite={NOOP}
         readable
@@ -492,10 +536,16 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
 /**
  * Draws something with the tree in the sidebar.
  * @param draw - Draws the page.
+ * @param trashed - How many pages are in the Trash; the favourites are left out then.
  * @returns The HTML.
  */
-const withTree = (draw: () => string): string => {
-  tree.current = { items: [...TREE_ROWS], favourites: [...FAVOURITE_ROWS], waiting: 0 };
+const withTree = (draw: () => string, trashed = 0): string => {
+  tree.current = {
+    items: [...TREE_ROWS],
+    favourites: trashed ? [] : [...FAVOURITE_ROWS],
+    trashed,
+    waiting: 0,
+  };
   try {
     return draw();
   } finally {
