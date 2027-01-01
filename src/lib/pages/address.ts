@@ -5,12 +5,12 @@
  */
 
 /** The address of the page list. */
-export const LIST_ADDRESS = "/";
+export const LIST_ADDRESS = "/library";
 
 const PAGE_ROUTE = "/page";
 
 /** The address of today's journal. */
-export const TODAY_ADDRESS = "/today";
+export const TODAY_ADDRESS = "/";
 
 /**
  * Builds the address of another day's journal than today's.
