@@ -148,6 +148,7 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Steps`      | Numbered steps showing where someone is in a short sequence; the current one is marked for assistive technology. |
 | `ProgressBar` | A named progress bar, with a value when it is known and an indeterminate bar when it is not. |
 | `Toast`      | What was just done, with a button to take it back and one to put it away. It stays until then. |
+| `DateField`  | A date, picked with the device's own picker or typed. A typed one is taken on Enter or on leaving.       |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 
@@ -200,6 +201,10 @@ moved, how many subpages it has, and **Restore**, and marks a page that the next
 
 **Today** shows the day's journal: the date as its heading, which cannot be edited, and the editor under it. The top bar
 has **Publish** when the day has changes GitHub does not have, and a button to show the source. A day has no page menu.
+
+Under the date are the previous day, a `DateField` and the next day. Another day than today is headed **Journal** in the
+top bar, has a **Today** button and has its own address. The control used to move keeps the focus. While it is on today,
+the screen moves on at midnight; if the cursor is in the text, once it leaves.
 
 ## Sync status
 

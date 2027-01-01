@@ -49,13 +49,18 @@ const PAGE = (
   </PageView>
 );
 
+/** The ways to other days, which nobody presses in a picture. */
+const MOVES = { value: "2027-01-01", today: "2027-01-01", onShow: IGNORE };
+
 /**
  * A journal day, with text or with none yet.
  * @param body - The text.
+ * @param past - Whether it is another day than today.
  * @returns The screen.
  */
-const day = (body: string) => (
+const day = (body: string, past = false) => (
   <DayView
+    title={past ? "Journal" : "Today"}
     status={body ? "Not published" : ""}
     source={false}
     onToggleSource={IGNORE}
@@ -64,7 +69,12 @@ const day = (body: string) => (
     <MarkdownEditor
       initialMarkdown={() => body}
       onChange={IGNORE}
-      header={<DayHeader date="Friday, 1 January 2027" />}
+      header={
+        <DayHeader
+          date={past ? "Tuesday, 29 December 2026" : "Friday, 1 January 2027"}
+          moves={past ? { ...MOVES, value: "2026-12-29" } : MOVES}
+        />
+      }
     />
   </DayView>
 );
@@ -96,6 +106,8 @@ createRoot(root).render(
       CONFLICTED
     ) : root.dataset.page === "day" ? (
       day(DAY_BODY)
+    ) : root.dataset.page === "day-past" ? (
+      day(DAY_BODY, true)
     ) : root.dataset.page === "day-empty" ? (
       day("")
     ) : root.dataset.page === "page" ? (

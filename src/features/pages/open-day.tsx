@@ -6,7 +6,7 @@
 "use client";
 
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
-import { DayHeader } from "@/features/pages/day-header";
+import { DayHeader, type DayMoves } from "@/features/pages/day-header";
 import { DayView } from "@/features/pages/day-view";
 import { LazyConflictBanner } from "@/features/pages/lazy-conflict-banner";
 import { SourceView } from "@/features/pages/source-view";
@@ -21,9 +21,21 @@ import { splitPage } from "@/lib/pages/front-matter";
  * @param props - The component props.
  * @param props.page - The day's file. Another day needs another `key`.
  * @param props.date - The day in words.
+ * @param props.title - "Today", or what another day is called.
+ * @param props.moves - How to get to other days.
  * @returns The screen.
  */
-export const OpenDay = ({ page, date }: { page: FoundPage; date: string }) => {
+export const OpenDay = ({
+  page,
+  date,
+  title,
+  moves,
+}: {
+  page: FoundPage;
+  date: string;
+  title: string;
+  moves: DayMoves;
+}) => {
   const { frame, session, text, revision, latest, source, saveFailed, ...on } = useOpenPage(page);
   const { status, publish, problem } = usePagePublish(session, page.path);
   const conflicts = hasConflicts(latest) && <LazyConflictBanner text={latest} onKeep={on.settle} />;
@@ -31,6 +43,7 @@ export const OpenDay = ({ page, date }: { page: FoundPage; date: string }) => {
   return (
     <div ref={frame} className="flex min-h-0 flex-1 flex-col">
       <DayView
+        title={title}
         status={saveFailed ? "Could not save on this device" : status}
         source={source}
         onToggleSource={on.toggleSource}
@@ -48,7 +61,11 @@ export const OpenDay = ({ page, date }: { page: FoundPage; date: string }) => {
             revision={revision}
             onChange={on.editText}
             onReady={on.onReady}
-            header={<DayHeader date={date}>{conflicts}</DayHeader>}
+            header={
+              <DayHeader date={date} moves={moves}>
+                {conflicts}
+              </DayHeader>
+            }
           />
         )}
       </DayView>
