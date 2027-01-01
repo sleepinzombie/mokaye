@@ -69,7 +69,8 @@ const LONG_PAGE_ID = "longpage00";
 /** @type {Page[]} */
 const PAGES = [
   { name: "sign-in", route: "/", signedIn: false, ready: "a[href^='/auth/login']" },
-  { name: "pages", route: "/", signedIn: true, ready: "ul[aria-label='Pages'] a" },
+  { name: "today", route: "/", signedIn: true, ready: ".ProseMirror" },
+  { name: "pages", route: "/library", signedIn: true, ready: "ul[aria-label='Pages'] a" },
   {
     name: "editor",
     route: `/page?id=${LONG_PAGE_ID}`,

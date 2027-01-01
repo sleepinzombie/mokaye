@@ -6,14 +6,15 @@ Chrome (`CHROME_PATH` when it is not in a usual place), need no secret, and run 
 
 ## `bun run perf`
 
-It starts the built app with made-up settings and opens four pages as a first visit, each in a fresh browser
+It starts the built app with made-up settings and opens five pages as a first visit, each in a fresh browser
 profile with nothing cached, with the processor slowed four times and a slow mobile network (150 ms round trips,
 1.6 Mbit/s down, 750 kbit/s up):
 
 | Page | How it is reached | What shows it is ready |
 | --- | --- | --- |
 | `sign-in` | Signed out, at `/`. | The sign-in link. |
-| `pages` | Signed in, at `/`, with 201 made-up pages on the device. | A page in the list. |
+| `today` | Signed in, at `/`, on a day with nothing written yet. | The editor. |
+| `pages` | Signed in, at `/library`, with 201 made-up pages on the device. | A page in the list. |
 | `editor` | Signed in, at `/page?id=…`, with a long made-up page. | The editor. |
 | `settings` | Signed in, at `/settings`. | The Account heading. |
 
@@ -80,6 +81,9 @@ are still loaded only when shown.
 
 For the page tree, sign-in went up to 235 KB, `pages` to 253, the editor to 662 and Settings to 244. The list became a
 tree, and on wide screens the sidebar shows it on every screen. A phone does not download the sidebar's tree.
+
+The `today` screen was added when the app began to open on today's journal. It draws the editor, so it has the editor's
+budgets.
 
 What the first baseline showed:
 
