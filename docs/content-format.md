@@ -132,6 +132,23 @@ works too.
 Markers are never put inside markers. A YAML file never gets them: when two changes to one cannot be combined, the merge
 keeps the device's own file and reports that a person has to choose.
 
+## The journal
+
+A day is the file `journal/<year>/<year>-<month>-<day>.md`, by the device's own calendar. It has no `id` and no title:
+its date is its name.
+
+```markdown
+---
+created: 2027-01-01T08:12:00+04:00
+updated: 2027-01-01T08:15:30+04:00
+---
+
+Slept well.
+```
+
+The file is made by the first thing typed into the day, so a day that was only looked at has none. Two devices that
+start the same day offline keep both bodies, in the same order on both.
+
 ## What publishing writes
 
 **Publish** sends the files that changed, and only those, in one commit named after how many there are and the device,

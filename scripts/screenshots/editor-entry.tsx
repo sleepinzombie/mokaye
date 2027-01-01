@@ -13,7 +13,9 @@ import { TitleField } from "@/components/ui/title-field/title-field";
 import { PageHeader } from "@/features/pages/page-header";
 import { PageView } from "@/features/pages/page-view";
 import { ConflictBanner } from "@/features/pages/conflict-banner";
-import { CONFLICT_PAGE, EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
+import { DayHeader } from "@/features/pages/day-header";
+import { DayView } from "@/features/pages/day-view";
+import { CONFLICT_PAGE, DAY_BODY, EDITOR_MENU_PAGE, EDITOR_PAGE } from "./editor-page";
 import { PAGE_BODY, PAGE_TITLE } from "./page-fixtures";
 
 /**
@@ -47,6 +49,26 @@ const PAGE = (
   </PageView>
 );
 
+/**
+ * A journal day, with text or with none yet.
+ * @param body - The text.
+ * @returns The screen.
+ */
+const day = (body: string) => (
+  <DayView
+    status={body ? "Not published" : ""}
+    source={false}
+    onToggleSource={IGNORE}
+    publish={body ? { busy: false, onPublish: IGNORE } : undefined}
+  >
+    <MarkdownEditor
+      initialMarkdown={() => body}
+      onChange={IGNORE}
+      header={<DayHeader date="Friday, 1 January 2027" />}
+    />
+  </DayView>
+);
+
 /** The same page while two devices' changes wait for a choice. */
 const CONFLICTED = (
   <PageView title={PAGE_TITLE} status="Not published" onMenu={IGNORE}>
@@ -72,6 +94,10 @@ createRoot(root).render(
   <div className="bg-background text-foreground fixed inset-0 flex flex-col">
     {root.dataset.page === "conflict" ? (
       CONFLICTED
+    ) : root.dataset.page === "day" ? (
+      day(DAY_BODY)
+    ) : root.dataset.page === "day-empty" ? (
+      day("")
     ) : root.dataset.page === "page" ? (
       PAGE
     ) : (

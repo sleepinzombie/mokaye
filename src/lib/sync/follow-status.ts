@@ -8,6 +8,7 @@ import { liveQuery } from "dexie";
 import { WORKSPACE_PATH } from "@/lib/content-format/content-format";
 import { pageAddress } from "@/lib/pages/address";
 import { editedLabel } from "@/lib/pages/edited";
+import { dayInWords, dayOfPath } from "@/lib/pages/journal";
 import { dueList } from "@/lib/pages/due-list";
 import { listPages } from "@/lib/pages/list-pages";
 import { nameFromPath, PAGES_FOLDER } from "@/lib/pages/page-path";
@@ -31,8 +32,8 @@ const waitingRows = (db: MokayeDatabase): Promise<FileRecord[]> =>
   db.files.filter((row) => row.dirty && (row.content !== null || row.base !== null)).toArray();
 
 /**
- * Names what waits: a page by its title, with its address, the settings file by what the owner changes in it, and any
- * other file by its path.
+ * Names what waits: a page by its title, with its address, a journal day by its date, the settings file by what the
+ * owner changes in it, and any other file by its path.
  * @param rows - The files.
  * @returns The names.
  */
@@ -41,6 +42,8 @@ const namesOf = (rows: readonly FileRecord[]): Waiting[] => {
   return rows.map(({ path, content }) => {
     const page = pages.get(path);
     if (page) return { path, name: page.title || "Untitled", href: pageAddress(page.id) };
+    const day = dayOfPath(path);
+    if (day) return { path, name: `Journal: ${dayInWords(day)}`, href: null };
     if (path === WORKSPACE_PATH) return { path, name: "Favourites", href: null };
     return { path, name: content === null ? `Deleted: ${nameFromPath(path)}` : path, href: null };
   });

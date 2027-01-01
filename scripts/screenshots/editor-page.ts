@@ -70,3 +70,12 @@ We leave on Sunday at eight, after the rain.
 <!-- mokaye:conflict-end -->
 - [ ] Charge the camera
 `;
+
+/** A made-up journal day. */
+export const DAY_BODY = `- Slept well, walked to the bakery before it rained.
+- Call the garage about the bike.
+
+## Notes
+
+The library books are due on Tuesday.
+`;

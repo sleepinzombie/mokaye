@@ -196,6 +196,11 @@ no favourite there are no headings.
 count shows under the list and in the sidebar while the Trash holds anything. The Trash lists each page with when it was
 moved, how many subpages it has, and **Restore**, and marks a page that the next **Publish all** will delete. A page that is open while in the Trash says so under its title, with **Restore**.
 
+## Today
+
+**Today** shows the day's journal: the date as its heading, which cannot be edited, and the editor under it. The top bar
+has **Publish** when the day has changes GitHub does not have, and a button to show the source. A day has no page menu.
+
 ## Sync status
 
 Every top bar ends with a pill saying where the edits are, the most pressing first: Publishing, Sign in, Offline with a
