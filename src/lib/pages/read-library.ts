@@ -6,6 +6,7 @@ import { needsChoice } from "@/lib/merge/conflicts";
 import type { MokayeDatabase } from "@/lib/store/db";
 
 import { editedLabel } from "./edited";
+import { dueList } from "./due-list";
 import { outsideTrash } from "./in-trash";
 import { listPages } from "./list-pages";
 import { PAGES_FOLDER } from "./page-path";
@@ -32,7 +33,7 @@ export type Library = {
  */
 export const readLibrary = async (db: MokayeDatabase, now: Date = new Date()): Promise<Library> => {
   const files = await db.files.where("path").startsWith(PAGES_FOLDER).toArray();
-  const waiting = await db.files.filter((file) => file.dirty).count();
+  const dirty = await db.files.filter((file) => file.dirty).count();
   const byPath = new Map(files.map((file) => [file.path, file]));
   const found = new Map<string, TreeItem>();
   /**
@@ -61,5 +62,7 @@ export const readLibrary = async (db: MokayeDatabase, now: Date = new Date()): P
     const item = found.get(id);
     return item ? [{ ...item, children: [] }] : [];
   });
+  // A page that is due to be deleted waits for Publish all like any change.
+  const waiting = dirty + (await dueList(files, pages, now.getTime())).length;
   return { items, favourites, trashed, waiting };
 };

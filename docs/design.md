@@ -194,7 +194,7 @@ no favourite there are no headings.
 
 **Move to Trash** goes back to the Library, where a `Toast` offers **Undo** until it is put away. A **Trash** link with a
 count shows under the list and in the sidebar while the Trash holds anything. The Trash lists each page with when it was
-moved and **Restore**. A page that is open while in the Trash says so under its title, with **Restore**.
+moved, how many subpages it has, and **Restore**, and marks a page that the next **Publish all** will delete. A page that is open while in the Trash says so under its title, with **Restore**.
 
 ## Sync status
 
