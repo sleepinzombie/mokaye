@@ -9,6 +9,9 @@ export const LIST_ADDRESS = "/";
 
 const PAGE_ROUTE = "/page";
 
+/** The address of today's journal. */
+export const TODAY_ADDRESS = "/today";
+
 /** The address of the Trash. */
 export const TRASH_ADDRESS = "/trash";
 
@@ -22,10 +25,10 @@ export const pageAddress = (id: string): string => `${PAGE_ROUTE}?id=${encodeURI
 /**
  * Tells whether an address is drawn by the pages screen.
  * @param pathname - The path of the address, without its query.
- * @returns Whether it is the page list, a page or the Trash.
+ * @returns Whether it is the page list, a page, today's journal or the Trash.
  */
 export const isPagesAddress = (pathname: string): boolean =>
-  [LIST_ADDRESS, PAGE_ROUTE, TRASH_ADDRESS].includes(pathname);
+  [LIST_ADDRESS, PAGE_ROUTE, TODAY_ADDRESS, TRASH_ADDRESS].includes(pathname);
 
 /**
  * Moves to another address of the pages screen, as a new entry in the browser's history.
