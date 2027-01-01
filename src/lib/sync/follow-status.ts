@@ -8,8 +8,9 @@ import { liveQuery } from "dexie";
 import { WORKSPACE_PATH } from "@/lib/content-format/content-format";
 import { pageAddress } from "@/lib/pages/address";
 import { editedLabel } from "@/lib/pages/edited";
+import { dueList } from "@/lib/pages/due-list";
 import { listPages } from "@/lib/pages/list-pages";
-import { nameFromPath } from "@/lib/pages/page-path";
+import { nameFromPath, PAGES_FOLDER } from "@/lib/pages/page-path";
 import type { FileRecord, MetaValues, MokayeDatabase } from "@/lib/store/db";
 
 import { deviceName } from "./device-name";
@@ -46,6 +47,18 @@ const namesOf = (rows: readonly FileRecord[]): Waiting[] => {
 };
 
 /**
+ * Names the pages that Publish all will delete.
+ * @param files - The files of the pages.
+ * @returns The names.
+ */
+const dueNames = async (files: readonly FileRecord[]): Promise<Waiting[]> =>
+  (await dueList(files, listPages(files))).map(({ path, title }) => ({
+    path,
+    name: `Delete: ${title || "Untitled"}`,
+    href: null,
+  }));
+
+/**
  * Reads the status.
  * @param db - The database.
  * @returns The status, or `null` while no repository has been downloaded.
@@ -63,7 +76,7 @@ export const readStatus = async (db: MokayeDatabase): Promise<StoredStatus | nul
   const left = read("left") ?? [];
   const rows = await db.files.bulkGet(left);
   const names = new Map(listPages(rows.flatMap((row) => row ?? [])).map((p) => [p.path, p.title]));
-  return {
+  const status = {
     waiting: namesOf(await waitingRows(db)),
     problem: read("publishProblem") ?? read("checkProblem") ?? null,
     left: left.map((path) => names.get(path) || path),
@@ -71,6 +84,9 @@ export const readStatus = async (db: MokayeDatabase): Promise<StoredStatus | nul
     checkedAt: editedLabel(read("checkedAt") ?? null, now),
     device: await deviceName(db),
   };
+  // Last, because it may wait for code to load.
+  const files = await db.files.where("path").startsWith(PAGES_FOLDER).toArray();
+  return { ...status, waiting: [...status.waiting, ...(await dueNames(files))] };
 };
 
 /**

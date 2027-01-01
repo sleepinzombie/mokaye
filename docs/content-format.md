@@ -86,6 +86,10 @@ Moving a page to the Trash writes `trashed`, and restoring it empties that key. 
 under it are not changed: they are out of sight because their parent is. A page restored while a page above it is still
 in the Trash goes to the top level.
 
+A page is deleted 30 days after it was moved there, and only by **Publish all**. The pages under it go with it. All of
+them must also have been left unedited for those 30 days and be on GitHub as they are on the device, or none is deleted.
+An edit published by another device wins over the delete, and Git's history keeps every deleted file.
+
 ### Files written by hand
 
 Every key is optional, and a file that is missing some, or has mistakes, still lists and opens:

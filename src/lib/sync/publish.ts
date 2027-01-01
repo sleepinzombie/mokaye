@@ -13,6 +13,7 @@ import { whilePublishing } from "./activity";
 import { bringIn } from "./bring-in";
 import { firstBatch, readChanges, recordSent, type Change } from "./changes";
 import { commitChanges, type Target } from "./commit";
+import { dueFiles, keepUnsent, markDue } from "./delete-due";
 import { deviceName } from "./device-name";
 import { withSyncLock } from "./lock";
 import { failureOf, type PublishFailure } from "./problem";
@@ -70,11 +71,13 @@ const send = async (
       if (round === ROUNDS) throw error;
       expected = now.oid;
       skipped = brought.skipped;
-      // The commit may have landed after all; only what GitHub still lacks is sent again.
-      pending = await readChanges(
+      // The commit may have landed after all; only what GitHub still lacks is sent again. A delete waits for the next
+      // publish, because what arrived may be an edit that keeps its page and the pages deleted with it.
+      const still = await readChanges(
         db,
         pending.map((change) => change.path),
       );
+      pending = still.filter((change) => change.content !== null);
     }
   }
   const held = changes.some((change) => skipped.has(change.path));
@@ -82,7 +85,8 @@ const send = async (
 };
 
 /**
- * Brings in what is missing and sends the changes.
+ * Brings in what is missing and sends the changes. Publishing everything also deletes what has been in the Trash
+ * long enough.
  * @param client - The GitHub client.
  * @param db - The database.
  * @param paths - The files to publish; everything that waits when left out.
@@ -100,13 +104,20 @@ const attempt = async (
       getMeta(db, "headOid"),
     ]);
     if (!repo || !branch || !headOid) return { ok: false, reason: "failed" };
-    if ((await readChanges(db, paths)).length === 0) return { ok: true };
+    const due = paths ? [] : await dueFiles(db);
+    if (due.length === 0 && (await readChanges(db, paths)).length === 0) return { ok: true };
     const target = { ...repo, branch };
     const head = await readHead(client, target);
     const brought = head.oid === headOid ? undefined : await bringIn(client, db, target, head);
     if (brought === null) return { ok: false, reason: "newer" };
-    const changes = await readChanges(db, paths);
-    return await send(client, db, target, head.oid, changes, brought?.skipped ?? new Set());
+    // Worked out again after bringing in, so that an edit made elsewhere keeps its page.
+    const marked = paths ? [] : await markDue(db);
+    try {
+      const changes = await readChanges(db, paths);
+      return await send(client, db, target, head.oid, changes, brought?.skipped ?? new Set());
+    } finally {
+      await keepUnsent(db, marked);
+    }
   } catch (error) {
     return { ok: false, reason: failureOf(error) };
   }

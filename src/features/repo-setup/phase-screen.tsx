@@ -11,10 +11,9 @@ import { ProblemScreen } from "@/features/repo-setup/problem-screen";
 import { PullFailedScreen } from "@/features/repo-setup/pull-failed-screen";
 import { PullScreen } from "@/features/repo-setup/pull-screen";
 import { SetupScreen } from "@/features/repo-setup/setup-screen";
+import { LOOKING, StatusLine } from "@/features/repo-setup/status-line";
 import type { RepoRef } from "@/lib/content-repo/installed-repos";
 import type { PullProgress } from "@/lib/content-repo/pull-repo";
-
-const STATUS_CLASSES = "text-muted-foreground flex flex-1 items-center justify-center text-[15px]";
 
 /**
  * Words for the steps that only wait.
@@ -24,7 +23,7 @@ const STATUS_CLASSES = "text-muted-foreground flex flex-1 items-center justify-c
 const statusText = (phase: Phase): string => {
   if (phase.name === "checking") return `Checking ${phase.repo.owner}/${phase.repo.name}…`;
   if (phase.name === "setting-up") return `Setting up ${phase.repo.owner}/${phase.repo.name}…`;
-  return "Looking for your repositories…";
+  return LOOKING;
 };
 
 /** What the screen needs: the phase to show and what each button does. */
@@ -98,10 +97,6 @@ export const PhaseScreen = ({
     case "error":
       return <ErrorScreen signedOut={phase.signedOut} onRetry={onRetry} />;
     default:
-      return (
-        <p role="status" className={STATUS_CLASSES}>
-          {statusText(phase)}
-        </p>
-      );
+      return <StatusLine>{statusText(phase)}</StatusLine>;
   }
 };

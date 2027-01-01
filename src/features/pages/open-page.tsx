@@ -8,16 +8,29 @@ import { useState } from "react";
 
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
 import { LazyConflictBanner } from "@/features/pages/lazy-conflict-banner";
-import { LazyPageActionsSheet, LazyParentPrompt } from "@/features/pages/lazy-page-sheets";
+import {
+  LazyPageActionsSheet,
+  LazyParentPrompt,
+  LazyTrashBanner,
+} from "@/features/pages/lazy-page-sheets";
 import { PageHeader } from "@/features/pages/page-header";
 import { PageView } from "@/features/pages/page-view";
 import { SourceView } from "@/features/pages/source-view";
-import { TrashBanner } from "@/features/pages/trash-banner";
 import type { FoundPage } from "@/features/pages/use-found-page";
 import { useOpenPage } from "@/features/pages/use-open-page";
 import { usePagePublish } from "@/features/pages/use-page-publish";
 import { hasConflicts } from "@/lib/merge/conflicts";
-import { splitPage } from "@/lib/pages/front-matter";
+import { readFrontMatter, splitPage } from "@/lib/pages/front-matter";
+
+/**
+ * Tells whether a page may be in the Trash, so that the notice for it is only downloaded where one may be needed.
+ * @param text - The page.
+ * @returns Whether it says it was moved there, or sits under another page.
+ */
+const mayBeTrashed = (text: string): boolean => {
+  const { trashed, parent } = readFrontMatter(text).texts;
+  return Boolean(trashed || parent);
+};
 
 /**
  * Renders the page.
@@ -45,7 +58,7 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
         {source ? (
           <>
             <div className="px-4 empty:hidden">
-              <TrashBanner session={session} />
+              {mayBeTrashed(latest) && <LazyTrashBanner session={session} />}
               {conflicts}
             </div>
             <SourceView text={text} onChange={on.editSource} />
@@ -66,7 +79,7 @@ export const OpenPage = ({ page }: { page: FoundPage }) => {
                 onRename={on.rename}
                 onEnter={on.focusText}
               >
-                <TrashBanner session={session} />
+                {mayBeTrashed(latest) && <LazyTrashBanner session={session} />}
                 {conflicts}
               </PageHeader>
             }
