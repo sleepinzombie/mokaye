@@ -10,7 +10,7 @@ import { existsSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { TIMEOUT } from "../lib/chrome.mjs";
+import { evaluate, TIMEOUT } from "../lib/chrome.mjs";
 
 /** Where the build keeps its scripts and stylesheets, and where the pages are written. */
 export const CHUNKS = path.join(".next", "static", "chunks");
@@ -45,7 +45,13 @@ const EDITOR_READY = "[role=toolbar]:not(.hidden)";
  * code block's language button, to open what it opens.
  * @property {string} [type] - Text to type at the end of the editor once it is ready, such as `/` to open
  * the block menu. Opening fails when the menu never appears.
+ * @property {boolean} [modal] - Whether to open the page's dialog over the rest, as the app does.
  */
+
+/** What a view of a page with a conflict needs: the editor, with the banner loaded above its text. */
+const CONFLICT = { focus: ".ProseMirror", ready: EDITOR_READY };
+/** The button that opens the conflict cards. */
+const CHOOSE = '.editor-header [aria-haspopup="dialog"]';
 
 /** @type {Shot[]} */
 export const SHOTS = [
@@ -65,7 +71,101 @@ export const SHOTS = [
   { name: "update-notice", width: 1440, height: 900 },
   { name: "offline", width: 1440, height: 900 },
   { name: "settings-unsent", width: 1440, height: 1800 },
-  { name: "components", width: 1440, height: 2100 },
+  { name: "components", width: 1440, height: 2350 },
+  { name: "pages", width: 1440, height: 900 },
+  { name: "pages-empty", width: 1440, height: 900 },
+  { name: "pages-phone", file: "pages", width: 390, height: 844 },
+  { name: "today-past-phone", file: "today-past", width: 390, height: 844, ready: ".ProseMirror" },
+  { name: "today", width: 1440, height: 900, ready: ".ProseMirror" },
+  { name: "today-phone", file: "today", width: 390, height: 844, ready: ".ProseMirror" },
+  {
+    name: "today-empty-phone",
+    file: "today-empty",
+    width: 390,
+    height: 844,
+    ready: ".ProseMirror",
+  },
+  { name: "page", width: 1440, height: 900, focus: ".ProseMirror", ready: EDITOR_READY },
+  {
+    name: "page-phone",
+    file: "page",
+    width: 390,
+    height: 844,
+    focus: ".ProseMirror",
+    ready: EDITOR_READY,
+  },
+  { name: "pages-unpublished", width: 1440, height: 900 },
+  { name: "pages-unpublished-phone", file: "pages-unpublished", width: 390, height: 844 },
+  { name: "pages-tree", width: 1440, height: 900 },
+  { name: "pages-tree-phone", file: "pages-tree", width: 390, height: 844 },
+  { name: "pages-favourites", width: 1440, height: 900 },
+  { name: "pages-trashed", width: 1440, height: 900 },
+  { name: "pages-trashed-phone", file: "pages-trashed", width: 390, height: 844 },
+  { name: "page-trashed", width: 1440, height: 900 },
+  { name: "page-trashed-phone", file: "page-trashed", width: 390, height: 844 },
+  { name: "trash", width: 1440, height: 900 },
+  { name: "trash-phone", file: "trash", width: 390, height: 844 },
+  { name: "pages-favourites-phone", file: "pages-favourites", width: 390, height: 844 },
+  { name: "pages-conflict", width: 1440, height: 900 },
+  { name: "pages-conflict-phone", file: "pages-conflict", width: 390, height: 844 },
+  { name: "pages-unmerged-phone", file: "pages-unmerged", width: 390, height: 844 },
+  { name: "page-unpublished-phone", file: "page-unpublished", width: 390, height: 844 },
+  ...[
+    "waiting",
+    "done",
+    "publishing",
+    "offline",
+    "busy",
+    "signed-out",
+    "protected",
+    "forbidden",
+    "missing",
+    "newer",
+    "unreadable",
+  ].map((state) => ({
+    name: `sync-${state}-phone`,
+    file: `sync-${state}`,
+    width: 390,
+    height: 844,
+    modal: true,
+  })),
+  { name: "sync-panel", file: "sync-waiting", width: 1440, height: 900, modal: true },
+  { name: "sync-list", width: 1440, height: 900 },
+  { name: "sync-list-phone", file: "sync-list", width: 390, height: 844 },
+  { name: "sync-page-phone", file: "sync-page", width: 390, height: 844 },
+  { name: "sync-stale-phone", file: "sync-stale", width: 390, height: 844 },
+  { name: "sync-device-phone", file: "sync-device", width: 390, height: 1900 },
+  { name: "page-conflict", file: "page-conflict", width: 1440, height: 900, ...CONFLICT },
+  { name: "page-conflict-phone", file: "page-conflict", width: 390, height: 844, ...CONFLICT },
+  {
+    name: "page-conflict-choose",
+    file: "page-conflict",
+    width: 1440,
+    height: 900,
+    ...CONFLICT,
+    click: CHOOSE,
+  },
+  {
+    name: "page-conflict-choose-phone",
+    file: "page-conflict",
+    width: 390,
+    height: 844,
+    ...CONFLICT,
+    click: CHOOSE,
+  },
+  ...["menu", "move", "parent", "icon"].flatMap((name) => [
+    { name: `page-${name}`, width: 1440, height: 900, modal: true },
+    {
+      name: `page-${name}-phone`,
+      file: `page-${name}`,
+      width: 390,
+      height: 844,
+      modal: true,
+    },
+  ]),
+  { name: "page-missing", width: 1440, height: 900 },
+  { name: "page-source", width: 1440, height: 900 },
+  { name: "page-source-phone", file: "page-source", width: 390, height: 844 },
   { name: "editor", width: 1440, height: 1500, focus: ".ProseMirror", ready: EDITOR_READY },
   { name: "editor-wide", width: 1920, height: 1100, focus: ".ProseMirror", ready: EDITOR_READY },
   { name: "editor-full", width: 1920, height: 1100, focus: ".ProseMirror", ready: EDITOR_READY },
@@ -114,7 +214,7 @@ export const SHOTS = [
   { name: "offline-phone", file: "offline", width: 390, height: 844 },
   { name: "pull-phone", file: "pull", width: 390, height: 844 },
   { name: "settings-phone", file: "settings", width: 390, height: 2300 },
-  { name: "components-phone", file: "components", width: 390, height: 2900 },
+  { name: "components-phone", file: "components", width: 390, height: 3150 },
   {
     name: "editor-phone",
     file: "editor",
@@ -316,7 +416,10 @@ const typeInEditor = async (browser, sessionId, shot) => {
  * @returns {Promise<{ targetId: string, sessionId: string }>} The tab, which the caller closes.
  */
 export const openShot = async (browser, shot, { theme, mode }, scale) => {
-  const { targetId } = await browser.send("Target.createTarget", { url: "about:blank" });
+  // A window of its own, because Chrome draws no frame for a tab hidden behind another, and a view
+  // waits for frames. With several views open at once, one in a shared window would wait for ever.
+  const target = { url: "about:blank", newWindow: true };
+  const { targetId } = await browser.send("Target.createTarget", target);
   const { sessionId } = await browser.send("Target.attachToTarget", { targetId, flatten: true });
   await browser.send("Page.enable", {}, sessionId);
   await browser.send(
@@ -331,5 +434,12 @@ export const openShot = async (browser, shot, { theme, mode }, scale) => {
   await settle(browser, sessionId, shot);
   if (shot.click) await clickIn(browser, sessionId, shot);
   if (shot.type) await typeInEditor(browser, sessionId, shot);
+  if (shot.modal) {
+    await evaluate(
+      browser,
+      sessionId,
+      `const dialog = document.querySelector("dialog"); dialog.showModal(); dialog.focus();`,
+    );
+  }
   return { targetId, sessionId };
 };

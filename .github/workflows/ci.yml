@@ -78,7 +78,9 @@ jobs:
 
       # Runs axe-core on every screen the screenshot tool renders, in light and dark, and walks each
       # one with the Tab key, failing on any accessibility problem.
+      # It takes a few minutes. The limit is a backstop, so a run that stalls fails here and soon.
       - name: Accessibility check
+        timeout-minutes: 8
         run: bun run a11y
 
   leak-check:

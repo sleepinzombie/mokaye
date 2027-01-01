@@ -16,8 +16,22 @@ import type { RepoSummary } from "@/lib/content-repo/summary";
  */
 const disconnectText = (summary: RepoSummary | null): string =>
   summary && summary.unsentCount > 0
-    ? `${summary.unsentCount} ${summary.unsentCount === 1 ? "file has" : "files have"} changes that were not sent to GitHub, so this device cannot be disconnected yet.`
+    ? `${summary.unsentCount} ${summary.unsentCount === 1 ? "file has" : "files have"} changes that are not published, so this device cannot be disconnected yet.`
     : "Removes the copy of your notes from this device and lets you choose a repository again. Your notes on GitHub are not changed.";
+
+/**
+ * Says what signing out and wiping removes, with how much of it exists nowhere else.
+ * @param summary - The followed repository, when known.
+ * @returns The sentences.
+ */
+const wipeText = (summary: RepoSummary | null): string => {
+  const count = summary?.unsentCount ?? 0;
+  const lost =
+    count > 0
+      ? `${count} ${count === 1 ? "file has" : "files have"} changes that were not published and will be lost. `
+      : "";
+  return `${lost}Removes everything Mokaye keeps on this device, including your appearance choices, and signs you out. What is already in the repository is not touched.`;
+};
 
 /**
  * Renders the danger zone.
@@ -54,7 +68,7 @@ export const DangerZone = ({
       )}
       <DangerAction
         title="Sign out and wipe this device"
-        description="Removes everything Mokaye keeps on this device, including your appearance choices, and signs you out. Your notes in the repository are not touched."
+        description={wipeText(summary)}
         ask="Sign out and wipe"
         confirm="Confirm: sign out and wipe"
         state={wipe}

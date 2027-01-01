@@ -1,5 +1,7 @@
 {
-  "sign-in": { "js": 227, "css": 15, "font": 220 },
-  "editor": { "js": 706, "css": 27, "font": 300 },
-  "settings": { "js": 227, "css": 15, "font": 220 }
+  "sign-in": { "js": 235, "css": 15, "font": 220 },
+  "today": { "js": 662, "css": 24, "font": 300 },
+  "pages": { "js": 253, "css": 15, "font": 220 },
+  "editor": { "js": 662, "css": 24, "font": 300 },
+  "settings": { "js": 244, "css": 15, "font": 220 }
 }

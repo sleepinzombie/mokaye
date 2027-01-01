@@ -6,12 +6,18 @@
 
 import type { ReactNode } from "react";
 
+import { Breadcrumb } from "@/components/shell/breadcrumb";
+import { SyncIndicator } from "@/components/shell/sync-indicator";
+
 /**
  * Renders the top bar. The last breadcrumb is the page's heading and the earlier ones are the
  * places above it.
  * @param props - The component props.
  * @param props.breadcrumb - The path to this page, ending with its title.
+ * @param props.back - The address of the place above this page. It makes that place a link, and on a phone the
+ * bar shows only that link and leaves the title to the screen, which must show it at the top.
  * @param props.status - A short line about the page, such as where it is saved.
+ * @param props.wideStatus - Whether a phone leaves that line out, because a button beside it says the same.
  * @param props.actions - Buttons for what can be done with the page.
  * @returns The bar.
  * @example
@@ -19,32 +25,29 @@ import type { ReactNode } from "react";
  */
 export const TopBar = ({
   breadcrumb,
+  back,
   status,
+  wideStatus = false,
   actions,
 }: {
   breadcrumb: readonly string[];
+  back?: string;
   status?: string;
+  wideStatus?: boolean;
   actions?: ReactNode;
-}) => {
-  const title = breadcrumb.at(-1);
-  const parents = breadcrumb.slice(0, -1);
-
-  return (
-    <header className="border-border flex h-12 shrink-0 items-center gap-3 border-b px-4">
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-baseline gap-1.5">
-        {parents.map((parent) => (
-          <span
-            key={parent}
-            className="text-muted-foreground flex items-baseline gap-1.5 text-[14px]"
-          >
-            {parent}
-            <span aria-hidden>/</span>
-          </span>
-        ))}
-        <h1 className="truncate text-[15px] font-semibold tracking-tight">{title}</h1>
-      </nav>
-      {status && <span className="text-muted-foreground ml-1 truncate text-xs">{status}</span>}
-      {actions && <div className="ml-auto flex items-center gap-1">{actions}</div>}
-    </header>
-  );
-};
+}) => (
+  <header className="border-border flex h-12 shrink-0 items-center gap-3 border-b px-4">
+    <Breadcrumb breadcrumb={breadcrumb} back={back} />
+    {status && (
+      <span
+        className={`text-muted-foreground ml-1 truncate text-xs ${wideStatus ? "max-lg:hidden" : ""}`}
+      >
+        {status}
+      </span>
+    )}
+    <div className="ml-auto flex items-center gap-1">
+      {actions}
+      <SyncIndicator />
+    </div>
+  </header>
+);

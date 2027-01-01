@@ -7,7 +7,8 @@
 
 import { usePathname } from "next/navigation";
 
-import { NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
+import { LazySidebarTree } from "@/components/shell/lazy-sidebar-tree";
+import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
 import { SidebarLink } from "@/components/shell/sidebar-link";
 import { Avatar } from "@/components/ui/avatar/avatar";
 import { useAuth } from "@/hooks/use-auth";
@@ -23,12 +24,13 @@ export const Sidebar = () => {
   return (
     <aside className="hidden w-60 shrink-0 flex-col gap-1 px-3 py-4 lg:flex">
       <div className="px-2 pb-3 text-[15px] font-semibold tracking-tight">Mokaye</div>
-      <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
+      <nav className="flex min-h-0 flex-1 flex-col gap-0.5" aria-label="Main">
         {NAV_ITEMS.map((item) => (
-          <SidebarLink key={item.id} item={item} active={pathname === item.href} />
+          <SidebarLink key={item.id} item={item} active={isCurrent(item, pathname)} />
         ))}
+        <LazySidebarTree />
         <div className="mt-auto">
-          <SidebarLink item={SETTINGS_ITEM} active={pathname === SETTINGS_ITEM.href} />
+          <SidebarLink item={SETTINGS_ITEM} active={isCurrent(SETTINGS_ITEM, pathname)} />
         </div>
       </nav>
       {auth.status === "signed-in" && (

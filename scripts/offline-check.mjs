@@ -149,7 +149,7 @@ const waitForWorker = (browser, sessionId) =>
         }
         for (;;) {
           const kept = (await (await caches.open("pages")).keys()).map((r) => new URL(r.url).pathname);
-          if (kept.includes("/") && kept.includes("/settings")) return true;
+          if (["/", "/library", "/page", "/trash", "/settings"].every((route) => kept.includes(route))) return true;
           await new Promise((resolve) => setTimeout(resolve, 200));
         }
       })();
@@ -211,6 +211,13 @@ const check = async (browser, server, origin) => {
   await stopServer(server, origin);
   await expectPage("/", "app", "A page that was opened opens with no network.");
   await expectPage("/settings", "app", "A page the worker kept at install opens too.");
+  await expectPage(
+    "/page?id=a1b2c3d4e5",
+    "app",
+    "A page of notes that was never opened opens too.",
+  );
+  await expectPage("/trash", "app", "The Trash opens too.");
+  await expectPage("/library", "app", "The Library opens too.");
   await expectPage(
     "/never-opened",
     "offline-page",

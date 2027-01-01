@@ -73,7 +73,7 @@ export const Button = ({
   >
     {busy && <Loader2 aria-hidden size={16} className="absolute animate-spin" />}
     <span className={busy ? "inline-flex items-center gap-2 opacity-0" : "contents"}>
-      {Icon && <Icon aria-hidden size={16} strokeWidth={1.75} />}
+      {Icon && <Icon aria-hidden size={16} strokeWidth={1.75} className="shrink-0" />}
       {children}
     </span>
   </button>

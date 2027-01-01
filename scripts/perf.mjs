@@ -63,11 +63,37 @@ const BUDGETS = path.join("scripts", "perf", "budgets.json");
  * @property {boolean} [typing] - Whether to measure typing on it.
  */
 
+/** The id of the long page. */
+const LONG_PAGE_ID = "longpage00";
+
 /** @type {Page[]} */
 const PAGES = [
   { name: "sign-in", route: "/", signedIn: false, ready: "a[href^='/auth/login']" },
-  { name: "editor", route: "/", signedIn: true, ready: ".ProseMirror", typing: true },
+  { name: "today", route: "/", signedIn: true, ready: ".ProseMirror" },
+  { name: "pages", route: "/library", signedIn: true, ready: "ul[aria-label='Pages'] a" },
+  {
+    name: "editor",
+    route: `/page?id=${LONG_PAGE_ID}`,
+    signedIn: true,
+    ready: ".ProseMirror",
+    typing: true,
+  },
   { name: "settings", route: "/settings", signedIn: true, ready: "section h2" },
+];
+
+/** The files on the device: the long page the editor opens, and enough others to fill the list. */
+const FILES = [
+  {
+    path: `pages/long--${LONG_PAGE_ID}.md`,
+    text: `---\nid: ${LONG_PAGE_ID}\ntitle: Long page\n---\n\n${longPage()}`,
+  },
+  ...Array.from({ length: 200 }, (_, index) => {
+    const id = `filler${String(index).padStart(4, "0")}`;
+    return {
+      path: `pages/filler--${id}.md`,
+      text: `---\nid: ${id}\ntitle: Made-up page ${index}\nupdated: 2026-01-01T09:00:00+00:00\n---\n\nA line of text.\n`,
+    };
+  }),
 ];
 
 /** How much slower than this machine the processor is made, like a mid-range phone. */
@@ -330,7 +356,7 @@ const freshPage = async (browser, origin, page) => {
     const loaded = browser.waitFor("Page.loadEventFired", sessionId);
     await browser.send("Page.navigate", { url: `${origin}/manifest.webmanifest` }, sessionId);
     await loaded;
-    await seedDevice(browser, sessionId, page.typing ? longPage() : undefined);
+    await seedDevice(browser, sessionId, FILES);
     await fakeSignIn(browser, sessionId);
   }
   await browser.send("Page.addScriptToEvaluateOnNewDocument", { source: OBSERVERS }, sessionId);

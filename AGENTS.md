@@ -76,15 +76,19 @@ Code lives under `src/`, in layers that only reach down. Import across folders w
 src/
 ├─ app/                 routes only: a page puts components together; the theme CSS and fonts live here too
 ├─ features/            one folder per area of the app, with its UI and its own logic
-│  └─ editor/           the Markdown editor, its toolbar and serializer settings, the scratch page
+│  └─ pages/            the list of pages, and one page open for editing
 ├─ components/          UI shared by several features
+│  ├─ editor/           the Markdown editor, its toolbar and serializer settings
 │  ├─ shell/            the frame around every screen: sidebar, top bar, bottom bar, app shell
 │  └─ ui/               the shared controls (Button, Card, Chip and so on), one folder each, with their tests
 ├─ hooks/               hooks shared by components and features
 ├─ lib/                 logic with no UI
 │  ├─ merge/            three-way merge of front matter and Markdown, with its property tests
+│  ├─ pages/            the page model: ids, paths, front matter, listing, and saving an edit
+│  ├─ store/            the local copy in IndexedDB, with a versioned schema
+│  ├─ sync/             publishing: what waits, the commits, and what to make of a branch that moved
 │  └─ theme/            the saved appearance, the script that applies it before first paint, contrast maths
-└─ test/                helpers and made-up fixtures that tests share
+└─ test/                helpers and made-up fixtures that tests share, among them a GitHub that lives in memory
 ```
 
 - `app` may import anything. A feature imports `components`, `hooks` and `lib`, never another feature.
@@ -116,7 +120,7 @@ src/
 - Functions are arrow functions bound with `const`. No `function` declarations or expressions. Pages and layouts
   are `const Page = () => ...` followed by `export default Page`.
 - Do not put function-valued properties inside object literals, because each one needs its own JSDoc block. Describe
-  behaviour as data and let one documented function interpret it (see `features/editor/commands.ts`).
+  behaviour as data and let one documented function interpret it (see `components/editor/commands.ts`).
 - Prefer current language features: optional chaining, nullish coalescing, `flatMap`, `structuredClone`,
   top-level `await` where it fits.
 - Comments explain why, in full sentences. No banner or separator lines, no em dashes, and no references to
@@ -127,25 +131,59 @@ src/
 
 ## Editor rules
 
-- Milkdown's source preservation stays on (`features/editor/serializer.ts`): an unedited page comes back byte for
+- Milkdown's source preservation stays on (`components/editor/serializer.ts`): an unedited page comes back byte for
   byte and an edit rewrites only the blocks that changed. Changing the serializer settings needs a round-trip check
   against realistic pages.
+- The editor is built from `@milkdown/crepe/builder` and one import per feature (`components/editor/create-editor.ts`),
+  with each feature's stylesheet in `crepe.css`. Never import `@milkdown/crepe` itself: it brings in every feature,
+  KaTeX included, whether it is on or off.
 - Crepe's floating toolbar and its block and table handles stay off. They are anchored to the page and end up in
   the wrong place when a phone keyboard scrolls the visible area. The app's own toolbar sits in the editor's column,
   above the keyboard.
 - Tab moves focus out of the editor, so a keyboard user is never trapped in it. Crepe's indent plugin, which made Tab
-  insert spaces, stays removed (`features/editor/accessibility.ts`); lists are indented with the toolbar.
+  insert spaces, stays removed (`components/editor/accessibility.ts`); lists are indented with the toolbar.
 - A Milkdown command's `key` is only assigned once the editor has started. Read it when a button is pressed, never
   when a module loads.
 - The shell is as tall as the visible area and never scrolls itself; each screen scrolls inside it
   (`hooks/use-visual-viewport.ts`). Keep new screens inside that frame.
 
+## Page and store rules
+
+- Front matter is changed one key at a time with `setFrontMatter` (`lib/pages/front-matter.ts`), never by writing the
+  whole block out again, so what a person wrote by hand stays as it was.
+- An open page is a session (`lib/pages/page-session.ts`), which reads the editor itself before it saves or replaces
+  anything, because the editor reports an edit a moment late. A session that is left or hidden is stored at once
+  (`features/pages/use-keep-edits.ts`).
+- The page list and an open page are one screen, and moving between them only changes the address (`lib/pages/address.ts`),
+  so it waits for nothing and works offline. Link to them with `AppLink`. An address holds a page's id, never its title.
+- An edit is saved with `savePage`, which compares the stored page with the one the editor loaded in the transaction that
+  writes. Never write a page's text to the store another way.
+- A change to a stored row's shape is a new schema version in `lib/store/db.ts` with an upgrade that keeps every row, a
+  test that starts from the old version, and the new version number in `scripts/lib/fake-session.mjs`.
+
+- Anything that talks to GitHub to sync is tested against `src/test/github`, which runs the real client over a
+  simulated `fetch`, with failures on request and one device per `createDevice`. Its replies are the ones recorded on
+  issue 125; when GitHub is checked again and answers differently, change it there.
+
+## Publishing rules
+
+- Nothing reaches GitHub unless the owner asks. `publish` (`lib/sync/publish.ts`) knows nothing of buttons or timers.
+- A commit names the head the copy matches as its expected head, never one just read, so it cannot overwrite a change the
+  device has not seen.
+- What is sent is stored on the row before the request. After any failure the branch is read again; GitHub's error types
+  cannot tell a moved branch from lost access, and a commit can land after a timeout.
+- A screen never imports the publishing code directly: it is loaded when Publish is pressed.
+
 ## Merge rules
 
 - `lib/merge` never drops text, and merging the same two versions on either device gives the same bytes. Keep the
   property tests passing, and add a property or a scenario for any new rule.
-- A conflict region keeps both versions between `mokaye:conflict` comment markers. Resolving one is a choice of
-  first, second or both.
+- A conflict region keeps every version between `mokaye:conflict` comment markers. Resolving one is a choice of the
+  first, the others or all. A later merge treats the region as one unit, so markers never nest.
+- Sync merges a file with `mergeFile`. Front matter is merged key by key on its own lines; front matter that cannot be
+  read is merged as text. A YAML file never gets markers: a settings file is merged by key, and anything that needs a
+  person is a `clash`, which must not be sent.
+- `headOid` moves only when every file of that commit is stored. A held or skipped file keeps it where it is.
 
 ## Workflow
 

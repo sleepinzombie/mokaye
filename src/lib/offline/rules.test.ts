@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { isCacheableNavigation, isKeepable, isShellFile, WARM_ROUTES } from "./rules";
+import { isCacheableNavigation, isKeepable, isShellFile, pageCacheKey, WARM_ROUTES } from "./rules";
 
 const OWN = "https://app.example";
 
@@ -41,6 +41,13 @@ describe("isShellFile", () => {
   it("does not keep other files or another origin's icons", () => {
     expect(isShellFile(OWN, "/robots.txt", OWN)).toBe(false);
     expect(isShellFile("https://example.org", "/icon", OWN)).toBe(false);
+  });
+});
+
+describe("pageCacheKey", () => {
+  it("keeps one copy for every page, whatever its id", () => {
+    expect(pageCacheKey(`${OWN}/page?id=a1b2c3d4e5#x`)).toBe(`${OWN}/page`);
+    expect(WARM_ROUTES).toContain("/page");
   });
 });
 

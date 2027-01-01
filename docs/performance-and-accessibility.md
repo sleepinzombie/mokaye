@@ -6,14 +6,16 @@ Chrome (`CHROME_PATH` when it is not in a usual place), need no secret, and run 
 
 ## `bun run perf`
 
-It starts the built app with made-up settings and opens three pages as a first visit, each in a fresh browser
+It starts the built app with made-up settings and opens five pages as a first visit, each in a fresh browser
 profile with nothing cached, with the processor slowed four times and a slow mobile network (150 ms round trips,
 1.6 Mbit/s down, 750 kbit/s up):
 
 | Page | How it is reached | What shows it is ready |
 | --- | --- | --- |
 | `sign-in` | Signed out, at `/`. | The sign-in link. |
-| `editor` | Signed in, at `/`, with a long made-up page in the scratch page. | The editor. |
+| `today` | Signed in, at `/`, on a day with nothing written yet. | The editor. |
+| `pages` | Signed in, at `/library`, with 201 made-up pages on the device. | A page in the list. |
+| `editor` | Signed in, at `/page?id=…`, with a long made-up page. | The editor. |
 | `settings` | Signed in, at `/settings`. | The Account heading. |
 
 The signed-in pages need no GitHub: sign-in is faked in the browser and the device is given a followed repository
@@ -57,6 +59,32 @@ on the editor, whose own chunk is part of its number; CSS under 15 KB, or its ba
 Milkdown's stylesheet is about 11 KB; and fonts under 220 KB, or 300 KB on the editor, which can also fetch italic
 and monospace faces.
 
+The editor's budgets were lowered to 617 KB of JavaScript and 24 KB of CSS, and the baseline recorded again, when the
+editor stopped loading the Crepe features it does not use (`src/components/editor/create-editor.ts`). That took 96 KB of
+JavaScript and 6 KB of CSS off the page. The room to grow is the same as before.
+
+They changed again when the scratch page became real pages. The `pages` screen was added with 5 KB to grow. The editor's
+JavaScript went from 607 to 623 KB, for the title, saving and merging, and its budget to 632 KB. Sign-in and Settings went up
+by 1 to 4 KB, for the list at the same address and the links in the shell, and their budgets to 232 KB. What only an open page
+needs is loaded separately, so the other screens do not carry it.
+
+The editor's JavaScript budget went up to 655 KB with Milkdown 7.27, which took the editor from 624 to 645 KB. The growth is
+in the parts the editor already uses: Crepe's builder, which now draws footnotes and adds options for the editing area's
+name, translated texts and the formats an editor can be made without, and its features. The features the editor leaves out
+still stay out. Loading CodeMirror's full setup only when
+a code block appears would have kept the old budget, but only by patching Milkdown, so the budget was raised instead, with
+the same 10 KB to grow. Load times and typing did not change.
+
+The `pages` budget went up from 239 to 245 KB of JavaScript, and Settings from 232 to 238 KB, for the sync status. Every
+top bar now says where the edits are, so what draws and reads that is on every screen. The panel it opens and the reminder
+are still loaded only when shown.
+
+For the page tree, sign-in went up to 235 KB, `pages` to 253, the editor to 662 and Settings to 244. The list became a
+tree, and on wide screens the sidebar shows it on every screen. A phone does not download the sidebar's tree.
+
+The `today` screen was added when the app began to open on today's journal. It draws the editor, so it has the editor's
+budgets.
+
 What the first baseline showed:
 
 - Both Geist faces are preloaded on every page, through `Link` headers, though Geist Mono (70 KB) is only drawn for
@@ -79,7 +107,7 @@ with made-up content, and opens each one in Paper and Studio, each in light and 
   started cannot pass unnoticed. A view can open something first: the editor views type `/` to open the block menu, or
   click the code block's language button, so what they open is checked too.
 
-Any problem fails the run. `bun run a11y <view...>` checks some views only. Four views are checked at a time, each in its own tab, which makes the run about a quarter faster than one view at a time with exactly the same findings; `--jobs <n>` changes that, and `--jobs 1` is the way to follow one view at a time. Each tab is given focus emulation, because a tab behind another would otherwise report that it has no focus.
+Any problem fails the run. `bun run a11y <view...>` checks some views only. Four views are checked at a time, each in its own window, which makes the run about a quarter faster than one view at a time with exactly the same findings; `--jobs <n>` changes that, and `--jobs 1` is the way to follow one view at a time. Each page is given focus emulation, because one that is not in front would otherwise report that it has no focus. The windows matter: Chrome draws no frame for a tab hidden behind another, and a view waits for frames, so views sharing a window could wait for ever. A command that Chrome does not answer within a minute fails the run and names the view, and CI limits the step to 8 minutes.
 
 `bun run a11y --out <folder>` also saves each view in light with forced colours (as in Windows High Contrast) and
 with increased contrast. Those pictures are for a person to look over; nothing checks them automatically.
@@ -92,7 +120,7 @@ All fixed before the checks went into CI:
 
 - **The editor trapped the keyboard.** Crepe turns on Milkdown's indent plugin, which made Tab insert two spaces
   wherever the caret was, so focus could never leave the editor and a stray Tab wrote spaces into the page. The
-  plugin's key binding is removed (`src/features/editor/accessibility.ts`), so Tab moves on to the toolbar; lists are
+  plugin's key binding is removed (`src/components/editor/accessibility.ts`), so Tab moves on to the toolbar; lists are
   indented with the toolbar.
 - **The editing area had no name** for a screen reader, and was not a stop for the Tab key that assistive technology
   recognises. It is now named "Page text" and has `tabindex="0"`.

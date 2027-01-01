@@ -1,15 +1,23 @@
 # Mokaye
 
-A personal, local-first workspace for notes, a daily journal, linked pages, tasks and databases. Your pages are
-plain Markdown files in a private GitHub repository that you own. Edit on your phone or laptop, online or offline,
-and everything syncs through that repository.
+A personal, local-first workspace for notes and a daily journal. Your pages are plain Markdown files in a private
+GitHub repository that you own. Edit on your phone or laptop, online or offline, and your devices sync through that
+repository.
 
 Mokaye is for one person, has no AI and no real-time collaboration, and is built to run for free. It is open
 source, so you can fork it and run your own copy with your own repository.
 
 > [!NOTE]
-> Mokaye is at the very beginning. What exists today is the app shell and a Markdown editor tuned for phones, kept
-> in your browser's local storage. Sync with GitHub, pages, tasks and databases are not built yet.
+> Mokaye is young. Notes, the journal and sync work today. Search, links between pages, tasks and databases do not
+> exist yet.
+
+## What it does
+
+- **Today.** The app opens on the day's journal, and any other day is a tap or a date away.
+- **Pages.** Nest them in a tree, give them an icon and keep favourites at the top.
+- **Trash.** A deleted page can be restored. After 30 days, the next **Publish all** removes it for good.
+- **Publish when you choose.** Edits are saved on the device as you type, and reach GitHub when you press
+  **Publish**. What other devices published arrives on its own while the app is open.
 
 ## How it works
 
@@ -38,6 +46,9 @@ You need Node 24 and Bun.
 bun install
 bun run dev   # http://localhost:3000
 ```
+
+Signing in needs a GitHub App of your own. Copy `.env.example` to `.env.local` and fill it in; [the repository
+baseline](docs/baseline.md) describes each setting.
 
 Other commands: `bun run format`, `bun run lint`, `bun run typecheck`, `bun run test` and `bun run build`.
 

@@ -8,6 +8,7 @@
 import {
   Bold,
   CloudDownload,
+  FileText,
   Italic,
   List,
   Monitor,
@@ -23,6 +24,7 @@ import { Button } from "@/components/ui/button/button";
 import { ButtonLink } from "@/components/ui/button/button-link";
 import type { ButtonVariant } from "@/components/ui/button/button-classes";
 import { Card } from "@/components/ui/card/card";
+import { DateField } from "@/components/ui/date-field/date-field";
 import { CardHeader } from "@/components/ui/card/card-header";
 import { Avatar } from "@/components/ui/avatar/avatar";
 import { ChoiceCard } from "@/components/ui/choice-card/choice-card";
@@ -35,9 +37,18 @@ import { Chip } from "@/components/ui/chip/chip";
 import { IconButton } from "@/components/ui/icon-button/icon-button";
 import { Notice } from "@/components/ui/notice/notice";
 import { Row } from "@/components/ui/row/row";
+import { RowLink } from "@/components/ui/row/row-link";
+import { TitleField } from "@/components/ui/title-field/title-field";
+import { TextField } from "@/components/ui/text-field/text-field";
+import { Toast } from "@/components/ui/toast/toast";
 import { Section } from "@/components/ui/section/section";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "ghost", "destructive"];
+
+/**
+ * Does nothing, because nobody types in a picture.
+ */
+const NOOP = (): void => {};
 
 /**
  * Lays out a group of examples in a row.
@@ -180,6 +191,23 @@ export const ComponentsGallery = () => (
         <ProgressBar label="Example progress" value={142} max={214} />
         <ProgressBar label="Example waiting" />
       </Section>
+      <Section title="Page title and rows that open">
+        <TitleField value="" placeholder="Untitled" onChange={NOOP} onEnter={NOOP} />
+        <ul aria-label="Pages">
+          <RowLink href="#" icon={FileText} emoji="🚲" label="Bike repairs" trailing="14:05" />
+          <RowLink href="#" icon={FileText} label="Untitled" quiet trailing="Yesterday" />
+          <RowLink
+            href="#"
+            icon={FileText}
+            label="Reading list"
+            badge="Not published"
+            trailing="09:30"
+          />
+        </ul>
+      </Section>
+      <Section title="Text field">
+        <TextField label="Device name" value="iPhone" hint="A line under it." onChange={NOOP} />
+      </Section>
       <Section title="Avatars">
         <Examples label="Sizes">
           <Avatar name="example-user" />
@@ -200,6 +228,17 @@ export const ComponentsGallery = () => (
           A new version of Mokaye is ready.
         </Notice>
         <Notice bar>A notice as a bar along the bottom of the screen.</Notice>
+      </Section>
+      <Section title="Date field">
+        <DateField label="Go to a day" value="2027-01-01" onPick={NOOP} />
+      </Section>
+      <Section title="Toast">
+        <Toast
+          message="Moved “Packing list” to Trash"
+          action="Undo"
+          onAction={NOOP}
+          onClose={NOOP}
+        />
       </Section>
       <Section title="Cards and rows">
         <Card>

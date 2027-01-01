@@ -26,4 +26,10 @@ describe("TopBar", () => {
     expect(full).toContain("Saved on this device");
     expect(full).toContain("<span>Go</span>");
   });
+
+  it("links to the place above when its address is given, and still has one heading", () => {
+    const html = renderToStaticMarkup(<TopBar breadcrumb={["Pages", "Trip"]} back="/" />);
+    expect(html.match(/href="\/"/g)).toHaveLength(2);
+    expect(html.match(/<h1/g)).toHaveLength(1);
+  });
 });

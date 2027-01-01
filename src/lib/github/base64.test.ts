@@ -23,6 +23,10 @@ describe("fromBase64", () => {
     expect(fromBase64(toBase64(text).replace(/(.{8})/g, "$1\n"))).toBe(text);
   });
 
+  it("keeps a byte order mark, which is part of the file", () => {
+    expect(fromBase64(toBase64("\uFEFFx"))).toBe("\uFEFFx");
+  });
+
   it("throws for bytes that are not UTF-8 text", () => {
     expect(() => fromBase64(btoa(String.fromCharCode(0xff, 0xfe)))).toThrow();
   });

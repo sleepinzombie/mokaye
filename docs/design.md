@@ -135,6 +135,10 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `Card`       | A raised panel; `CardHeader` adds a title and an optional action.                                           |
 | `Section`    | A headed group of content, flat or inside a card, labelled by its heading.                                  |
 | `Row`        | One line of a list: a label, an optional description and a trailing control.                                |
+| `RowLink`    | One line of a list that opens something: an icon or emoji, a label, an optional state and a quiet value.    |
+| `TitleField` | The large field that holds a page's title. It wraps, and Enter moves on to the text.                        |
+| `TextField`  | A short line of text to type, with its name above and an optional hint below. |
+| `Sheet`      | A panel over the screen, from the bottom on a phone and at the top right from `lg`. It is a native modal dialog; `bun run screenshots sync-panel` shows it. |
 | `Avatar`     | A round badge with a person's initial, for the account row. It draws the letter and makes no request.      |
 | `Toolbar`    | A row of controls that is one tab stop; arrow keys, Home and End move between them. `keepFocus` stops a press from taking focus, so an open keyboard stays open. |
 | `SegmentedControl` | A choice of one among a few short options, drawn as segments. A group of native radio buttons. |
@@ -143,6 +147,8 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `MessagePanel` | The one card for a screen that fills the window: an icon, a title, words and stacked actions. Sign-in, every setup step, the errors and the offline page use it. |
 | `Steps`      | Numbered steps showing where someone is in a short sequence; the current one is marked for assistive technology. |
 | `ProgressBar` | A named progress bar, with a value when it is known and an indeterminate bar when it is not. |
+| `Toast`      | What was just done, with a button to take it back and one to put it away. It stays until then. |
+| `DateField`  | A date, picked with the device's own picker or typed. A typed one is taken on Enter or on leaving.       |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 
@@ -150,15 +156,76 @@ A raw `<button>` outside `src/components/ui` fails lint, so new controls start f
 ten data colours for database tags are left out until databases exist. `bun run screenshots components` renders
 every component and state in all four variants.
 
+## A page
+
+The title sits above the text in the same column and scrolls with it (`TitleField`, in the editor's `header`). It is there
+before the editor has loaded, so a new page can be named at once. The formatting toolbar shows only while the cursor is in
+the text.
+
+A page with an icon shows it above the title, and pressing it changes it.
+
+The **⋯** button in the top bar opens the page's menu in a `Sheet`: **Add to favourites**
+or **Remove from favourites**, **Add icon** or **Change icon**, **Add subpage**,
+**Move to…**, **Move up**, **Move down**, **Show source** and **Move to Trash**. An action that cannot be used is disabled: moving a page
+with no sibling that way, placing a page that is not stored yet, and changing a page whose front matter is broken. The
+icon choice takes an emoji typed or pasted from the device's keyboard, offers a few, and removes the icon; no emoji
+picker is downloaded. **Move to…** lists, with a search field, **Top level** and every page except this one and those
+under it. **Show source** shows the whole file, front matter included, which is also where broken front matter is fixed:
+until then the title is read only and a notice says why.
+
+**Publish** appears in the top bar only when the page has changes GitHub does not have, and **Publish all (n)** on the list
+only when something waits. The state is always in words, "Not published", never colour alone. A publish that does not happen
+says why under the top bar, and that the edits are safe. Publishing a page under one that was never published asks first:
+**Publish both**, or **Only this page**, which other devices show at the top level until its parent arrives.
+
+A page where two devices changed the same words is marked "Needs a choice" in the page list, in place of "Not published",
+and says so under its title, with **Choose**. That opens a `Sheet` with a
+card per place: each version with its device and time, **Keep this one**, and **Keep both**. In the text itself the marker
+comments are drawn as short labels, and the versions stay editable. An update the editor cannot take in place, such as
+markers appearing in a table, opens the editor again from the text.
+
+## Library
+
+The pages show as a tree, in the Library and, from `lg`, in the sidebar. Each level is a list inside its page's row, with
+a button before the link to fold it, which the device remembers. A list without subpages keeps no room for the buttons.
+The sidebar's tree is downloaded only on a screen wide enough to have a sidebar.
+
+Favourite pages are also listed flat above the tree, under **Favourites**, with the tree then headed **All pages**. With
+no favourite there are no headings.
+
+**Move to Trash** goes back to the Library, where a `Toast` offers **Undo** until it is put away. A **Trash** link with a
+count shows under the list and in the sidebar while the Trash holds anything. The Trash lists each page with when it was
+moved, how many subpages it has, and **Restore**, and marks a page that the next **Publish all** will delete. A page that is open while in the Trash says so under its title, with **Restore**.
+
+## Today
+
+The app opens on **Today**, at `/`, and the Library is at `/library`. **Today** shows the day's journal: the date as its heading, which cannot be edited, and the editor under it. The top bar
+has **Publish** when the day has changes GitHub does not have, and a button to show the source. A day has no page menu.
+
+Under the date are the previous day, a `DateField` and the next day. Another day than today is headed **Journal** in the
+top bar, has a **Today** button and has its own address. The control used to move keeps the focus. While it is on today,
+the screen moves on at midnight; if the cursor is in the text, once it leaves.
+
+## Sync status
+
+Every top bar ends with a pill saying where the edits are, the most pressing first: Publishing, Sign in, Offline with a
+count, Needs attention, N unpublished, or Published. It opens a `Sheet` with any problem and what to do about it, the
+pages not published, **Publish all**, when this device last published and checked, and the device's name.
+
+A phone's top bar has no room for everything, so below `lg` the pill is an icon and a count, with the words kept for
+screen readers, the list leaves **Publish all** to the sheet and a page leaves "Not published" to its **Publish** button.
+
+When a change has waited more than a day, opening the app says so once, above the bottom bar.
+
 ## The editor
 
-`src/features/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
+`src/components/editor/editor.css` maps Crepe's colour variables to the tokens above and styles the blocks: headings in the
 theme's display font, checklists with the accent on a checked box, a quote with one accent rule, code on the `--muted`
 surface and tables with rules between rows and no box. Code blocks are coloured by `code-theme.ts` from the same tokens
 (`--primary`, `--success`, `--warning`, `--muted-foreground`), so the contrast test covers them and an accent change
 reaches them. Nothing here touches the serializer, so an unedited page still comes back byte for byte.
 The formatting toolbar is the `Toolbar` component with an `IconButton` per action, and the actions in
-`features/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
+`components/editor/commands/actions.ts` carry a Lucide icon instead of a glyph.
 
 ## The mark
 
@@ -174,7 +241,7 @@ The menu that opens when `/` is typed on an empty line is drawn by our own compo
 hook, so Crepe still decides when it opens, where it sits, which blocks match what was typed and what choosing one does.
 The blocks, the commands and the serializer are Crepe's and have not changed, apart from showing Heading 1 to 3 and
 leaving out Heading 4 to 6, Image and Math, which the app has no use for yet. The files are in
-`src/features/editor/block-menu`: `block-items.ts` says how each block is shown (a Lucide icon, a line about it, its
+`src/components/editor/block-menu`: `block-items.ts` says how each block is shown (a Lucide icon, a line about it, its
 Markdown shortcut, its section) and arranges Crepe's blocks into the Text, Lists and Advanced sections, `use-menu-keys.ts`
 handles the keyboard, and `slash-menu.tsx` and the small components beside it draw the filter row, the list, the section
 chips and the key hints.
@@ -189,7 +256,7 @@ chips and the key hints.
 - From `lg` it is a popover next to the line, with the keyboard hints at the bottom. Below that it is a sheet along the
   bottom of the editor's frame, above the toolbar and so above the keyboard, with chips that jump between sections.
 - The code block's language picker and Copy button and the link pop-ups take the same surface, fonts and focus ring in
-  `src/features/editor/popups.css`. The two small controls on a code block are always shown, because a phone has no hover.
+  `src/components/editor/popups.css`. The two small controls on a code block are always shown, because a phone has no hover.
   Crepe marks the picker's rows as list items inside a listbox, so `accessibility.ts` marks them as options and names the
   list.
 - `bun run screenshots editor-menu editor-menu-filtered editor-menu-phone editor-language-picker` opens each of them.
@@ -215,7 +282,9 @@ in a raised panel (`--radius-panel`, `--shadow-panel`) on the darker `--canvas`,
 - Only destinations that have a route appear in `nav-items.ts`, so neither bar shows something that cannot be opened.
   Add a destination there when its route exists. The capture button joins the bottom bar with capture.
 - `TopBar` has three slots: a breadcrumb whose last item is the page's one `h1`, a status, and actions. A screen renders
-  its own, because what fills the slots belongs to the screen.
+  its own, because what fills the slots belongs to the screen. With `back`, the place above is a link, and a phone shows
+  only that link and keeps the title for screen readers, because the screen shows it in full right below.
+- `AppLink` links between screens. Between the page list and a page it only changes the address.
 - A "Skip to content" link comes first in the tab order, and a focused control keeps `4rem` of scroll margin so it is
   never hidden behind a bar.
 

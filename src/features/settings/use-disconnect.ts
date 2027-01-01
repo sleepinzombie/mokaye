@@ -37,7 +37,7 @@ export const useDisconnect = (): DisconnectState => {
         window.location.assign(window.location.origin);
         return;
       }
-      setError("Some files have changes that were not sent to GitHub, so this device is kept.");
+      setError("Some files have changes that are not published, so this device is kept.");
     } catch {
       setError("Could not disconnect this device. Try again.");
     }

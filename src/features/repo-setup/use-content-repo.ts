@@ -12,9 +12,8 @@ import type { Classification } from "@/lib/content-repo/classify-repo";
 import type { RepoRef } from "@/lib/content-repo/installed-repos";
 import type { PullProgress } from "@/lib/content-repo/pull-repo";
 
+import { findStart } from "./find-start";
 import type { Phase } from "./phase";
-import { checkRepo, findPhase, runSetup } from "./resolve-phase";
-import { runPull } from "./run-pull";
 
 /**
  * Runs the choice of the content repository and its first download.
@@ -30,7 +29,7 @@ export const useContentRepo = () => {
 
   useEffect(() => {
     let active = true;
-    void findPhase().then((found) => {
+    void findStart().then((found) => {
       if (!active) return;
       setRepos(found.repos);
       setPhase(found.phase);
@@ -43,13 +42,17 @@ export const useContentRepo = () => {
   useEffect(() => {
     if (phase.name !== "pulling") return;
     let active = true;
-    void runPull(phase.target, (next) => {
-      if (active) setProgress(next);
-    }).then((next) => {
-      if (!active) return;
-      setProgress(null);
-      setPhase(next);
-    });
+    void import("./run-pull")
+      .then(({ runPull }) =>
+        runPull(phase.target, (next) => {
+          if (active) setProgress(next);
+        }),
+      )
+      .then((next) => {
+        if (!active) return;
+        setProgress(null);
+        setPhase(next);
+      });
     return () => {
       active = false;
     };
@@ -57,10 +60,12 @@ export const useContentRepo = () => {
 
   const pick = useCallback(async (repo: RepoRef) => {
     setPhase({ name: "checking", repo });
+    const { checkRepo } = await import("./resolve-phase");
     setPhase(await checkRepo(repo));
   }, []);
   const setUp = useCallback(async (repo: RepoRef, found: Classification) => {
     setPhase({ name: "setting-up", repo });
+    const { runSetup } = await import("./resolve-phase");
     setPhase(await runSetup(repo, found));
   }, []);
   const back = useCallback(() => setPhase({ name: "choose", repos }), [repos]);

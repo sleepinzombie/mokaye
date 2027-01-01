@@ -6,10 +6,17 @@
 
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 
-import { PhaseScreen } from "@/features/repo-setup/phase-screen";
+import { LOOKING, StatusLine } from "@/features/repo-setup/status-line";
 import { useContentRepo } from "@/features/repo-setup/use-content-repo";
+
+// The screens of the first run, which a device that has its repository never needs.
+const PhaseScreen = dynamic(
+  () => import("@/features/repo-setup/phase-screen").then((module) => module.PhaseScreen),
+  { ssr: false },
+);
 
 /**
  * Renders the app, or the screen for the current step of choosing and downloading a repository.
@@ -29,6 +36,7 @@ export const RepoGate = ({
   const { phase, progress, pick, setUp, back, retry, canChoose } = useContentRepo();
 
   if (phase.name === "ready" || pathname.startsWith("/settings")) return children;
+  if (phase.name === "loading") return <StatusLine>{LOOKING}</StatusLine>;
 
   return (
     <PhaseScreen

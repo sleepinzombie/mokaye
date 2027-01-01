@@ -1,44 +1,56 @@
 {
-  "runs": 5,
+  "runs": 3,
   "cpuSlowdown": 4,
   "network": "Slow 4G",
   "pages": {
     "sign-in": {
       "bytes": {
-        "js": 226826,
-        "css": 6617,
+        "js": 234782,
+        "css": 8651,
         "font": 118800
       },
-      "lcp": 2340,
+      "lcp": 2408,
       "cls": 0,
       "longTasks": 0,
       "blocking": 0,
       "typing": null
     },
+    "pages": {
+      "bytes": {
+        "js": 241481,
+        "css": 8916,
+        "font": 118800
+      },
+      "lcp": 2444,
+      "cls": 0,
+      "longTasks": 1,
+      "blocking": 34,
+      "typing": null
+    },
     "editor": {
       "bytes": {
-        "js": 711886,
-        "css": 18119,
+        "js": 660773,
+        "css": 15892,
         "font": 241404
       },
-      "lcp": 5640,
-      "cls": 0,
-      "longTasks": 3,
-      "blocking": 668,
+      "lcp": 3388,
+      "cls": 0.0399,
+      "longTasks": 2,
+      "blocking": 684,
       "typing": {
-        "p50": 16.9,
-        "p95": 29.2,
-        "max": 120.6
+        "p50": 20.8,
+        "p95": 30.2,
+        "max": 96.7
       }
     },
     "settings": {
       "bytes": {
-        "js": 226646,
-        "css": 6617,
+        "js": 233339,
+        "css": 8651,
         "font": 189996
       },
-      "lcp": 2192,
-      "cls": 0.0265,
+      "lcp": 2240,
+      "cls": 0,
       "longTasks": 0,
       "blocking": 0,
       "typing": null

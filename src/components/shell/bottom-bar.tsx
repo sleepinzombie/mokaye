@@ -8,7 +8,7 @@
 import { usePathname } from "next/navigation";
 
 import { BarItem } from "@/components/shell/bar-item";
-import { NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
+import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
 
 /**
  * Renders the bottom bar.
@@ -23,7 +23,7 @@ export const BottomBar = () => {
       className="bg-canvas border-border flex shrink-0 items-stretch border-t px-2 pb-[env(safe-area-inset-bottom)] lg:hidden in-data-[keyboard=open]:hidden"
     >
       {[...NAV_ITEMS, SETTINGS_ITEM].map((item) => (
-        <BarItem key={item.id} item={item} active={item.href === pathname} />
+        <BarItem key={item.id} item={item} active={isCurrent(item, pathname)} />
       ))}
     </nav>
   );

@@ -253,7 +253,10 @@ export const runA11y = async ({ shots, out, jobs }) => {
     const browser = await connect(chrome.endpoint);
     const views = shots.flatMap((shot) => VARIANTS.map((variant) => ({ shot, variant })));
     const found = await mapConcurrently(views, jobs, ({ shot, variant }) =>
-      checkView(browser, shot, variant, out),
+      checkView(browser, shot, variant, out).catch((error) => {
+        const view = `${shot.name} (${variant.theme}, ${variant.mode})`;
+        throw new Error(`${view}: ${error.message}`, { cause: error });
+      }),
     );
     problems = found.flat();
     browser.close();

@@ -9,7 +9,9 @@
 
 import { BottomBar } from "@/components/shell/bottom-bar";
 import { Sidebar } from "@/components/shell/sidebar";
+import { StaleReminder } from "@/components/shell/stale-reminder";
 import { UpdateNotice } from "@/components/shell/update-notice";
+import { useSync } from "@/hooks/use-sync";
 import { useVisualViewport } from "@/hooks/use-visual-viewport";
 
 /**
@@ -20,6 +22,7 @@ import { useVisualViewport } from "@/hooks/use-visual-viewport";
  */
 export const AppShell = ({ children }: { children: React.ReactNode }) => {
   useVisualViewport();
+  useSync();
 
   return (
     <div
@@ -41,6 +44,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
         >
           {children}
         </main>
+        <StaleReminder />
         <UpdateNotice />
         <BottomBar />
       </div>

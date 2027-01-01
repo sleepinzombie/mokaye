@@ -50,3 +50,32 @@ export const EDITOR_MENU_PAGE = `# Weekend in the hills
 A short plan for the trip, with the things still to sort out.
 
 `;
+
+/** A page where two devices changed the same words, in a paragraph and in a checklist. */
+export const CONFLICT_PAGE = `A short plan for the trip, with the things still to sort out.
+
+<!-- mokaye:conflict device="Laptop" at="2026-12-28T18:40:00+04:00" -->
+We leave on Saturday at seven, before the car park fills up.
+<!-- mokaye:conflict-other device="iPhone" at="2026-12-29T09:12:00+04:00" -->
+We leave on Sunday at eight, after the rain.
+<!-- mokaye:conflict-end -->
+
+## Before we leave
+
+- [x] Book the cabin
+<!-- mokaye:conflict device="Laptop" at="2026-12-28T18:41:00+04:00" -->
+- [ ] Buy food for two days
+<!-- mokaye:conflict-other device="iPhone" at="2026-12-29T09:13:00+04:00" -->
+- [ ] Buy food for three days
+<!-- mokaye:conflict-end -->
+- [ ] Charge the camera
+`;
+
+/** A made-up journal day. */
+export const DAY_BODY = `- Slept well, walked to the bakery before it rained.
+- Call the garage about the bike.
+
+## Notes
+
+The library books are due on Tuesday.
+`;

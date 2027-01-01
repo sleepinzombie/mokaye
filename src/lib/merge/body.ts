@@ -1,50 +1,23 @@
 /**
  * @file Merges the Markdown bodies of three versions of a page, line by line, with a word-level
  * second chance. A region that still cannot be combined keeps both versions between conflict
- * markers, in an order both devices agree on, so nothing is dropped and the result is symmetric.
+ * markers, so nothing is dropped and the result is symmetric.
  */
 
 import { diff3Merge } from "node-diff3";
 
 import { compare } from "@/lib/merge/compare";
-import { marker } from "@/lib/merge/conflicts";
+import { clashVersions, conflictBlock, isRegion, toUnits } from "@/lib/merge/regions";
 import type { BodyResult, Meta } from "@/lib/merge/types";
 import { mergeWords } from "@/lib/merge/words";
 
 /**
- * Writes one conflicting region as two sides between conflict markers, ordered by who wrote them
- * and then by their text, so both devices write the same bytes.
- * @param localMeta - Who wrote the local lines.
- * @param remoteMeta - Who wrote the remote lines.
- * @param local - This device's lines.
- * @param remote - The other device's lines.
- * @returns The lines of the conflict block.
+ * Says who wrote a version, as a conflict marker does.
+ * @param meta - The writer.
+ * @returns The marker's attributes.
  */
-const conflictBlock = (
-  localMeta: Meta,
-  remoteMeta: Meta,
-  local: string[],
-  remote: string[],
-): string[] => {
-  const sides = [
-    { meta: localMeta, lines: local },
-    { meta: remoteMeta, lines: remote },
-  ].sort((x, y) =>
-    compare(
-      `${x.meta.device}\u0000${x.meta.at}\u0000${x.lines.join("\n")}`,
-      `${y.meta.device}\u0000${y.meta.at}\u0000${y.lines.join("\n")}`,
-    ),
-  );
-  const [first, second] = sides;
-  if (!first || !second) return [];
-  return [
-    marker("conflict", first.meta),
-    ...first.lines,
-    marker("conflict-other", second.meta),
-    ...second.lines,
-    marker("conflict-end"),
-  ];
-};
+const byline = (meta: Meta): string =>
+  `device=${JSON.stringify(meta.device)} at=${JSON.stringify(meta.at)}`;
 
 /**
  * Merges the bodies of three versions of a file.
@@ -62,7 +35,7 @@ export const mergeBody = (
   localMeta: Meta,
   remoteMeta: Meta,
 ): BodyResult => {
-  const chunks = diff3Merge(local.split("\n"), base.split("\n"), remote.split("\n"), {
+  const chunks = diff3Merge(toUnits(local), toUnits(base), toUnits(remote), {
     excludeFalseConflicts: true,
   });
   const out: string[] = [];
@@ -79,14 +52,24 @@ export const mergeBody = (
       out.push(...(pair[0] ?? []), ...(pair[1] ?? []));
       continue;
     }
+    // Words are never merged across a region, which has to stay whole.
+    const whole = [a, o, b].some((side) => side.some(isRegion));
     const words =
-      a.length > 0 && b.length > 0 ? mergeWords(o.join("\n"), a.join("\n"), b.join("\n")) : null;
+      !whole && a.length > 0 && b.length > 0
+        ? mergeWords(o.join("\n"), a.join("\n"), b.join("\n"))
+        : null;
     if (words !== null) {
       out.push(...words.split("\n"));
       continue;
     }
-    conflicts++;
-    out.push(...conflictBlock(localMeta, remoteMeta, a, b));
+    const block = conflictBlock(
+      clashVersions(o, [
+        { by: byline(localMeta), units: a },
+        { by: byline(remoteMeta), units: b },
+      ]),
+    );
+    if (block.some((line) => line.startsWith("<!-- mokaye:conflict "))) conflicts++;
+    out.push(...block);
   }
   return { text: out.join("\n"), conflicts };
 };

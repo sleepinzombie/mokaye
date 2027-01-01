@@ -5,6 +5,7 @@
  */
 
 import type { MokayeDatabase } from "@/lib/store/db";
+import { countFiles } from "@/lib/store/files";
 import { getMeta } from "@/lib/store/meta";
 
 /** The followed repository and the state of its local copy. */
@@ -37,7 +38,7 @@ export const readRepoSummary = async (db: MokayeDatabase): Promise<RepoSummary |
         getMeta(db, "headOid"),
         getMeta(db, "formatVersion"),
         getMeta(db, "installationUrl"),
-        db.files.count(),
+        countFiles(db),
         db.files.filter((file) => file.dirty).count(),
       ]);
     return {

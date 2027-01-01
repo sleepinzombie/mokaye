@@ -1,13 +1,13 @@
 /**
- * @file The home route. For now it shows the scratch page, until Today and the page tree exist.
+ * @file The home route: today's journal, or another day's when the address names one.
  */
 
-import { ScratchPage } from "@/features/editor/scratch-page";
+import { PagesScreen } from "@/features/pages/pages-screen";
 
 /**
- * Renders the home screen.
- * @returns The scratch page.
+ * Renders today's journal.
+ * @returns The pages screen.
  */
-const Page = () => <ScratchPage />;
+const Page = () => <PagesScreen />;
 
 export default Page;
