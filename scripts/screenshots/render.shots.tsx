@@ -433,8 +433,8 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   trash: inShell(
     <TrashView
       pages={[
-        { id: "a", title: "Bike repairs", icon: "🚲", moved: "today" },
-        { id: "b", title: "Old packing list", icon: null, moved: "3 Dec" },
+        { id: "a", title: "Bike repairs", icon: "🚲", moved: "Yesterday", subpages: 2, due: false },
+        { id: "b", title: "Old packing list", icon: null, moved: "3 Nov", subpages: 0, due: true },
       ]}
       onRestore={NOOP}
     />,

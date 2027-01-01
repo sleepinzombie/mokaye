@@ -6,6 +6,7 @@
 import type { MokayeDatabase } from "@/lib/store/db";
 
 import { editedLabel } from "./edited";
+import { childrenOf, duePages, withSubpages } from "./expired";
 import { locateFile } from "./find-page";
 import { setFrontMatter } from "./front-matter";
 import { stateOf, type TrashState } from "./in-trash";
@@ -20,6 +21,10 @@ export type TrashedRow = {
   icon: string | null;
   /** When it was moved there, in words, or an empty string when the page does not say. */
   moved: string;
+  /** How many pages are under it. */
+  subpages: number;
+  /** Whether the next publish of everything deletes it. */
+  due: boolean;
 };
 
 /**
@@ -46,20 +51,27 @@ export const trashStateOf = async (db: MokayeDatabase, path: string): Promise<Tr
 /**
  * Reads what was moved to the Trash.
  * @param db - The database.
- * @param now - The time, to say when each page was moved.
+ * @param now - The time, to say when each page was moved and whether it is due.
  * @returns The pages, the last moved first.
  */
 export const readTrash = async (
   db: MokayeDatabase,
   now: Date = new Date(),
-): Promise<TrashedRow[]> =>
-  (await readPages(db))
+): Promise<TrashedRow[]> => {
+  const files = await db.files.where("path").startsWith(PAGES_FOLDER).toArray();
+  const pages = listPages(files);
+  const under = childrenOf(pages);
+  const { roots } = duePages(files, now.getTime());
+  return pages
     .filter((page) => page.trashed !== "")
     .sort((a, b) => (Date.parse(b.trashed) || 0) - (Date.parse(a.trashed) || 0))
-    .map(({ id, title, icon, trashed }) => ({
-      ...{ id, title, icon },
-      moved: editedLabel(Date.parse(trashed) || null, now),
+    .map((page) => ({
+      ...{ id: page.id, title: page.title, icon: page.icon },
+      moved: editedLabel(Date.parse(page.trashed) || null, now),
+      subpages: withSubpages(under, page).length - 1,
+      due: roots.has(page.id),
     }));
+};
 
 /**
  * Brings a page back. One whose parent is still in the Trash goes to the top level, where it can be seen. A page
