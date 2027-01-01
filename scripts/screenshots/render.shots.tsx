@@ -403,15 +403,15 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       onOpen={NOOP}
       publish={{ count: 2, busy: false, onPublishAll: NOOP }}
     />,
-    "/",
+    "/library",
   ),
   "pages-tree": withTree(() =>
-    inShell(<PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
+    inShell(<PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />, "/library"),
   ),
   "pages-favourites": withTree(() =>
     inShell(
       <PagesView pages={TREE_ROWS} favourites={FAVOURITE_ROWS} onNew={NOOP} onOpen={NOOP} />,
-      "/",
+      "/library",
     ),
   ),
   "pages-trashed": withTree(
@@ -431,7 +431,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
           onNew={NOOP}
           onOpen={NOOP}
         />,
-        "/",
+        "/library",
       ),
     2,
   ),
@@ -443,7 +443,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       ]}
       onRestore={NOOP}
     />,
-    "/",
+    "/trash",
   ),
   "page-trashed": inShell(
     <PageView title={PAGE_TITLE} status="Not published" onMenu={NOOP}>
@@ -454,7 +454,10 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
     </PageView>,
     "/page",
   ),
-  "pages-conflict": inShell(<PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />, "/"),
+  "pages-conflict": inShell(
+    <PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />,
+    "/library",
+  ),
   "pages-unmerged": inShell(
     <PagesView
       pages={UNPUBLISHED_ROWS}
@@ -463,7 +466,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       publish={{ count: 2, busy: false, onPublishAll: NOOP }}
       problem={publishProblem("unmerged")}
     />,
-    "/",
+    "/library",
   ),
   "page-unpublished": inShell(
     <PageView
@@ -590,10 +593,10 @@ const syncPages = (variant: Variant): Record<string, string> => {
     ...Object.fromEntries(
       Object.entries(SYNC_STATES).map(([name, status]) => [
         name,
-        withSync(status, true, () => inShell(list, "/")),
+        withSync(status, true, () => inShell(list, "/library")),
       ]),
     ),
-    "sync-list": withSync(SYNC_STATES["sync-waiting"]!, false, () => inShell(list, "/")),
+    "sync-list": withSync(SYNC_STATES["sync-waiting"]!, false, () => inShell(list, "/library")),
     "sync-page": withSync(SYNC_STATES["sync-waiting"]!, false, () =>
       inShell(
         <PageView
@@ -613,7 +616,7 @@ const syncPages = (variant: Variant): Record<string, string> => {
           {list}
           <StaleNotice count={2} onShow={NOOP} onClose={NOOP} />
         </div>,
-        "/",
+        "/library",
       ),
     ),
     "sync-device": inShell(

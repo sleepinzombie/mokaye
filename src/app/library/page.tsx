@@ -1,11 +1,11 @@
 /**
- * @file The Today route, drawn by the same screen as the list, so moving between them waits for nothing.
+ * @file The Library route, drawn by the same screen as today's journal, so moving between them waits for nothing.
  */
 
 import { PagesScreen } from "@/features/pages/pages-screen";
 
 /**
- * Renders today's journal.
+ * Renders the Library.
  * @returns The pages screen.
  */
 const Page = () => <PagesScreen />;

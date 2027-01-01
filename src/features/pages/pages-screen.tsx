@@ -10,7 +10,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import { PageList } from "@/features/pages/page-list";
 import { loadPageScreen } from "@/features/pages/load-page-screen";
-import { TODAY_ADDRESS, TRASH_ADDRESS } from "@/lib/pages/address";
+import { LIST_ADDRESS, TRASH_ADDRESS } from "@/lib/pages/address";
 
 const PageScreen = dynamic(loadPageScreen, { ssr: false });
 const DayScreen = dynamic(
@@ -29,7 +29,7 @@ const TrashScreen = dynamic(
 export const PagesScreen = () => {
   const id = useSearchParams().get("id");
   const pathname = usePathname();
-  if (pathname === TODAY_ADDRESS) return <DayScreen />;
   if (pathname === TRASH_ADDRESS) return <TrashScreen />;
-  return id ? <PageScreen key={id} id={id} /> : <PageList />;
+  if (id) return <PageScreen key={id} id={id} />;
+  return pathname === LIST_ADDRESS ? <PageList /> : <DayScreen />;
 };

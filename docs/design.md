@@ -199,7 +199,7 @@ moved, how many subpages it has, and **Restore**, and marks a page that the next
 
 ## Today
 
-**Today** shows the day's journal: the date as its heading, which cannot be edited, and the editor under it. The top bar
+The app opens on **Today**, at `/`, and the Library is at `/library`. **Today** shows the day's journal: the date as its heading, which cannot be edited, and the editor under it. The top bar
 has **Publish** when the day has changes GitHub does not have, and a button to show the source. A day has no page menu.
 
 Under the date are the previous day, a `DateField` and the next day. Another day than today is headed **Journal** in the

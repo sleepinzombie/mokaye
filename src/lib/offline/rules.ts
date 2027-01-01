@@ -14,7 +14,7 @@ export const PAGES_CACHE = "pages";
 export const SHELL_CACHE = "shell";
 
 /** The routes fetched when the worker installs, so they open offline on a device that never visited them. */
-export const WARM_ROUTES: readonly string[] = ["/", "/page", "/today", "/trash", "/settings"];
+export const WARM_ROUTES: readonly string[] = ["/", "/library", "/page", "/trash", "/settings"];
 
 // Sign-in routes carry the session cookie and redirects, and the worker's own address must be left to the browser.
 const NEVER_KEPT = ["/auth", "/serwist"];
