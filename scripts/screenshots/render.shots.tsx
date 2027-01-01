@@ -101,6 +101,7 @@ import { PageView } from "@/features/pages/page-view";
 import { ParentPrompt } from "@/features/pages/parent-prompt";
 import { PagesView } from "@/features/pages/pages-view";
 import { TrashNotice } from "@/features/pages/trash-notice";
+import { DeleteConfirm } from "@/features/pages/delete-confirm";
 import { TrashView } from "@/features/pages/trash-view";
 import { SourceView } from "@/features/pages/source-view";
 import { ChooseScreen } from "@/features/repo-setup/choose-screen";
@@ -130,6 +131,12 @@ import {
 } from "./page-fixtures";
 import { REPO_SUMMARY, UNSENT_SUMMARY } from "./settings-fixtures";
 import { SYNC_STATES } from "./sync-fixtures";
+
+/** Two pages in the Trash, one of them due to be deleted. */
+const TRASH_ROWS = [
+  { id: "a", title: "Bike repairs", icon: "🚲", moved: "Yesterday", subpages: 2, due: false },
+  { id: "b", title: "Old packing list", icon: null, moved: "3 Nov", subpages: 0, due: true },
+];
 
 const CHUNKS = path.join(".next", "static", "chunks");
 
@@ -435,14 +442,18 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       ),
     2,
   ),
-  trash: inShell(
-    <TrashView
-      pages={[
-        { id: "a", title: "Bike repairs", icon: "🚲", moved: "Yesterday", subpages: 2, due: false },
-        { id: "b", title: "Old packing list", icon: null, moved: "3 Nov", subpages: 0, due: true },
-      ]}
-      onRestore={NOOP}
-    />,
+  trash: inShell(<TrashView pages={TRASH_ROWS} onRestore={NOOP} onDelete={NOOP} />, "/trash"),
+  "trash-delete": inShell(
+    <>
+      <TrashView pages={TRASH_ROWS} onRestore={NOOP} onDelete={NOOP} />
+      <DeleteConfirm
+        title="Bike repairs"
+        subpages={2}
+        unsent="none"
+        onDelete={NOOP}
+        onClose={NOOP}
+      />
+    </>,
     "/trash",
   ),
   "page-trashed": inShell(

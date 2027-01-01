@@ -7,8 +7,11 @@
 import { liveQuery } from "dexie";
 import { useEffect, useState } from "react";
 
+import { DeleteConfirm } from "@/features/pages/delete-confirm";
 import { noteTrashed } from "@/features/pages/just-trashed";
 import { TrashView } from "@/features/pages/trash-view";
+import { useDelete } from "@/features/pages/use-delete";
+import { useOnline } from "@/hooks/use-online";
 import { readTrash, restorePage, type TrashedRow } from "@/lib/pages/trash";
 import { getDatabase } from "@/lib/store/db";
 
@@ -18,6 +21,8 @@ import { getDatabase } from "@/lib/store/db";
  */
 export const TrashScreen = () => {
   const [pages, setPages] = useState<TrashedRow[] | null>(null);
+  const online = useOnline();
+  const { onAsk, question } = useDelete();
 
   useEffect(() => {
     const stored = liveQuery(() => readTrash(getDatabase())).subscribe({ next: setPages });
@@ -33,5 +38,11 @@ export const TrashScreen = () => {
     void restorePage(getDatabase(), id);
   };
 
-  return pages === null ? null : <TrashView pages={pages} onRestore={restore} />;
+  if (pages === null) return null;
+  return (
+    <>
+      <TrashView pages={pages} onRestore={restore} onDelete={onAsk} offline={!online} />
+      {question && <DeleteConfirm {...question} />}
+    </>
+  );
 };

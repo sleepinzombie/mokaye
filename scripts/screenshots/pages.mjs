@@ -105,6 +105,8 @@ export const SHOTS = [
   { name: "page-trashed-phone", file: "page-trashed", width: 390, height: 844 },
   { name: "trash", width: 1440, height: 900 },
   { name: "trash-phone", file: "trash", width: 390, height: 844 },
+  { name: "trash-delete", width: 1440, height: 900, modal: true },
+  { name: "trash-delete-phone", file: "trash-delete", width: 390, height: 844, modal: true },
   { name: "pages-favourites-phone", file: "pages-favourites", width: 390, height: 844 },
   { name: "pages-conflict", width: 1440, height: 900 },
   { name: "pages-conflict-phone", file: "pages-conflict", width: 390, height: 844 },
