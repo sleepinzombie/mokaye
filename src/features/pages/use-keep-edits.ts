@@ -10,6 +10,7 @@ import { useEffect, type RefObject } from "react";
 
 import { typingIn } from "@/features/pages/typing";
 import { locateFile } from "@/lib/pages/find-page";
+import { trackSession } from "@/lib/pages/open-sessions";
 import {
   flushSession,
   refreshSession,
@@ -57,6 +58,7 @@ export const useKeepEdits = (
      */
     const holding = (): string | null => (typingIn(element) ? session.path : null);
     const release = holdWhile(holding);
+    const forget = trackSession(session);
     const changes = liveQuery(() => locateFile(getDatabase(), path)).subscribe({ next: follow });
     document.addEventListener("visibilitychange", keep);
     window.addEventListener("pagehide", keep);
@@ -68,6 +70,7 @@ export const useKeepEdits = (
     element?.addEventListener("focusout", left);
     return () => {
       release();
+      forget();
       changes.unsubscribe();
       document.removeEventListener("visibilitychange", keep);
       window.removeEventListener("pagehide", keep);
