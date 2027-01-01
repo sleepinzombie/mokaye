@@ -92,6 +92,7 @@ import { StaleNotice } from "@/components/shell/stale-notice";
 import { SignInScreen } from "@/components/shell/sign-in-screen";
 import { MissingPage } from "@/features/pages/missing-page";
 import { publishProblem } from "@/lib/sync/problem";
+import { CaptureSheet } from "@/components/shell/capture-sheet";
 import { Toast } from "@/components/ui/toast/toast";
 import { Sheet } from "@/components/ui/sheet/sheet";
 import { IconPicker } from "@/features/pages/icon-picker";
@@ -464,6 +465,27 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       <SourceView text={PAGE_FILE} onChange={NOOP} />
     </PageView>,
     "/page",
+  ),
+  capture: inShell(
+    <>
+      <PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />
+      <CaptureSheet
+        text="Buy oat milk on the way home"
+        onChange={NOOP}
+        onSave={NOOP}
+        onClose={NOOP}
+      />
+    </>,
+    "/library",
+  ),
+  captured: inShell(
+    <PagesView
+      pages={TREE_ROWS}
+      toast={<Toast message="Added to today" action="Undo" onAction={NOOP} onClose={NOOP} />}
+      onNew={NOOP}
+      onOpen={NOOP}
+    />,
+    "/library",
   ),
   "pages-conflict": inShell(
     <PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />,

@@ -39,8 +39,9 @@ export const Sheet = ({
     if (!dialog) return;
     const opener = document.activeElement;
     if (!dialog.open) dialog.showModal();
-    // The panel itself takes focus, not its first button, so nothing looks chosen before a key is pressed.
-    dialog.focus();
+    // The panel itself takes focus, not its first button, so nothing looks chosen before a key is pressed. A sheet
+    // that is there to be typed in marks its field.
+    (dialog.querySelector<HTMLElement>("[data-autofocus]") ?? dialog).focus();
     /**
      * Closes on a press outside the panel, which lands on the dialog itself and not on what it holds. It is
      * only a shortcut for a pointer: Escape and the close button do the same.
@@ -64,7 +65,7 @@ export const Sheet = ({
       aria-labelledby={heading}
       tabIndex={-1}
       onCancel={onClose}
-      className="bg-popover focus-visible:outline-none! text-foreground border-border backdrop:bg-canvas/70 mx-0 mt-auto mb-0 max-h-[80dvh] w-full max-w-none overflow-y-auto rounded-t-(--radius-panel) border shadow-(--shadow-panel) lg:mt-14 lg:mr-4 lg:mb-auto lg:ml-auto lg:w-96 lg:rounded-(--radius-panel)"
+      className="bg-popover focus-visible:outline-none! text-foreground border-border backdrop:bg-canvas/70 mx-0 mt-auto mb-(--keyboard-inset,0px) max-h-[min(80dvh,var(--app-height,80dvh))] w-full max-w-none overflow-y-auto rounded-t-(--radius-panel) border shadow-(--shadow-panel) lg:mt-14 lg:mr-4 lg:mb-auto lg:ml-auto lg:w-96 lg:rounded-(--radius-panel)"
     >
       <div className="flex flex-col gap-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between">

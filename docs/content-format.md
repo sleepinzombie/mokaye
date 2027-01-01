@@ -154,6 +154,9 @@ never had is removed again once it is blank, unless a detail was added to it by 
 a change to send, like any other. Two devices that start the same day offline keep both bodies, in the same order on
 both.
 
+A captured note goes at the end of the day, under the time it was written, as `**14:05** Buy oat milk`. One of several
+lines starts on the line after its time.
+
 ## What publishing writes
 
 **Publish** sends the files that changed, and only those, in one commit named after how many there are and the device,
