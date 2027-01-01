@@ -7,6 +7,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 
+import { useOnline } from "@/hooks/use-online";
 import { activity, onActivity, setPanelOpen } from "@/lib/sync/activity";
 import type { StoredStatus } from "@/lib/sync/follow-status";
 import type { SyncStatus } from "@/lib/sync/status";
@@ -56,39 +57,13 @@ const startPublish = (): void => void publishAll();
 const startCheck = (): void => void check();
 
 /**
- * Follows whether the browser has a connection.
- * @param listener - Called when it changes.
- * @returns Stops following.
- */
-const onConnection = (listener: () => void): (() => void) => {
-  window.addEventListener("online", listener);
-  window.addEventListener("offline", listener);
-  return () => {
-    window.removeEventListener("online", listener);
-    window.removeEventListener("offline", listener);
-  };
-};
-
-/**
- * Asks the browser whether it has a connection.
- * @returns Whether it has.
- */
-const isOnline = (): boolean => navigator.onLine;
-
-/**
- * Stands for the answer where there is no browser to ask.
- * @returns `true`.
- */
-const assumeOnline = (): boolean => true;
-
-/**
  * Follows where the edits are.
  * @returns The state, or `null` while it is not known.
  */
 export const useSyncStatus = (): SyncControls | null => {
   const [stored, setStored] = useState<StoredStatus | null>(null);
   const now = useSyncExternalStore(onActivity, activity, activity);
-  const online = useSyncExternalStore(onConnection, isOnline, assumeOnline);
+  const online = useOnline();
 
   useEffect(() => {
     let stop: (() => void) | undefined;
