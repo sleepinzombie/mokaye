@@ -1,5 +1,5 @@
 /**
- * @file The page's sheets and the list's message, loaded when they are first shown. The service worker keeps every file of the build, so they
+ * @file The page's sheets and Trash notice, and the list's message, loaded when they are first shown. The service worker keeps every file of the build, so they
  * show offline too.
  */
 
@@ -19,5 +19,10 @@ export const LazyParentPrompt = dynamic(
 
 export const LazyTrashToast = dynamic(
   () => import("@/features/pages/trash-toast").then((module) => module.TrashToast),
+  { ssr: false },
+);
+
+export const LazyTrashBanner = dynamic(
+  () => import("@/features/pages/trash-banner").then((module) => module.TrashBanner),
   { ssr: false },
 );
