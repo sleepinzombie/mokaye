@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button/button";
 import { ButtonLink } from "@/components/ui/button/button-link";
 import type { ButtonVariant } from "@/components/ui/button/button-classes";
 import { Card } from "@/components/ui/card/card";
+import { DateField } from "@/components/ui/date-field/date-field";
 import { CardHeader } from "@/components/ui/card/card-header";
 import { Avatar } from "@/components/ui/avatar/avatar";
 import { ChoiceCard } from "@/components/ui/choice-card/choice-card";
@@ -227,6 +228,9 @@ export const ComponentsGallery = () => (
           A new version of Mokaye is ready.
         </Notice>
         <Notice bar>A notice as a bar along the bottom of the screen.</Notice>
+      </Section>
+      <Section title="Date field">
+        <DateField label="Go to a day" value="2027-01-01" onPick={NOOP} />
       </Section>
       <Section title="Toast">
         <Toast

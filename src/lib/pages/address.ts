@@ -12,6 +12,13 @@ const PAGE_ROUTE = "/page";
 /** The address of today's journal. */
 export const TODAY_ADDRESS = "/today";
 
+/**
+ * Builds the address of another day's journal than today's.
+ * @param day - The day, such as `2027-01-31`.
+ * @returns The address.
+ */
+export const dayAddress = (day: string): string => `${TODAY_ADDRESS}?date=${day}`;
+
 /** The address of the Trash. */
 export const TRASH_ADDRESS = "/trash";
 

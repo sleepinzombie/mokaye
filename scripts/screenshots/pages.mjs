@@ -75,6 +75,7 @@ export const SHOTS = [
   { name: "pages", width: 1440, height: 900 },
   { name: "pages-empty", width: 1440, height: 900 },
   { name: "pages-phone", file: "pages", width: 390, height: 844 },
+  { name: "today-past-phone", file: "today-past", width: 390, height: 844, ready: ".ProseMirror" },
   { name: "today", width: 1440, height: 900, ready: ".ProseMirror" },
   { name: "today-phone", file: "today", width: 390, height: 844, ready: ".ProseMirror" },
   {

@@ -13,6 +13,7 @@ import { PublishProblem } from "@/features/pages/publish-problem";
 /**
  * Renders the frame of a day around its editor.
  * @param props - The component props.
+ * @param props.title - "Today", or what another day is called.
  * @param props.status - Where the day is saved.
  * @param props.source - Whether the plain Markdown is on screen.
  * @param props.onToggleSource - Called to switch between the editor and the Markdown.
@@ -24,6 +25,7 @@ import { PublishProblem } from "@/features/pages/publish-problem";
  * @returns The screen.
  */
 export const DayView = ({
+  title = "Today",
   status,
   source,
   onToggleSource,
@@ -31,6 +33,7 @@ export const DayView = ({
   problem,
   children,
 }: {
+  title?: string;
   status: string;
   source: boolean;
   onToggleSource: () => void;
@@ -40,7 +43,7 @@ export const DayView = ({
 }) => (
   <div className="flex min-h-0 flex-1 flex-col">
     <TopBar
-      breadcrumb={["Today"]}
+      breadcrumb={[title]}
       status={status}
       wideStatus={status === "Not published"}
       actions={

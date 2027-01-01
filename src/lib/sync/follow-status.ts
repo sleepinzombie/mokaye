@@ -6,9 +6,9 @@
 import { liveQuery } from "dexie";
 
 import { WORKSPACE_PATH } from "@/lib/content-format/content-format";
-import { pageAddress } from "@/lib/pages/address";
+import { dayAddress, pageAddress } from "@/lib/pages/address";
 import { editedLabel } from "@/lib/pages/edited";
-import { dayInWords, dayOfPath } from "@/lib/pages/journal";
+import { dayInWords, dayOfPath, dayValue } from "@/lib/pages/journal";
 import { dueList } from "@/lib/pages/due-list";
 import { listPages } from "@/lib/pages/list-pages";
 import { nameFromPath, PAGES_FOLDER } from "@/lib/pages/page-path";
@@ -43,7 +43,9 @@ const namesOf = (rows: readonly FileRecord[]): Waiting[] => {
     const page = pages.get(path);
     if (page) return { path, name: page.title || "Untitled", href: pageAddress(page.id) };
     const day = dayOfPath(path);
-    if (day) return { path, name: `Journal: ${dayInWords(day)}`, href: null };
+    if (day) {
+      return { path, name: `Journal: ${dayInWords(day)}`, href: dayAddress(dayValue(day)) };
+    }
     if (path === WORKSPACE_PATH) return { path, name: "Favourites", href: null };
     return { path, name: content === null ? `Deleted: ${nameFromPath(path)}` : path, href: null };
   });

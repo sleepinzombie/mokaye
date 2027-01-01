@@ -13,7 +13,7 @@ import { pullChanges } from "@/lib/sync/pull";
 import { createDevice, download, textOn, type Device } from "@/test/github/device";
 import { createFakeGitHub, type FakeGitHub } from "@/test/github/fake-github";
 
-import { dayOfPath, journalPath, openDay } from "./journal";
+import { addDays, dayFromValue, dayOfPath, dayValue, journalPath, openDay } from "./journal";
 import { savePage } from "./save-page";
 
 const DAY = new Date(2027, 0, 1);
@@ -48,6 +48,14 @@ describe("the journal", () => {
     expect(journalPath(DAY)).toBe(PATH);
     expect(dayOfPath(PATH)).toEqual(DAY);
     expect(dayOfPath("pages/plan--k3f9x2a7qd.md")).toBeNull();
+  });
+
+  it("moves between days across months and years, and refuses a date that does not exist", () => {
+    expect(dayValue(addDays(DAY, -1))).toBe("2026-12-31");
+    expect(dayValue(addDays(new Date(2028, 1, 28), 1))).toBe("2028-02-29");
+    expect(dayFromValue("2027-01-01")).toEqual(DAY);
+    expect(dayFromValue("2027-02-30")).toBeNull();
+    expect(dayFromValue("tomorrow")).toBeNull();
   });
 
   it("stores nothing for a day that is only opened", async () => {

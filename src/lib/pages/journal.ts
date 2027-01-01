@@ -12,6 +12,39 @@ import { pageTimestamp } from "./timestamp";
 const DAY_PATH = /^journal\/\d{4}\/(\d{4})-(\d{2})-(\d{2})\.md$/;
 
 /**
+ * Writes a day as a date field holds it, by the device's own calendar.
+ * @param date - The day.
+ * @returns Such as "2027-01-31".
+ */
+export const dayValue = (date: Date): string => {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${String(date.getFullYear()).padStart(4, "0")}-${month}-${day}`;
+};
+
+/**
+ * Reads a day written as a date field holds it.
+ * @param value - The text.
+ * @returns The day, or `null` when the text is not a date that exists.
+ */
+export const dayFromValue = (value: string): Date | null => {
+  const [, year, month, day] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value) ?? [];
+  if (!year) return null;
+  const date = new Date(Number(year), Number(month) - 1, Number(day));
+  // The 31st of February would become a day in March.
+  return dayValue(date) === value ? date : null;
+};
+
+/**
+ * Finds a day some days away.
+ * @param date - The day.
+ * @param days - How many days later; negative for earlier.
+ * @returns That day.
+ */
+export const addDays = (date: Date, days: number): Date =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
+/**
  * Builds the path of a day's file, by the device's own calendar.
  * @param date - The day.
  * @returns The path.
@@ -19,10 +52,8 @@ const DAY_PATH = /^journal\/\d{4}\/(\d{4})-(\d{2})-(\d{2})\.md$/;
  * journalPath(new Date(2027, 0, 1)); // "journal/2027/2027-01-01.md"
  */
 export const journalPath = (date: Date): string => {
-  const year = String(date.getFullYear());
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `journal/${year}/${year}-${month}-${day}.md`;
+  const value = dayValue(date);
+  return `journal/${value.slice(0, 4)}/${value}.md`;
 };
 
 /**
