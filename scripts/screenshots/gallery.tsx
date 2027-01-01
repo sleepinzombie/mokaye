@@ -39,6 +39,7 @@ import { Notice } from "@/components/ui/notice/notice";
 import { Row } from "@/components/ui/row/row";
 import { RowLink } from "@/components/ui/row/row-link";
 import { TitleField } from "@/components/ui/title-field/title-field";
+import { TextArea } from "@/components/ui/text-area/text-area";
 import { TextField } from "@/components/ui/text-field/text-field";
 import { Toast } from "@/components/ui/toast/toast";
 import { Section } from "@/components/ui/section/section";
@@ -228,6 +229,15 @@ export const ComponentsGallery = () => (
           A new version of Mokaye is ready.
         </Notice>
         <Notice bar>A notice as a bar along the bottom of the screen.</Notice>
+      </Section>
+      <Section title="Text area">
+        <TextArea
+          label="Note"
+          value=""
+          placeholder="Write something down"
+          hint="A line under it."
+          onChange={NOOP}
+        />
       </Section>
       <Section title="Date field">
         <DateField label="Go to a day" value="2027-01-01" onPick={NOOP} />

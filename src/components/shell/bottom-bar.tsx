@@ -8,6 +8,7 @@
 import { usePathname } from "next/navigation";
 
 import { BarItem } from "@/components/shell/bar-item";
+import { BarCapture } from "@/components/shell/bar-capture";
 import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
 
 /**
@@ -22,9 +23,16 @@ export const BottomBar = () => {
       aria-label="Main"
       className="bg-canvas border-border flex shrink-0 items-stretch border-t px-2 pb-[env(safe-area-inset-bottom)] lg:hidden in-data-[keyboard=open]:hidden"
     >
-      {[...NAV_ITEMS, SETTINGS_ITEM].map((item) => (
-        <BarItem key={item.id} item={item} active={isCurrent(item, pathname)} />
-      ))}
+      {/* Two halves of the same width keep the capture button in the middle. */}
+      <div className="flex flex-1 basis-0">
+        {NAV_ITEMS.map((item) => (
+          <BarItem key={item.id} item={item} active={isCurrent(item, pathname)} />
+        ))}
+      </div>
+      <BarCapture />
+      <div className="flex flex-1 basis-0">
+        <BarItem item={SETTINGS_ITEM} active={isCurrent(SETTINGS_ITEM, pathname)} />
+      </div>
     </nav>
   );
 };

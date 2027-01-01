@@ -8,6 +8,7 @@
 "use client";
 
 import { BottomBar } from "@/components/shell/bottom-bar";
+import { Capture } from "@/components/shell/capture";
 import { Sidebar } from "@/components/shell/sidebar";
 import { StaleReminder } from "@/components/shell/stale-reminder";
 import { UpdateNotice } from "@/components/shell/update-notice";
@@ -46,6 +47,7 @@ export const AppShell = ({ children }: { children: React.ReactNode }) => {
         </main>
         <StaleReminder />
         <UpdateNotice />
+        <Capture />
         <BottomBar />
       </div>
     </div>

@@ -7,6 +7,7 @@
 
 import { usePathname } from "next/navigation";
 
+import { SidebarCapture } from "@/components/shell/sidebar-capture";
 import { LazySidebarTree } from "@/components/shell/lazy-sidebar-tree";
 import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
 import { SidebarLink } from "@/components/shell/sidebar-link";
@@ -24,6 +25,7 @@ export const Sidebar = () => {
   return (
     <aside className="hidden w-60 shrink-0 flex-col gap-1 px-3 py-4 lg:flex">
       <div className="px-2 pb-3 text-[15px] font-semibold tracking-tight">Mokaye</div>
+      <SidebarCapture />
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5" aria-label="Main">
         {NAV_ITEMS.map((item) => (
           <SidebarLink key={item.id} item={item} active={isCurrent(item, pathname)} />

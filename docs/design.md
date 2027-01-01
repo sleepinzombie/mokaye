@@ -149,6 +149,7 @@ test. Every colour, radius and duration comes from the tokens above, so a theme 
 | `ProgressBar` | A named progress bar, with a value when it is known and an indeterminate bar when it is not. |
 | `Toast`      | What was just done, with a button to take it back and one to put it away. It stays until then. |
 | `DateField`  | A date, picked with the device's own picker or typed. A typed one is taken on Enter or on leaving.       |
+| `TextArea`   | A few lines of text, named for screen readers. In a sheet it takes the focus.                              |
 | `Chip`       | A small status label: neutral, accent, success, warning or danger.                                          |
 | `Notice`     | A message in context. Danger notices are announced at once (`role="alert"`), the rest politely.             |
 
@@ -206,6 +207,13 @@ has **Publish** when the day has changes GitHub does not have, and a button to s
 Under the date are the previous day, a `DateField` and the next day. Another day than today is headed **Journal** in the
 top bar, has a **Today** button and has its own address. The control used to move keeps the focus. While it is on today,
 the screen moves on at midnight; if the cursor is in the text, once it leaves.
+
+## Capture
+
+A round **+** in the middle of the phone's bottom bar, **Capture** at the top of the sidebar and `⌘⇧I` open a sheet with
+one field. **Save**, or `⌘Enter`, adds the note to the end of today's journal under the time, and **Added to today**
+offers **Undo** until it is put away. What is typed stays in the sheet until it is saved. A sheet sits above the
+on-screen keyboard.
 
 ## Sync status
 
