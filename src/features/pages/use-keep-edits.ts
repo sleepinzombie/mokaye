@@ -8,6 +8,7 @@
 import { liveQuery } from "dexie";
 import { useEffect, type RefObject } from "react";
 
+import { typingIn } from "@/features/pages/typing";
 import { locateFile } from "@/lib/pages/find-page";
 import {
   flushSession,
@@ -18,20 +19,6 @@ import {
 import { keepUnsaved } from "@/lib/pages/unsaved";
 import { getDatabase } from "@/lib/store/db";
 import { holdWhile } from "@/lib/sync/held";
-
-/** The places text is typed: the title, the editor and the plain Markdown box. */
-const TEXT_FIELDS = 'input, textarea, [contenteditable="true"]';
-
-/**
- * Tells whether someone is typing in the page.
- * @param frame - The element that holds the page.
- * @returns Whether the cursor is in one of its text fields, with the app on screen.
- */
-const typingIn = (frame: HTMLElement | null): boolean =>
-  document.visibilityState === "visible" &&
-  document.hasFocus() &&
-  Boolean(frame?.contains(document.activeElement)) &&
-  Boolean(document.activeElement?.matches(TEXT_FIELDS));
 
 /**
  * Follows a session until the page is left.
