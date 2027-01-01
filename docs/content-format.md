@@ -146,8 +146,10 @@ updated: 2027-01-01T08:15:30+04:00
 Slept well.
 ```
 
-The file is made by the first thing typed into the day, so a day that was only looked at has none. Two devices that
-start the same day offline keep both bodies, in the same order on both.
+The file is made by the first thing typed into the day, so a day that was only looked at has none. A day that GitHub
+never had is removed again once it is blank, unless a detail was added to it by hand. A published day that is erased is
+a change to send, like any other. Two devices that start the same day offline keep both bodies, in the same order on
+both.
 
 ## What publishing writes
 

@@ -151,3 +151,38 @@ describe("savePage", () => {
     expect(await db.files.count()).toBe(2);
   });
 });
+
+describe("savePage on a journal day GitHub never had", () => {
+  const day = "journal/2027/2027-01-01.md";
+  const start =
+    "---\ncreated: 2026-12-13T12:00:00+04:00\nupdated: 2026-12-13T12:00:00+04:00\n---\n\n";
+
+  /**
+   * Writes a day and then changes it again, as typing and erasing does.
+   * @param text - What the day holds in the end, after its front matter.
+   * @returns The stored row.
+   */
+  const typeThenLeave = async (text: string) => {
+    const typed = await savePage(db, { path: day, loaded: start, edited: `${start}Typed.\n` }, NOW);
+    const edited = typed.content.replace("Typed.\n", text);
+    await savePage(db, { path: day, loaded: typed.content, edited }, NOW);
+    return getFile(db, day);
+  };
+
+  it.each(["", "\n", "<br />\n"])("leaves no file when it is blank again (%j)", async (text) => {
+    expect(await typeThenLeave(text)).toBeUndefined();
+  });
+
+  it("keeps a day that still holds something, and one with a detail added by hand", async () => {
+    expect(await typeThenLeave("- \n")).toBeDefined();
+    const mood = start.replace("---\n\n", "mood: fine\n---\n\n");
+    await savePage(db, { path: day, loaded: start, edited: mood }, NOW);
+    expect(await getFile(db, day)).toBeDefined();
+  });
+
+  it("keeps an erased day that GitHub has, as a change to send", async () => {
+    await saveDownloadedBatch(db, [{ path: day, text: `${start}Sent.\n`, blobId: "2" }]);
+    await savePage(db, { path: day, loaded: `${start}Sent.\n`, edited: start }, NOW);
+    expect(await getFile(db, day)).toMatchObject({ dirty: true });
+  });
+});

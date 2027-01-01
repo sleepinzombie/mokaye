@@ -5,6 +5,7 @@
 
 import type { MokayeDatabase } from "@/lib/store/db";
 
+import { isBlankDay } from "./blank-day";
 import { locateFile } from "./find-page";
 import { readFrontMatter, setFrontMatter } from "./front-matter";
 import { mergeEdit } from "./merge-edit";
@@ -64,7 +65,8 @@ const settledPath = (path: string, content: string, sent: boolean): string => {
 };
 
 /**
- * Saves an edit. A page that was deleted while it was being edited is kept, because the edit exists nowhere else.
+ * Saves an edit. A page that was deleted while it was being edited is kept, because the edit exists nowhere else. A
+ * journal day that is blank again and that GitHub never had is not kept, so there is nothing to publish.
  * @param db - The database.
  * @param edit - The page's path, the text the editor loaded and the text it holds now.
  * @param now - When the edit is saved.
@@ -93,7 +95,12 @@ export const savePage = (
     const from = row?.path ?? edit.path;
     const path = settledPath(from, content, base !== null || sent.length > 0);
     if (path !== from) await db.files.delete(from);
-    const dirty = content !== base;
-    await db.files.put({ path, content, base, dirty, blobId: row?.blobId ?? null, sent });
+    // One that may be on its way to GitHub is kept, so that the blank text is sent after it.
+    if (base === null && sent.length === 0 && isBlankDay(path, content))
+      await db.files.delete(path);
+    else {
+      const dirty = content !== base;
+      await db.files.put({ path, content, base, dirty, blobId: row?.blobId ?? null, sent });
+    }
     return { path, content, merged: text !== edited, conflicts };
   });
