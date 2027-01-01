@@ -90,6 +90,9 @@ A page is deleted 30 days after it was moved there, and only by **Publish all**.
 them must also have been left unedited for those 30 days and be on GitHub as they are on the device, or none is deleted.
 An edit published by another device wins over the delete, and Git's history keeps every deleted file.
 
+**Delete permanently** in the Trash does not wait. It brings in the newest version first, and deletes the page and the
+pages under it in one commit. A page that another device changed meanwhile is kept.
+
 ### Files written by hand
 
 Every key is optional, and a file that is missing some, or has mistakes, still lists and opens:
