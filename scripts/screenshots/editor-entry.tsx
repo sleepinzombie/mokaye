@@ -6,9 +6,11 @@
  * folder and loaded by the page that `render.shots.tsx` writes.
  */
 
+import { Trash2 } from "lucide-react";
 import { createRoot } from "react-dom/client";
 
 import { MarkdownEditor } from "@/components/editor/markdown-editor";
+import { IconButton } from "@/components/ui/icon-button/icon-button";
 import { TitleField } from "@/components/ui/title-field/title-field";
 import { PageHeader } from "@/features/pages/page-header";
 import { PageView } from "@/features/pages/page-view";
@@ -79,6 +81,27 @@ const day = (body: string, past = false) => (
   </DayView>
 );
 
+/** A note of the Inbox, open. */
+const NOTE = (
+  <DayView
+    title="Note"
+    parent={{ label: "Inbox", href: "/inbox" }}
+    status="Not published"
+    source={false}
+    onToggleSource={IGNORE}
+    publish={{ busy: false, onPublish: IGNORE }}
+    actions={<IconButton icon={Trash2} label="Delete note" compact onClick={IGNORE} />}
+  >
+    <MarkdownEditor
+      initialMarkdown={() =>
+        "Ideas for the garden:\n\nA raised bed by the wall, and herbs near the door.\n"
+      }
+      onChange={IGNORE}
+      header={<p className="text-muted-foreground pt-3 text-[13px]">Captured Yesterday</p>}
+    />
+  </DayView>
+);
+
 /** The same page while two devices' changes wait for a choice. */
 const CONFLICTED = (
   <PageView title={PAGE_TITLE} status="Not published" onMenu={IGNORE}>
@@ -110,6 +133,8 @@ createRoot(root).render(
       day(DAY_BODY, true)
     ) : root.dataset.page === "day-empty" ? (
       day("")
+    ) : root.dataset.page === "note" ? (
+      NOTE
     ) : root.dataset.page === "page" ? (
       PAGE
     ) : (

@@ -13,6 +13,7 @@ import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-item
 import { SidebarLink } from "@/components/shell/sidebar-link";
 import { Avatar } from "@/components/ui/avatar/avatar";
 import { useAuth } from "@/hooks/use-auth";
+import { useInboxCount } from "@/hooks/use-inbox-count";
 
 /**
  * Renders the sidebar.
@@ -21,6 +22,7 @@ import { useAuth } from "@/hooks/use-auth";
 export const Sidebar = () => {
   const pathname = usePathname();
   const auth = useAuth();
+  const waiting = useInboxCount();
 
   return (
     <aside className="hidden w-60 shrink-0 flex-col gap-1 px-3 py-4 lg:flex">
@@ -28,7 +30,12 @@ export const Sidebar = () => {
       <SidebarCapture />
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5" aria-label="Main">
         {NAV_ITEMS.map((item) => (
-          <SidebarLink key={item.id} item={item} active={isCurrent(item, pathname)} />
+          <SidebarLink
+            key={item.id}
+            item={item}
+            active={isCurrent(item, pathname)}
+            count={item.id === "inbox" ? waiting : 0}
+          />
         ))}
         <LazySidebarTree />
         <div className="mt-auto">

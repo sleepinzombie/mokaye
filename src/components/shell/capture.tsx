@@ -12,7 +12,7 @@ import { useEffect } from "react";
 import { CaptureSheet } from "@/components/shell/capture-sheet";
 import { openCapture, setCapture, useCaptureState } from "@/components/shell/capture-state";
 import { Toast } from "@/components/ui/toast/toast";
-import type { Captured } from "@/lib/pages/capture";
+import type { Captured, Destination } from "@/lib/pages/capture";
 
 /**
  * Loads the code that writes notes.
@@ -21,14 +21,15 @@ import type { Captured } from "@/lib/pages/capture";
 const load = () => Promise.all([import("@/lib/pages/capture"), import("@/lib/store/db")]);
 
 /**
- * Adds the note to today and closes the sheet. The note stays in the sheet when it cannot be stored.
+ * Keeps the note and closes the sheet. The note stays in the sheet when it cannot be stored.
  * @param text - The note.
+ * @param to - Where it goes.
  */
-const save = async (text: string): Promise<void> => {
+const save = async (text: string, to: Destination): Promise<void> => {
   try {
-    const [{ capture }, { getDatabase }] = await load();
-    const added = await capture(getDatabase(), text);
-    setCapture({ open: false, text: "", added, problem: "" });
+    const [{ capture, captureToInbox }, { getDatabase }] = await load();
+    const added = await (to === "inbox" ? captureToInbox : capture)(getDatabase(), text);
+    setCapture({ open: false, text: "", to: "inbox", added, problem: "" });
   } catch {
     setCapture({ problem: "Could not save on this device. Your note is still here." });
   }
@@ -59,7 +60,7 @@ const shortcut = (event: KeyboardEvent): void => {
  * @returns The sheet while it is open, and the offer to undo after a note was added.
  */
 export const Capture = () => {
-  const { open, text, added, problem } = useCaptureState();
+  const { open, text, to, added, problem } = useCaptureState();
 
   useEffect(() => {
     window.addEventListener("keydown", shortcut);
@@ -71,15 +72,17 @@ export const Capture = () => {
       {open && (
         <CaptureSheet
           text={text}
+          to={to}
           problem={problem}
+          onChoose={(next) => setCapture({ to: next })}
           onChange={(next) => setCapture({ text: next })}
-          onSave={() => void save(text)}
+          onSave={() => void save(text, to)}
           onClose={() => setCapture({ open: false })}
         />
       )}
       {added && (
         <Toast
-          message="Added to today"
+          message={added.to === "inbox" ? "Saved to Inbox" : "Added to today"}
           action="Undo"
           onAction={() => void undo(added)}
           onClose={() => setCapture({ added: null })}

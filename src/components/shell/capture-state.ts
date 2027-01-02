@@ -7,20 +7,22 @@
 
 import { useSyncExternalStore } from "react";
 
-import type { Captured } from "@/lib/pages/capture";
+import type { Captured, Destination } from "@/lib/pages/capture";
 
 /** The state of capture. */
 export type CaptureState = {
   open: boolean;
   /** What is typed and not saved yet. */
   text: string;
+  /** Where it will go. */
+  to: Destination;
   /** What was just added, while it can be undone. */
   added: Captured | null;
   /** Why the last save did not work. */
   problem: string;
 };
 
-const START: CaptureState = { open: false, text: "", added: null, problem: "" };
+const START: CaptureState = { open: false, text: "", to: "inbox", added: null, problem: "" };
 
 let state = START;
 const listeners = new Set<() => void>();

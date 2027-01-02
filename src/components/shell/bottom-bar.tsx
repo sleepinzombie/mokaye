@@ -10,6 +10,7 @@ import { usePathname } from "next/navigation";
 import { BarItem } from "@/components/shell/bar-item";
 import { BarCapture } from "@/components/shell/bar-capture";
 import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-items";
+import { useInboxCount } from "@/hooks/use-inbox-count";
 
 /**
  * Renders the bottom bar.
@@ -17,6 +18,7 @@ import { isCurrent, NAV_ITEMS, SETTINGS_ITEM } from "@/components/shell/nav-item
  */
 export const BottomBar = () => {
   const pathname = usePathname();
+  const waiting = useInboxCount();
 
   return (
     <nav
@@ -25,12 +27,20 @@ export const BottomBar = () => {
     >
       {/* Two halves of the same width keep the capture button in the middle. */}
       <div className="flex flex-1 basis-0">
-        {NAV_ITEMS.map((item) => (
-          <BarItem key={item.id} item={item} active={isCurrent(item, pathname)} />
+        {NAV_ITEMS.slice(0, 2).map((item) => (
+          <BarItem
+            key={item.id}
+            item={item}
+            active={isCurrent(item, pathname)}
+            count={item.id === "inbox" ? waiting : 0}
+          />
         ))}
       </div>
       <BarCapture />
       <div className="flex flex-1 basis-0">
+        {NAV_ITEMS.slice(2).map((item) => (
+          <BarItem key={item.id} item={item} active={isCurrent(item, pathname)} />
+        ))}
         <BarItem item={SETTINGS_ITEM} active={isCurrent(SETTINGS_ITEM, pathname)} />
       </div>
     </nav>

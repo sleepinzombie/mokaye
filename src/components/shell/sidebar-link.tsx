@@ -10,9 +10,18 @@ import type { NavItem } from "@/components/shell/nav-items";
  * @param props - The component props.
  * @param props.item - The destination.
  * @param props.active - Whether it is the current page.
+ * @param props.count - How many things wait there.
  * @returns The link.
  */
-export const SidebarLink = ({ item, active }: { item: NavItem; active: boolean }) => {
+export const SidebarLink = ({
+  item,
+  active,
+  count = 0,
+}: {
+  item: NavItem;
+  active: boolean;
+  count?: number;
+}) => {
   const { label, href, icon: Icon } = item;
   return (
     <AppLink
@@ -26,6 +35,7 @@ export const SidebarLink = ({ item, active }: { item: NavItem; active: boolean }
     >
       <Icon size={16} strokeWidth={1.75} aria-hidden />
       {label}
+      {count > 0 && <span className="ml-auto text-[12px] tabular-nums">{count}</span>}
     </AppLink>
   );
 };

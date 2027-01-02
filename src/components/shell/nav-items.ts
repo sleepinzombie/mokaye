@@ -3,9 +3,9 @@
  * has a route, so neither bar ever shows something that cannot be opened.
  */
 
-import { CalendarDays, Library, Settings, type LucideIcon } from "lucide-react";
+import { CalendarDays, Inbox, Library, Settings, type LucideIcon } from "lucide-react";
 
-import { isPagesAddress, LIST_ADDRESS, TODAY_ADDRESS } from "@/lib/pages/address";
+import { INBOX_ADDRESS, isPagesAddress, LIST_ADDRESS, TODAY_ADDRESS } from "@/lib/pages/address";
 
 /** One destination in the sidebar and the bottom bar. */
 export type NavItem = {
@@ -21,6 +21,7 @@ export type NavItem = {
 /** The places the owner works in, in order. */
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: "today", label: "Today", href: TODAY_ADDRESS, icon: CalendarDays },
+  { id: "inbox", label: "Inbox", href: INBOX_ADDRESS, icon: Inbox },
   { id: "pages", label: "Library", href: LIST_ADDRESS, icon: Library },
 ];
 
@@ -40,5 +41,5 @@ export const SETTINGS_ITEM: NavItem = {
  */
 export const isCurrent = (item: NavItem, pathname: string): boolean =>
   item.href === LIST_ADDRESS
-    ? isPagesAddress(pathname) && pathname !== TODAY_ADDRESS
+    ? isPagesAddress(pathname) && ![TODAY_ADDRESS, INBOX_ADDRESS].includes(pathname)
     : item.href === pathname;

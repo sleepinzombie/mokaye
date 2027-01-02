@@ -73,6 +73,17 @@ vi.mock("@/hooks/use-service-worker", () => ({
 // What the pill shows, which the real hook reads from the device. Without a state there is no pill.
 const sync = vi.hoisted(() => ({ current: null as null | object }));
 
+// What waits in the Inbox, which the real hook counts on the device.
+const inbox = vi.hoisted(() => ({ count: 2 }));
+
+vi.mock("@/hooks/use-inbox-count", () => ({
+  /**
+   * Gives the count the pictures show.
+   * @returns How many notes wait.
+   */
+  useInboxCount: () => inbox.count,
+}));
+
 vi.mock("@/hooks/use-sync-status", () => ({
   /**
    * Gives the state a picture asks for.
@@ -101,6 +112,7 @@ import { PageMenu } from "@/features/pages/page-menu";
 import { PageView } from "@/features/pages/page-view";
 import { ParentPrompt } from "@/features/pages/parent-prompt";
 import { PagesView } from "@/features/pages/pages-view";
+import { InboxView } from "@/features/pages/inbox-view";
 import { TrashNotice } from "@/features/pages/trash-notice";
 import { DeleteConfirm } from "@/features/pages/delete-confirm";
 import { TrashView } from "@/features/pages/trash-view";
@@ -137,6 +149,17 @@ import { SYNC_STATES } from "./sync-fixtures";
 const TRASH_ROWS = [
   { id: "a", title: "Bike repairs", icon: "🚲", moved: "Yesterday", subpages: 2, due: false },
   { id: "b", title: "Old packing list", icon: null, moved: "3 Nov", subpages: 0, due: true },
+];
+
+/** Two notes in the Inbox. */
+const INBOX_ROWS = [
+  { id: "a", path: "inbox/a.md", text: "Buy oat milk on the way home", captured: "14:05" },
+  {
+    id: "b",
+    path: "inbox/b.md",
+    text: "Ideas for the garden:\nraised bed by the wall, and herbs near the door",
+    captured: "Yesterday",
+  },
 ];
 
 const CHUNKS = path.join(".next", "static", "chunks");
@@ -194,7 +217,7 @@ const builtAssets = (): { css: string[]; fonts: string } => {
  * @returns The HTML.
  */
 const bundled = (
-  show: "editor" | "menu" | "page" | "conflict" | "day" | "day-past" | "day-empty",
+  show: "editor" | "menu" | "page" | "conflict" | "day" | "day-past" | "day-empty" | "note",
 ): string =>
   `<link rel="stylesheet" href="shot-editor.css"><div id="root" data-page="${show}"></div><script>window.process = { env: {} }</script><script src="shot-editor.js"></script>`;
 
@@ -400,6 +423,7 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   pages: inShell(createElement(PagesView, { pages: PAGE_ROWS, onNew: NOOP, onOpen: NOOP }), "/"),
   "pages-empty": inShell(createElement(PagesView, { pages: [], onNew: NOOP, onOpen: NOOP }), "/"),
   page: bundled("page"),
+  note: bundled("note"),
   today: bundled("day"),
   "today-past": bundled("day-past"),
   "today-empty": bundled("day-empty"),
@@ -471,7 +495,9 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
       <PagesView pages={TREE_ROWS} onNew={NOOP} onOpen={NOOP} />
       <CaptureSheet
         text="Buy oat milk on the way home"
+        to="inbox"
         onChange={NOOP}
+        onChoose={NOOP}
         onSave={NOOP}
         onClose={NOOP}
       />
@@ -481,12 +507,14 @@ const pagesFor = (variant: Variant): Record<string, string> => ({
   captured: inShell(
     <PagesView
       pages={TREE_ROWS}
-      toast={<Toast message="Added to today" action="Undo" onAction={NOOP} onClose={NOOP} />}
+      toast={<Toast message="Saved to Inbox" action="Undo" onAction={NOOP} onClose={NOOP} />}
       onNew={NOOP}
       onOpen={NOOP}
     />,
     "/library",
   ),
+  inbox: inShell(<InboxView notes={INBOX_ROWS} onDelete={NOOP} />, "/inbox"),
+  "inbox-empty": inShell(<InboxView notes={[]} onDelete={NOOP} />, "/inbox"),
   "pages-conflict": inShell(
     <PagesView pages={CONFLICTED_ROWS} onNew={NOOP} onOpen={NOOP} />,
     "/library",
