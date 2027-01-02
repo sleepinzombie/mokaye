@@ -6,8 +6,10 @@
 import { liveQuery } from "dexie";
 
 import { WORKSPACE_PATH } from "@/lib/content-format/content-format";
-import { dayAddress, pageAddress } from "@/lib/pages/address";
+import { dayAddress, noteAddress, pageAddress } from "@/lib/pages/address";
 import { editedLabel } from "@/lib/pages/edited";
+import { noteId, noteText } from "@/lib/pages/inbox";
+import { isInboxPath } from "@/lib/pages/inbox-path";
 import { dayInWords, dayOfPath, dayValue } from "@/lib/pages/journal";
 import { dueList } from "@/lib/pages/due-list";
 import { listPages } from "@/lib/pages/list-pages";
@@ -32,7 +34,20 @@ const waitingRows = (db: MokayeDatabase): Promise<FileRecord[]> =>
   db.files.filter((row) => row.dirty && (row.content !== null || row.base !== null)).toArray();
 
 /**
- * Names what waits: a page by its title, with its address, a journal day by its date, the settings file by what the
+ * Names a note of the Inbox by the start of its first line.
+ * @param path - The note's path.
+ * @param content - Its text, or `null` when it was deleted.
+ * @returns The name, with the note's address while there is one to open.
+ */
+const noteName = (path: string, content: string | null): Waiting => {
+  if (content === null) return { path, name: "Deleted note", href: null };
+  const line = [...(noteText(content).split("\n")[0] ?? "")];
+  const start = line.length > 40 ? `${line.slice(0, 40).join("").trimEnd()}…` : line.join("");
+  return { path, name: `Inbox: ${start || "Empty note"}`, href: noteAddress(noteId(path)) };
+};
+
+/**
+ * Names what waits: a page by its title, with its address, a journal day by its date, a note by how it starts, the settings file by what the
  * owner changes in it, and any other file by its path.
  * @param rows - The files.
  * @returns The names.
@@ -46,6 +61,7 @@ const namesOf = (rows: readonly FileRecord[]): Waiting[] => {
     if (day) {
       return { path, name: `Journal: ${dayInWords(day)}`, href: dayAddress(dayValue(day)) };
     }
+    if (isInboxPath(path)) return noteName(path, content);
     if (path === WORKSPACE_PATH) return { path, name: "Favourites", href: null };
     return { path, name: content === null ? `Deleted: ${nameFromPath(path)}` : path, href: null };
   });

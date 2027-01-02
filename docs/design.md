@@ -211,9 +211,15 @@ the screen moves on at midnight; if the cursor is in the text, once it leaves.
 ## Capture
 
 A round **+** in the middle of the phone's bottom bar, **Capture** at the top of the sidebar and `⌘⇧I` open a sheet with
-one field. **Save**, or `⌘Enter`, adds the note to the end of today's journal under the time, and **Added to today**
-offers **Undo** until it is put away. What is typed stays in the sheet until it is saved. A sheet sits above the
-on-screen keyboard.
+one field and **Save to**: **Inbox**, chosen each time, or **Today**, where the note goes to the end of the day under the
+time. **Save**, or `⌘Enter`, saves, and **Saved to Inbox** or **Added to today** offers **Undo** until it is put away.
+What is typed stays in the sheet until it is saved. A sheet sits above the on-screen keyboard.
+
+## Inbox
+
+**Inbox**, at `/inbox`, lists the notes not filed yet, newest first, two lines each with when it was captured. Its links
+in the bottom bar and the sidebar show how many there are. A note opens in the editor, at `/inbox?id=`, under **Inbox**
+in the top bar. The bin on a row or on an open note deletes it without the Trash, and **Note deleted** offers **Undo**.
 
 ## Sync status
 
