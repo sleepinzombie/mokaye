@@ -154,8 +154,26 @@ never had is removed again once it is blank, unless a detail was added to it by 
 a change to send, like any other. Two devices that start the same day offline keep both bodies, in the same order on
 both.
 
-A captured note goes at the end of the day, under the time it was written, as `**14:05** Buy oat milk`. One of several
-lines starts on the line after its time.
+A note captured for today goes at the end of the day, under the time it was written, as `**14:05** Buy oat milk`. One of
+several lines starts on the line after its time.
+
+## The Inbox
+
+A note captured for the Inbox is its own file, `inbox/<yyyymmdd>-<hhmmss>--<id>.md`, named by when it was written on the
+device's own clock. It has no title. It is published and merged as a page is.
+
+```markdown
+---
+id: p0s8w1b3zr
+created: 2027-01-01T09:15:02+04:00
+updated: 2027-01-01T09:15:02+04:00
+---
+
+Buy oat milk
+```
+
+A file in `inbox/` written by hand, with or without these details, is listed too. Deleting a note deletes its file, which
+the next publish removes from GitHub.
 
 ## What publishing writes
 

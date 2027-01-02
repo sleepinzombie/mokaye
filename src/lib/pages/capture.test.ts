@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDatabase, type MokayeDatabase } from "@/lib/store/db";
 import { getFile, saveDownloadedBatch } from "@/lib/store/files";
 
-import { capture, undoCapture } from "./capture";
+import { capture, captureToInbox, undoCapture } from "./capture";
 import { openDay } from "./journal";
 import { trackSession } from "./open-sessions";
 import { editPage, openSession } from "./page-session";
@@ -57,6 +57,19 @@ describe("capture", () => {
     const [shown] = events.onReplace.mock.lastCall!;
     expect(shown).toContain("**14:05** Captured.");
     expect(shown).toContain("Typed by hand.");
+  });
+});
+
+describe("captureToInbox", () => {
+  it("is undone without a trace, unless the note was changed since", async () => {
+    const added = await captureToInbox(db, "Oops", NOW);
+    await undoCapture(db, added, NOW);
+    expect(await db.files.count()).toBe(0);
+
+    const kept = await captureToInbox(db, "Draft", NOW);
+    await db.files.update(kept.path, { content: `${kept.content}More.\n` });
+    await undoCapture(db, kept, NOW);
+    expect(await db.files.count()).toBe(1);
   });
 });
 

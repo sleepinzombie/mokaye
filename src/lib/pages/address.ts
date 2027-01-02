@@ -19,6 +19,16 @@ export const TODAY_ADDRESS = "/";
  */
 export const dayAddress = (day: string): string => `${TODAY_ADDRESS}?date=${day}`;
 
+/** The address of the Inbox. */
+export const INBOX_ADDRESS = "/inbox";
+
+/**
+ * Builds the address of a note of the Inbox.
+ * @param id - The note's id.
+ * @returns The address, such as `/inbox?id=k3f9x2a7qd`.
+ */
+export const noteAddress = (id: string): string => `${INBOX_ADDRESS}?id=${encodeURIComponent(id)}`;
+
 /** The address of the Trash. */
 export const TRASH_ADDRESS = "/trash";
 
@@ -32,10 +42,10 @@ export const pageAddress = (id: string): string => `${PAGE_ROUTE}?id=${encodeURI
 /**
  * Tells whether an address is drawn by the pages screen.
  * @param pathname - The path of the address, without its query.
- * @returns Whether it is the page list, a page, today's journal or the Trash.
+ * @returns Whether it is the page list, a page, today's journal, the Inbox or the Trash.
  */
 export const isPagesAddress = (pathname: string): boolean =>
-  [LIST_ADDRESS, PAGE_ROUTE, TODAY_ADDRESS, TRASH_ADDRESS].includes(pathname);
+  [LIST_ADDRESS, PAGE_ROUTE, TODAY_ADDRESS, TRASH_ADDRESS, INBOX_ADDRESS].includes(pathname);
 
 /**
  * Moves to another address of the pages screen, as a new entry in the browser's history.
